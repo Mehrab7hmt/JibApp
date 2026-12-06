@@ -694,7 +694,7 @@ function v55ForecastData(modeOverride) {
     if (amt <= 0) return;
     const start = b.startMonth || curM;
     [prvM, curM, nxtM].forEach(ym => {
-      if (ym < start || isBillPaid(b, ym)) return;
+      if (ym < start || isBillPaid(b, ym) || !billActiveIn(b, ym)) return;
       push(billDueDateFor(b, ym), -amt, b.title || 'قسط', 'bill');
     });
   });
