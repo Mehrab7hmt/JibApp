@@ -81,7 +81,7 @@
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 class="sheet-title">ثبت صوتی</h3>
+        <h3 class="sheet-title">دستیار صوتی</h3>
         <button type="button" class="mini-btn" onclick="stopVoiceRec(); closeSheet('aiVoiceSheet')">بستن</button>
       </div>
       <div class="ai-compact-top">
@@ -94,7 +94,6 @@
         <textarea class="input" id="aiInputText" rows="2" oninput="scheduleLiveVoiceParse()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAiVoiceNow();}" style="resize:none;line-height:1.55;flex:1;" placeholder="مثلاً: ۲ میلیون برای دارو روی بلو قفل کن | موجودی بلو چقدره؟"></textarea>
         <button type="button" class="ai-run-btn" id="aiRunBtn" onclick="runAiVoiceNow()">اجرا</button>
       </div>
-      <div id="aiFreqChips" class="freq-chips-row" style="display:none;"></div>
       <div class="ai-examples">
         <button type="button" class="ai-ex-chip" onclick="setAiExample('۵۰۰ تومن از بلو خرج ناهار')">۵۰۰ از بلو ناهار</button>
         <button type="button" class="ai-ex-chip" onclick="setAiExample('۲ میلیون برای دارو روی بلو قفل کن')">قفل ۲م روی بلو</button>
@@ -167,10 +166,10 @@
           <div class="field" style="margin-bottom:0;"><label>چند قسط تا امروز داده‌ای؟</label><input type="text" inputmode="numeric" class="input" id="lbPaidBefore" dir="ltr" placeholder="مثلاً 3" /></div>
         </div>
         <div class="field" id="lbFirstWrap" style="margin-bottom:8px;">
-          <label>قسط همین ماه</label>
+          <label>شروع پیگیری قسط <button type="button" class="help-q-btn" onclick="showHelpTip('اگر اولین قسط این وام از ماه آینده است (مثلاً یکم ماه بعد)، گزینه «از ماه آینده» را انتخاب کن تا برای این ماه دیرکرد ثبت نشود.')">؟</button></label>
           <select id="lbFirst">
-            <option value="cur">هنوز نداده‌ام (از همین ماه پیگیری شود)</option>
-            <option value="next">داده‌ام (از ماه بعد پیگیری شود)</option>
+            <option value="cur">از همین ماه (هنوز پرداخت نشده)</option>
+            <option value="next">از ماه آینده (اولین قسط ماه بعد است / این ماه پرداخت شده)</option>
           </select>
         </div>
         <label class="check-row" style="margin-bottom:10px;"><input type="checkbox" id="lbLocked" /> مبلغ قسط تا روز پرداخت روی کارت قفل شود (اختیاری)</label>
@@ -461,6 +460,7 @@
 
       <div id="walletPaneReport" style="display:none;">
         <div id="dailyAllowanceCard"></div>
+        <div id="monthlyBillsReportCard"></div>
         <div id="forecastCard"></div>
         <div class="kpi-row-3" style="margin-bottom:10px;" id="walletProfitKpis"></div>
         <div class="kpi-row" style="margin-bottom:12px;" id="walletPersonalKpis"></div>
@@ -468,7 +468,7 @@
         <div class="card" id="catBreakdownCard" style="display:none;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <h3 class="sec-title" style="margin:0;">تفکیک هزینه‌ها <span class="cat-period" id="catPeriodLbl"></span></h3>
-            <span style="font-size:10.5px;color:var(--muted);">لمس دسته = فیلتر</span>
+            <button type="button" class="help-q-btn" onclick="showHelpTip('با لمس هر دسته در نمودار یا لیست، تراکنش‌های همان دسته فیلتر می‌شوند.')">؟</button>
           </div>
           <div id="catDonutBox"></div>
           <div id="catBreakdownBars"></div>
@@ -483,7 +483,7 @@
     </section>
   </main>
 
-  <button type="button" class="voice-fab" id="voiceFab" onclick="startVoiceCapture()" aria-label="ثبت صوتی" title="ثبت صوتی">
+  <button type="button" class="voice-fab" id="voiceFab" onclick="startVoiceCapture()" aria-label="دستیار صوتی" title="دستیار صوتی">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
   </button>
 
@@ -718,7 +718,7 @@
       <select id="filterWorkClient" onchange="resetWorkPage(); renderWorks()"><option value="">همه کارفرماها</option></select>
       <label class="filter-lbl" for="filterWorkMode">وضعیت</label>
       <select id="filterWorkMode" onchange="resetWorkPage(); renderWorks()">
-        <option value="pending">فقط در حال ادیت</option>
+        <option value="pending">فقط در جریان</option>
         <option value="overdue">فقط عقب‌افتاده</option>
         <option value="delivered">تحویل‌شده‌ها</option>
         <option value="all">همه کارها</option>
@@ -1042,6 +1042,7 @@
           <label for="subCompanyCovered" style="margin:0;font-size:12px;cursor:pointer;">اشتراک شرکتی (با بازپرداخت شرکت)</label>
           <input type="checkbox" id="subCompanyCovered" style="width:18px;height:18px;accent-color:var(--primary);cursor:pointer;" />
         </div>
+        <label class="check-row" style="margin-bottom:10px;"><input type="checkbox" id="subLocked" /> مبلغ این اشتراک تا زمان پرداخت روی کارت قفل شود (اختیاری)</label>
         <button type="submit" class="btn btn-primary btn-sm" id="subSubmitBtn">ذخیره اشتراک</button>
       </form>
     </div>
@@ -1317,7 +1318,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>Jib • نسخه ۵۹</span>
+            <span>Jib • نسخه ۶۱</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>

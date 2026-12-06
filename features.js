@@ -805,7 +805,7 @@ function renderForecastCard() {
     : '';
   const payLine = f.payDay > 0 ? '<div class="v55-fc-stat"><span>روز قبل از حقوق</span><strong>' + maskAmt(fmtCompact(f.series[f.payDay - 1])) + '</strong></div>' : '';
   box.innerHTML = '<div class="card v55-card">' +
-    '<div class="v55-card-head"><h3 class="sec-title" style="margin:0;">پیش‌بینی ۳۰ روز آینده</h3><div class="pills" style="margin:0;"><button type="button" class="pill' + (f.mode === 'fixed' ? ' active' : '') + '" style="padding:3px 9px;font-size:11px;" onclick="setV55ForecastMode(\'fixed\')">فقط تعهدات قطعی</button><button type="button" class="pill' + (f.mode === 'trend' ? ' active' : '') + '" style="padding:3px 9px;font-size:11px;" onclick="setV55ForecastMode(\'trend\')">با روند روزمره</button></div></div>' +
+    '<div class="v55-card-head"><h3 class="sec-title" style="margin:0;display:flex;align-items:center;gap:6px;">پیش‌بینی ۳۰ روز آینده <button type="button" class="help-q-btn" onclick="showHelpTip(\'در حالت تعهدات قطعی فقط اقساط، اشتراک‌های شخصی، بدهی‌های تاریخ‌دار، یادآورها و حقوق پایه لحاظ می‌شوند. در حالت روند روزمره می‌توانی مبلغ فرضی خودت را هم تست کنی.\')">؟</button></h3><div class="pills" style="margin:0;"><button type="button" class="pill' + (f.mode === 'fixed' ? ' active' : '') + '" style="padding:3px 9px;font-size:11px;" onclick="setV55ForecastMode(\'fixed\')">فقط تعهدات قطعی</button><button type="button" class="pill' + (f.mode === 'trend' ? ' active' : '') + '" style="padding:3px 9px;font-size:11px;" onclick="setV55ForecastMode(\'trend\')">با روند روزمره</button></div></div>' +
     '<div class="v55-fc-stats">' +
       '<div class="v55-fc-stat"><span>امروز</span><strong>' + maskAmt(fmtCompact(f.start)) + '</strong></div>' +
       payLine +
@@ -881,7 +881,8 @@ function modelWorkStatBox(works, deliveredVids, pendingVids) {
   if (kind === 'finance') {
     return '<div class="ms-box"><div class="ms-lbl">موجودی فعلی کارت‌ها</div><div class="ms-val">' + maskAmt(fmtCompact(getActiveTotalBalance())) + '</div></div>';
   }
-  return '<div class="ms-box"><div class="ms-lbl">ویدیوهای تحویلی</div><div class="ms-val">' + toFa(deliveredVids) + ' <span style="font-size:11px;color:var(--muted);">(' + toFa(pendingVids) + ' در ادیت)</span></div></div>';
+  const uw = workUnitWord(works);
+  return '<div class="ms-box"><div class="ms-lbl">' + escapeHtml(faPluralHa(uw)) + ' تحویلی</div><div class="ms-val">' + toFa(deliveredVids) + ' <span style="font-size:11px;color:var(--muted);">(' + toFa(pendingVids) + ' در جریان)</span></div></div>';
 }
 function v55Delta(cur, prev, invert) {
   if (!prev) return '';
@@ -1016,7 +1017,7 @@ function removeLearnRule(key) {
 
 // ==================== فیلتر پیش‌فرض کارها بر اساس مدل ====================
 function renderWorkFilterChips(fClient, fMode, sortMode) {
-  const modeNames = { pending: 'فقط در حال ادیت', overdue: 'فقط عقب‌افتاده', delivered: 'تحویل‌شده‌ها', all: 'همه کارها' };
+  const modeNames = { pending: 'فقط در جریان', overdue: 'فقط عقب‌افتاده', delivered: 'تحویل‌شده‌ها', all: 'همه کارها' };
   const def = defaultWorkMode();
   const chips = [];
   if (fClient) chips.push(['client', fClient]);
