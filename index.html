@@ -91,8 +91,11 @@
         <div class="row-sub" id="aiMicStatus">روی میکروفون بزن یا دستور بنویس</div>
       </div>
       <div class="ai-input-row">
-        <textarea class="input" id="aiInputText" rows="2" oninput="scheduleLiveVoiceParse()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAiVoiceNow();}" style="resize:none;line-height:1.55;flex:1;" placeholder="مثلاً: ۲ میلیون برای دارو روی بلو قفل کن | موجودی بلو چقدره؟"></textarea>
-        <button type="button" class="ai-run-btn" id="aiRunBtn" onclick="runAiVoiceNow()">اجرا</button>
+        <textarea class="input" id="aiInputText" rows="2" oninput="scheduleLiveVoiceParse()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAiVoiceNow();}" style="resize:none;line-height:1.55;flex:1;" placeholder="مثلاً: یه ویدیو با ادیت ساده برای آریا ثبت کن به نام معرفی محصول | قسط گوشی ۲ میلیون یکم ماه آینده"></textarea>
+        <div class="ai-input-btns">
+          <button type="button" class="ai-run-btn" id="aiRunBtn" onclick="runAiVoiceNow()">اجرا</button>
+          <button type="button" class="ai-clear-btn" id="aiClearBtn" onclick="clearAiVoiceInput()" title="پاک کردن کل متن">پاک کردن</button>
+        </div>
       </div>
       <div class="ai-examples">
         <button type="button" class="ai-ex-chip" onclick="setAiExample('۵۰۰ تومن از بلو خرج ناهار')">۵۰۰ از بلو ناهار</button>
@@ -166,11 +169,17 @@
           <div class="field" style="margin-bottom:0;"><label>چند قسط تا امروز داده‌ای؟</label><input type="text" inputmode="numeric" class="input" id="lbPaidBefore" dir="ltr" placeholder="مثلاً 3" /></div>
         </div>
         <div class="field" id="lbFirstWrap" style="margin-bottom:8px;">
-          <label>شروع پیگیری قسط <button type="button" class="help-q-btn" onclick="showHelpTip('اگر اولین قسط این وام از ماه آینده است (مثلاً یکم ماه بعد)، گزینه «از ماه آینده» را انتخاب کن تا برای این ماه دیرکرد ثبت نشود.')">؟</button></label>
-          <select id="lbFirst">
-            <option value="cur">از همین ماه (هنوز پرداخت نشده)</option>
-            <option value="next">از ماه آینده (اولین قسط ماه بعد است / این ماه پرداخت شده)</option>
-          </select>
+          <label>تاریخ دقیق اولین قسط (اختیاری) <button type="button" class="help-q-btn" onclick="showHelpTip('اگر اولین قسط این وام ماه آینده یا تاریخ مشخصی است (مثلاً یکم ماه بعد)، تاریخ دقیقش را بزن تا قبل از آن تاریخ، دیرکرد یا پرداخت‌شده نمایش ندهد.')">؟</button></label>
+          <div class="date-chips" style="margin-bottom:6px;">
+            <button type="button" class="date-chip" onclick="setBillFirstPreset('cur')">همین ماه</button>
+            <button type="button" class="date-chip" onclick="setBillFirstPreset('next1')">یکم ماه آینده</button>
+            <button type="button" class="date-chip" onclick="setBillFirstPreset('next')">ماه آینده (همان روز)</button>
+          </div>
+          <div class="date-input-wrap">
+            <input type="text" class="input" id="lbFirstDate" dir="ltr" placeholder="مثلاً 1405/10/01 (خالی = از همین ماه)" oninput="syncBillDayFromFirstDate()" />
+            <button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('lbFirstDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+          </div>
+          <input type="hidden" id="lbFirst" value="cur" />
         </div>
         <label class="check-row" style="margin-bottom:10px;"><input type="checkbox" id="lbLocked" /> مبلغ قسط تا روز پرداخت روی کارت قفل شود (اختیاری)</label>
         <button type="submit" class="btn btn-primary btn-sm" id="lbSubmitBtn">ذخیره قسط</button>
@@ -271,6 +280,33 @@
         <button type="button" class="btn btn-primary btn-sm" onclick="dpPickToday()">امروز</button>
         <button type="button" class="btn btn-soft btn-sm" onclick="dpClearDate()">پاک کردن</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== شیت جزئیات و تراکنش‌های کارت بانکی (v62) ==================== -->
+  <div class="sheet-backdrop" id="bankCardDetailSheet" onclick="backdropClose(event, 'bankCardDetailSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="bcdTitle">جزئیات کارت</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('bankCardDetailSheet')">بستن</button>
+      </div>
+      <div id="bcdSummary"></div>
+      <div id="bcdActions" class="bcd-actions"></div>
+      <div class="row-sub" style="font-weight:700;margin:10px 0 6px;">تراکنش‌های این کارت</div>
+      <div id="bcdTxList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== شیت عملیات قسط (v62) ==================== -->
+  <div class="sheet-backdrop" id="billActionSheet" onclick="backdropClose(event, 'billActionSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="basTitle">جزئیات قسط</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('billActionSheet')">بستن</button>
+      </div>
+      <div id="basBody"></div>
     </div>
   </div>
 
@@ -397,7 +433,7 @@
         <button type="button" class="seg-btn active" id="segWalletTx" onclick="setWalletSubTab('tx')">تراکنش‌ها</button>
         <button type="button" class="seg-btn" id="segWalletPlan" onclick="setWalletSubTab('plan')">برنامه‌ریز مالی</button>
         <button type="button" class="seg-btn" id="segWalletSubs" onclick="setWalletSubTab('subs')">اشتراک‌ها</button>
-        <button type="button" class="seg-btn mf-hide" id="segWalletReport" onclick="setWalletSubTab('report')">گزارش</button>
+        <button type="button" class="seg-btn" id="segWalletReport" onclick="setWalletSubTab('report')">گزارش</button>
       </div>
 
       <div id="walletPaneTx">
@@ -422,23 +458,45 @@
           <button type="button" class="btn-ghost-add" onclick="openBudgetSheet()">تنظیم بودجه</button>
         </div>
         <div id="walletBudgetsInline"></div>
-        <div class="plan-section-head">
-          <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>اهداف پس‌انداز</h3>
-          <button type="button" class="btn-ghost-add" onclick="openGoalsSheet()">+ هدف جدید</button>
+        <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('bills')" style="margin-top:14px;">
+          <div class="plan-col-left">
+            <svg class="plan-chev" id="planChev_bills" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>اقساط ماهانه</h3>
+            <span class="plan-count-pill" id="planCnt_bills"></span>
+          </div>
+          <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openLockedBillsSheet()">+ قسط جدید</button>
         </div>
-        <div id="walletGoalsInline"></div>
+        <div id="planBody_bills" class="plan-col-body"><div id="walletBillsInline"></div></div>
 
-        <div class="plan-section-head" style="margin-top:16px;">
-          <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>قفل‌شده‌ها</h3>
-          <button type="button" class="btn-ghost-add" onclick="openLockSheet()">+ قفل جدید</button>
+        <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('goals')" style="margin-top:14px;">
+          <div class="plan-col-left">
+            <svg class="plan-chev" id="planChev_goals" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>اهداف پس‌انداز</h3>
+            <span class="plan-count-pill" id="planCnt_goals"></span>
+          </div>
+          <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openGoalsSheet()">+ هدف جدید</button>
         </div>
-        <div id="walletLockedInline"></div>
+        <div id="planBody_goals" class="plan-col-body"><div id="walletGoalsInline"></div></div>
 
-        <div class="plan-section-head" style="margin-top:16px;">
-          <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>قرض و دنگ شخصی</h3>
-          <button type="button" class="btn-ghost-add" onclick="openDebtModal()">+ قرض / دنگ</button>
+        <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('locked')" style="margin-top:14px;">
+          <div class="plan-col-left">
+            <svg class="plan-chev" id="planChev_locked" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>قفل‌شده‌ها</h3>
+            <span class="plan-count-pill" id="planCnt_locked"></span>
+          </div>
+          <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openLockSheet()">+ قفل جدید</button>
         </div>
-        <div id="walletDebtsInline"></div>
+        <div id="planBody_locked" class="plan-col-body"><div id="walletLockedInline"></div></div>
+
+        <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('debts')" style="margin-top:14px;">
+          <div class="plan-col-left">
+            <svg class="plan-chev" id="planChev_debts" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>قرض و دنگ شخصی</h3>
+            <span class="plan-count-pill" id="planCnt_debts"></span>
+          </div>
+          <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openDebtModal()">+ قرض / دنگ</button>
+        </div>
+        <div id="planBody_debts" class="plan-col-body"><div id="walletDebtsInline"></div></div>
       </div>
 
       <div id="walletPaneSubs" style="display:none;">
@@ -547,7 +605,14 @@
         <button type="button" class="seg-btn active" id="cdTabWorks" onclick="setCdTab('works')" data-lbl="{itemsTitle}">ویدیوها و کارها</button>
         <button type="button" class="seg-btn" id="cdTabPays" onclick="setCdTab('pays')">واریزی‌ها</button>
       </div>
-      <div id="cdWorksList"></div>
+      <div class="cd-filter-bar" id="cdWorkFilterBar">
+          <button type="button" class="cd-fchip active" data-f="all" onclick="setCdWorkFilter('all')">همه</button>
+          <button type="button" class="cd-fchip" data-f="open" onclick="setCdWorkFilter('open')">در جریان</button>
+          <button type="button" class="cd-fchip" data-f="در حال ادیت" onclick="setCdWorkFilter('در حال ادیت')">در حال ادیت</button>
+          <button type="button" class="cd-fchip" data-f="ضبط شده" onclick="setCdWorkFilter('ضبط شده')">ضبط شده</button>
+          <button type="button" class="cd-fchip" data-f="done" onclick="setCdWorkFilter('done')">تحویل / انجام‌شده</button>
+        </div>
+        <div id="cdWorksList"></div>
       <div id="cdPaysList" style="display:none;"></div>
     </div>
   </div>
@@ -597,7 +662,7 @@
         <label class="check-row"><input type="checkbox" id="invShowPays" checked onchange="renderInvoiceCanvas()" /><span>لیست واریزی‌ها</span></label>
       </div>
       <div class="field">
-        <label class="check-row"><input type="checkbox" id="invShowPending" onchange="renderInvoiceCanvas()" /><span>نمایش ویدیوهای در دست انجام</span></label>
+        <label class="check-row"><input type="checkbox" id="invShowPending" onchange="renderInvoiceCanvas()" /><span>نمایش کارهای در دست انجام</span></label>
       </div>
       <div class="field">
         <label>شماره کارت در پایین فاکتور</label>
@@ -1318,7 +1383,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>Jib • نسخه ۶۱</span>
+            <span>Jib • نسخه ۶۲</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>

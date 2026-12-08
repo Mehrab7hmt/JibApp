@@ -1427,3 +1427,184 @@
     .bank-more-item { width: 100%; text-align: right; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
     .bank-more-item:hover, .bank-more-item:active { background: var(--surface-2); }
     .bank-act-btn.single-act { width: 100%; justify-content: center; }
+
+
+/* ==================== v62: هویت بصری اختصاصی جیب (همگام با لوگو) + کامپوننت‌های جدید ==================== */
+:root {
+  --bg: #09090B;
+  --topbar: rgba(9, 9, 11, 0.94);
+  --surface: #121216;
+  --surface-2: #1A1A20;
+  --surface-3: #23232B;
+  --primary: #4F75FF;
+  --primary-strong: #2848B8;
+  --primary-soft: rgba(79, 117, 255, 0.14);
+  --text: #F4F5F7;
+  --muted: #8E95A5;
+  --border: rgba(255, 255, 255, 0.08);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.13);
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.13);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.13);
+  --radius: 18px;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+body.light {
+  --bg: #F6F7F9;
+  --topbar: rgba(246, 247, 249, 0.94);
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F6;
+  --surface-3: #E2E7F0;
+  --primary: #2848B8;
+  --primary-strong: #102058;
+  --primary-soft: rgba(40, 72, 184, 0.10);
+  --text: #0F1424;
+  --muted: #646D82;
+  --border: rgba(16, 32, 88, 0.09);
+  --shadow: 0 4px 16px rgba(16, 32, 88, 0.06);
+}
+
+/* کارت Hero مات و باوقار (بدون گرادیان کلیشه‌ای و دایره گوشه) */
+.hero-card {
+  background: linear-gradient(160deg, #102058 0%, #162B73 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 26px rgba(16, 32, 88, 0.28);
+  border-radius: 18px;
+}
+.hero-card::after { display: none !important; }
+.hero-total {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.hero-unit { font-size: 13px; font-weight: 500; opacity: 0.72; }
+.bank-balance, .kpi-val, .fintech-item-amt, .bcd-bal {
+  font-variant-numeric: tabular-nums;
+}
+
+/* یکدست‌سازی شعاع و لمس نیتیو */
+.card, .row-card, .kpi-card, .goal-card, .tx-group-box { border-radius: 18px; }
+.btn, .input, select, textarea { border-radius: 12px; }
+.mini-btn, .pill, .date-chip, .cd-fchip { border-radius: 8px; }
+.sheet-box {
+  border-radius: 24px 24px 0 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tappable-row { cursor: pointer; transition: background 0.14s ease, transform 0.12s ease; }
+.tappable-row:active { transform: scale(0.99); background: var(--surface-2); }
+
+/* دکمه پاک کردن متن در دستیار صوتی */
+.ai-input-btns { display: flex; flex-direction: column; gap: 6px; }
+.ai-clear-btn {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-clear-btn:active { color: var(--danger); border-color: var(--danger); }
+
+/* نرخ ارز خطی و مینیمال با دو آیکون */
+.fx-inline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.fx-vals {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.fx-icon-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.fx-ico-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.fx-ico-btn:active { transform: scale(0.92); color: var(--primary); border-color: var(--primary); }
+
+/* بخش‌های جمع‌شونده در برنامه‌ریزی مالی */
+.plan-collapsible-head {
+  cursor: pointer;
+  padding: 8px 4px;
+  border-radius: 12px;
+  user-select: none;
+}
+.plan-col-left { display: flex; align-items: center; gap: 7px; }
+.plan-chev {
+  color: var(--muted);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.plan-chev.collapsed { transform: rotate(90deg); }
+.plan-count-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-2);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.plan-count-pill:empty { display: none; }
+
+/* پاپ‌آپ جزئیات کارت بانکی و عملیات قسط */
+.bcd-hero {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.bcd-bal { font-size: 24px; font-weight: 800; color: var(--text); }
+.bcd-bal.neg { color: var(--danger); }
+.bcd-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.bas-btn-stack { display: flex; flex-direction: column; gap: 8px; }
+
+/* فیلتر وضعیت کارها در صفحه کارفرما */
+.cd-filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  scrollbar-width: none;
+}
+.cd-filter-bar::-webkit-scrollbar { display: none; }
+.cd-fchip {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  padding: 5px 11px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cd-fchip.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}

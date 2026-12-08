@@ -94,16 +94,21 @@ function v55ApplyModel() {
   }
   v55PlaceReport();
 }
-// در حالت «فقط مالی» بخش گزارش از کیف پول به تب مستقل «گزارش» منتقل می‌شود
+// در حالت «فقط مالی» بخش گزارش هم در تب کیف پول و هم در تب مستقل «گزارش» قابل دسترسی است
 function v55PlaceReport() {
   const pane = document.getElementById('walletPaneReport');
   const host = document.getElementById('view-report');
   const wallet = document.getElementById('view-wallet');
   if (!pane || !host || !wallet) return;
   if (v55Kind() === 'finance') {
-    if (pane.parentNode !== host) host.appendChild(pane);
-    pane.style.display = '';
-    if (activeWalletSubTab === 'report') setWalletSubTab('tx');
+    const inWalletReport = (typeof activeView !== 'undefined' && activeView === 'wallet' && activeWalletSubTab === 'report');
+    if (inWalletReport) {
+      if (pane.parentNode !== wallet) wallet.appendChild(pane);
+      pane.style.display = '';
+    } else {
+      if (pane.parentNode !== host) host.appendChild(pane);
+      pane.style.display = '';
+    }
   } else {
     if (pane.parentNode !== wallet) {
       wallet.appendChild(pane);
@@ -1103,13 +1108,14 @@ const _v55SwitchView = switchView;
 switchView = function (v) {
   if (v === 'report' && v55Kind() !== 'finance') { _v55SwitchView.call(this, 'wallet'); setWalletSubTab('report'); return; }
   if (v === 'report') dirtyViews.report = true;
-  return _v55SwitchView.apply(this, arguments);
+  const r = _v55SwitchView.apply(this, arguments);
+  v55PlaceReport();
+  return r;
 };
 const _v55SetWalletSubTab = setWalletSubTab;
 setWalletSubTab = function (tab) {
-  if (tab === 'report' && v55Kind() === 'finance') { switchView('report'); return; }
   _v55SetWalletSubTab.apply(this, arguments);
-  if (v55Kind() === 'finance') { const p = document.getElementById('walletPaneReport'); if (p) p.style.display = ''; }
+  v55PlaceReport();
 };
 const _v55RenderAll = renderAll;
 renderAll = function () {

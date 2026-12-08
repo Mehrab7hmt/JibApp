@@ -128,7 +128,7 @@
   // ---------- متن یادآوری تسویه ----------
   E.reminderText = function (o) {
     const lines = ['سلام، وقتتون بخیر'];
-    let l2 = 'یادآوری دوستانه بابت تسویه حساب' + (o.orgName ? ' ' + o.orgName : '') + ': مانده تا امروز ' + o.amountTxt + ' تومان است';
+    let l2 = 'یادآوری بابت تسویه حساب' + (o.orgName ? ' ' + o.orgName : '') + ': مانده تا امروز ' + o.amountTxt + ' تومان است';
     if (o.count > 0) l2 += ' (' + o.countTxt + ' ' + (o.itemLabel || 'کار') + (o.oldestTxt ? '، قدیمی‌ترین از ' + o.oldestTxt : '') + ')';
     lines.push(l2 + '.');
     if (o.cardLine) lines.push(o.cardLine);
