@@ -71,7 +71,7 @@ function v55SetPills(groupId, val) {
 }
 function v55Int(id) { return parseInt(toEn((document.getElementById(id) || {}).value || ''), 10) || 0; }
 function v55Kind() { return getIncomeModel().kind; }
-function v55JsArg(s) { return escapeHtml(String(s == null ? '' : s)).replace(/'/g, "\\'"); }
+function v55JsArg(s) { return escapeHtml(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
 
 // ==================== مدل درآمد ====================
 const MODEL_DESCS = {
@@ -1022,7 +1022,7 @@ function removeLearnRule(key) {
 
 // ==================== فیلتر پیش‌فرض کارها بر اساس مدل ====================
 function renderWorkFilterChips(fClient, fMode, sortMode) {
-  const modeNames = { pending: 'فقط در جریان', overdue: 'فقط عقب‌افتاده', delivered: 'تحویل‌شده‌ها', all: 'همه کارها' };
+  const modeNames = { pending: 'باز و در جریان', overdue: 'فقط عقب‌افتاده', delivered: 'تحویل‌شده‌ها', archived: 'بایگانی‌شده‌ها', all: 'همه کارهای فعال' };
   const def = defaultWorkMode();
   const chips = [];
   if (fClient) chips.push(['client', fClient]);

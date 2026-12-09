@@ -58,6 +58,9 @@
       </div>
       <button type="button" class="header-date-btn" id="headerTodayDate" onclick="openMiniCalSheet()" title="مشاهده تقویم ماهانه"></button>
       <div class="topbar-capsule">
+        <button class="icon-btn" onclick="openGlobalSearchSheet()" title="جستجوی سراسری" aria-label="جستجوی سراسری">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
         <button class="icon-btn" id="privacyBtn" onclick="togglePrivacy()" title="مخفی‌سازی موجودی‌ها"></button>
         <button class="icon-btn" onclick="syncNow(true)" title="همگام‌سازی با گوگل شیت">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
@@ -90,12 +93,14 @@
         </button>
         <div class="row-sub" id="aiMicStatus">روی میکروفون بزن یا دستور بنویس</div>
       </div>
-      <div class="ai-input-row">
-        <textarea class="input" id="aiInputText" rows="2" oninput="scheduleLiveVoiceParse()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAiVoiceNow();}" style="resize:none;line-height:1.55;flex:1;" placeholder="مثلاً: یه ویدیو با ادیت ساده برای آریا ثبت کن به نام معرفی محصول | قسط گوشی ۲ میلیون یکم ماه آینده"></textarea>
-        <div class="ai-input-btns">
-          <button type="button" class="ai-run-btn" id="aiRunBtn" onclick="runAiVoiceNow()">اجرا</button>
-          <button type="button" class="ai-clear-btn" id="aiClearBtn" onclick="clearAiVoiceInput()" title="پاک کردن کل متن">پاک کردن</button>
+      <div class="ai-input-box">
+        <div class="ai-ta-wrap">
+          <textarea class="input ai-ta" id="aiInputText" rows="3" oninput="scheduleLiveVoiceParse()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAiVoiceNow();}" placeholder="مثلاً: یه ویدیو با ادیت ساده برای آریا ثبت کن به نام معرفی محصول | ۵۰۰ تومن از بلو به کارت آقای رسولی"></textarea>
+          <button type="button" class="ai-trash-btn" id="aiClearBtn" onclick="clearAiVoiceInput()" title="پاک کردن متن" aria-label="پاک کردن متن">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
         </div>
+        <button type="button" class="btn btn-primary ai-run-btn-lg" id="aiRunBtn" onclick="runAiVoiceNow()">تحلیل و اجرا</button>
       </div>
       <div class="ai-examples">
         <button type="button" class="ai-ex-chip" onclick="setAiExample('۵۰۰ تومن از بلو خرج ناهار')">۵۰۰ از بلو ناهار</button>
@@ -310,6 +315,31 @@
     </div>
   </div>
 
+  <!-- ==================== شیت جستجوی سراسری (v63) ==================== -->
+  <div class="sheet-backdrop" id="globalSearchSheet" onclick="backdropClose(event, 'globalSearchSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title">جستجوی سراسری</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('globalSearchSheet')">بستن</button>
+      </div>
+      <input type="text" class="input" id="globalSearchInput" placeholder="نام کارفرما، عنوان تراکنش، قسط، کار یا اشتراک..." oninput="scheduleGlobalSearch()" style="margin-bottom:10px;" />
+      <div id="globalSearchResults"></div>
+    </div>
+  </div>
+
+  <!-- ==================== شیت عملیات یادآور (v63) ==================== -->
+  <div class="sheet-backdrop" id="remActionSheet" onclick="backdropClose(event, 'remActionSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="rasTitle">یادآور</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('remActionSheet')">بستن</button>
+      </div>
+      <div id="rasBody"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
   <div class="undo-bar" id="undoBar">
     <span id="undoText" style="font-size:12.5px;font-weight:700;">مورد حذف شد</span>
@@ -340,6 +370,7 @@
           </div>
           <div class="hero-total" id="heroTotal">۰ <span class="hero-unit">تومان</span></div>
           <div class="hero-locked-sub" id="heroLockedSub" style="display:none;"></div>
+          <div class="hero-rhythm" id="heroRhythmBar"></div>
           <div class="hero-split">
             <div class="hero-chip">
               <div class="hero-chip-label"><span class="hero-arrow-up">↑</span> درآمد این ماه</div>
@@ -517,12 +548,21 @@
       </div>
 
       <div id="walletPaneReport" style="display:none;">
+        <div class="rep-top-bar">
+          <span class="row-sub" style="font-weight:700;">خلاصه وضعیت ماه</span>
+          <button type="button" class="mini-btn" style="color:var(--primary);" onclick="exportMonthlySummaryCard()">ذخیره تصویر خلاصه ماه</button>
+        </div>
         <div id="dailyAllowanceCard"></div>
         <div id="monthlyBillsReportCard"></div>
         <div id="forecastCard"></div>
-        <div class="kpi-row-3" style="margin-bottom:10px;" id="walletProfitKpis"></div>
-        <div class="kpi-row" style="margin-bottom:12px;" id="walletPersonalKpis"></div>
-        <div id="walletSmartCompare"></div>
+        <details class="rep-extra-details">
+          <summary>آمارهای تکمیلی و مقایسه ماهانه</summary>
+          <div style="margin-top:10px;">
+            <div class="kpi-row-3" style="margin-bottom:10px;" id="walletProfitKpis"></div>
+            <div class="kpi-row" style="margin-bottom:12px;" id="walletPersonalKpis"></div>
+            <div id="walletSmartCompare"></div>
+          </div>
+        </details>
         <div class="card" id="catBreakdownCard" style="display:none;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <h3 class="sec-title" style="margin:0;">تفکیک هزینه‌ها <span class="cat-period" id="catPeriodLbl"></span></h3>
@@ -581,36 +621,46 @@
       </div>
       <div id="cdSummary"></div>
       <textarea class="cd-note-box" id="cdQuickNote" rows="2" placeholder="یادداشت سریع این کارفرما (توافق قیمت، ایده‌ها، رنگ پیج...)" oninput="saveCurrentClientNote()"></textarea>
-      <div class="btn-row" style="margin-bottom:8px;">
-        <button type="button" class="btn btn-primary btn-sm ms-hide" onclick="quickWorkFor(activeClientId)">+ ثبت کار جدید</button>
+      <div class="cd-act-grid">
+        <button type="button" class="btn btn-primary btn-sm ms-hide" onclick="quickWorkFor(activeClientId)">+ ثبت کار</button>
         <button type="button" class="btn btn-primary btn-sm mp-hide mf-hide" onclick="openSessionSheet(activeClientId)">+ ثبت جلسه</button>
         <button type="button" class="btn btn-soft btn-sm" onclick="quickPayFor(activeClientId)">+ ثبت واریزی</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="openInvoiceModal(activeClientId)">عکس فاکتور</button>
+        <button type="button" class="btn btn-soft btn-sm" id="cdMoreBtn" onclick="toggleCdMoreMenu()">امکانات بیشتر ▾</button>
       </div>
-      <div class="btn-row" style="margin-bottom:10px;">
+      <div class="cd-more-menu cd-more-grid" id="cdMoreMenu">
         <button type="button" class="btn btn-soft btn-sm ms-hide" onclick="quickBatchFor(activeClientId)">+ روز ضبط</button>
         <button type="button" class="btn btn-soft btn-sm mp-hide mf-hide" onclick="openOrgPlanSheet(activeClientId)">دستمزد و خدمات</button>
-        <button type="button" class="btn btn-soft btn-sm" onclick="openInvoiceModal(activeClientId)">عکس فاکتور</button>
-        <button type="button" class="btn btn-soft btn-sm" id="cdMoreBtn" onclick="toggleCdMoreMenu()">بیشتر ▾</button>
-      </div>
-      <div class="cd-more-menu" id="cdMoreMenu">
         <button type="button" class="btn btn-soft btn-sm" onclick="copyPaymentReminder(activeClientId)">پیام یادآوری</button>
-        <button type="button" class="btn btn-soft btn-sm ms-hide" onclick="openClientProfileModal()">تعرفه و پکیج</button>
+        <button type="button" class="btn btn-soft btn-sm ms-hide" onclick="openClientProfileModal()">تعرفه و مدل همکاری</button>
         <button type="button" class="btn btn-soft btn-sm" onclick="openOrgPlanSheet(activeClientId, true)">قرارداد ماهانه</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="toggleCdSelectMode()">انتخاب چندکاره / فاکتور</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="archiveSettledClientWorks()">بایگانی تسویه‌شده‌ها</button>
         <button type="button" class="btn btn-soft btn-sm" id="cdSettleDebtBtn" style="display:none;" onclick="settleDebtToOrg(activeClientId)">پرداخت بدهی به مجموعه</button>
         <button type="button" class="btn btn-soft btn-sm" onclick="promptRenameCurrentClient()">ویرایش نام</button>
-        <button type="button" class="btn btn-soft btn-sm" style="color:var(--danger);" onclick="handleDeleteCurrentClient()" data-lbl="حذف {org}">حذف کارفرما</button>
+        <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteCurrentClient()" data-lbl="حذف {org}">حذف کارفرما</button>
       </div>
-      <button type="button" class="btn btn-soft btn-sm ms-hide" id="cdBulkDeliverBtn" style="display:none;margin-bottom:10px;" onclick="bulkDeliverCurrentClient()">ثبت تحویل همه ویدیوهای در حال ادیت</button>
+      <button type="button" class="btn btn-soft btn-sm ms-hide" id="cdBulkDeliverBtn" style="display:none;margin-bottom:10px;width:100%;" onclick="bulkDeliverCurrentClient()">تحویل همه کارهای آماده</button>
+      <div id="cdSelectBar" class="cd-select-bar" style="display:none;">
+        <div class="cd-select-info"><span id="cdSelCount">۰ مورد انتخاب شده</span> • <strong id="cdSelSum">۰ ت</strong></div>
+        <div class="cd-select-acts">
+          <button type="button" class="mini-btn" style="color:var(--primary);" onclick="openSelectedWorksInvoice()">فاکتور انتخابی</button>
+          <button type="button" class="mini-btn" style="color:var(--success);" onclick="settleSelectedWorks()">تسویه این موارد</button>
+          <button type="button" class="mini-btn" onclick="archiveSelectedWorks()">بایگانی</button>
+          <button type="button" class="mini-btn del" onclick="toggleCdSelectMode(false)">لغو</button>
+        </div>
+      </div>
       <div class="segmented">
-        <button type="button" class="seg-btn active" id="cdTabWorks" onclick="setCdTab('works')" data-lbl="{itemsTitle}">ویدیوها و کارها</button>
+        <button type="button" class="seg-btn active" id="cdTabWorks" onclick="setCdTab('works')">کارها</button>
         <button type="button" class="seg-btn" id="cdTabPays" onclick="setCdTab('pays')">واریزی‌ها</button>
       </div>
       <div class="cd-filter-bar" id="cdWorkFilterBar">
-          <button type="button" class="cd-fchip active" data-f="all" onclick="setCdWorkFilter('all')">همه</button>
-          <button type="button" class="cd-fchip" data-f="open" onclick="setCdWorkFilter('open')">در جریان</button>
+          <button type="button" class="cd-fchip active" data-f="all" onclick="setCdWorkFilter('all')">همه فعال‌ها</button>
+          <button type="button" class="cd-fchip" data-f="open" onclick="setCdWorkFilter('open')">باز و در جریان</button>
           <button type="button" class="cd-fchip" data-f="در حال ادیت" onclick="setCdWorkFilter('در حال ادیت')">در حال ادیت</button>
           <button type="button" class="cd-fchip" data-f="ضبط شده" onclick="setCdWorkFilter('ضبط شده')">ضبط شده</button>
           <button type="button" class="cd-fchip" data-f="done" onclick="setCdWorkFilter('done')">تحویل / انجام‌شده</button>
+          <button type="button" class="cd-fchip" data-f="archived" onclick="setCdWorkFilter('archived')">بایگانی‌شده</button>
         </div>
         <div id="cdWorksList"></div>
       <div id="cdPaysList" style="display:none;"></div>
@@ -622,6 +672,15 @@
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head"><h3 class="sheet-title" id="cpTitle">تعرفه و پکیج ماهانه</h3><button class="mini-btn" onclick="closeSheet('clientProfileSheet')">بستن</button></div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>مدل همکاری این طرف حساب</label>
+        <select id="cpWorkModel">
+          <option value="content">تولید محتوا (ویدیو، ضبط، تجهیزات)</option>
+          <option value="project">پروژه و تسک عمومی (تحویلی / ساعتی)</option>
+          <option value="session">جلسه‌ای / درصدی</option>
+          <option value="retainer">قرارداد ثابت ماهانه</option>
+        </select>
+      </div>
       <form onsubmit="submitClientProfile(event)">
         <div class="two-col">
           <div class="field"><label>نرخ پیش‌فرض هر ویدیو</label><input type="text" inputmode="numeric" class="input" id="cpVidRate" dir="ltr" oninput="formatMoneyInput(this)" /></div>
@@ -672,8 +731,9 @@
           <button type="button" class="pill" data-val="manual" onclick="setInvCardMode('manual')">ورود دستی</button>
         </div>
         <input type="hidden" id="invCardMode" value="none" />
-        <select id="invSavedCardSelect" style="display:none;" onchange="renderInvoiceCanvas()"></select>
-        <input type="text" class="input" id="invCardManual" style="display:none;" dir="ltr" placeholder="مثلاً: 6219-8619-1234-5678 (نام بانک - نام صاحب کارت)" oninput="saveInvoiceCardNote()" />
+        <select id="invSavedCardSelect" style="display:none;margin-bottom:6px;" onchange="syncInvCardHolderFromSaved(); renderInvoiceCanvas()"></select>
+        <input type="text" class="input" id="invCardManual" style="display:none;margin-bottom:6px;" dir="ltr" placeholder="مثلاً: 6219-8619-1234-5678" oninput="saveInvoiceCardNote()" />
+        <input type="text" class="input" id="invCardHolder" style="display:none;" placeholder="نام صاحب کارت (مثلاً: به نام علی رضایی)" oninput="saveInvCardHolder()" />
       </div>
       <div class="btn-row">
         <button class="btn btn-primary" onclick="shareOrDownloadInvoice(true)">اشتراک عکس</button>
@@ -783,10 +843,11 @@
       <select id="filterWorkClient" onchange="resetWorkPage(); renderWorks()"><option value="">همه کارفرماها</option></select>
       <label class="filter-lbl" for="filterWorkMode">وضعیت</label>
       <select id="filterWorkMode" onchange="resetWorkPage(); renderWorks()">
-        <option value="pending">فقط در جریان</option>
+        <option value="pending">باز و در جریان</option>
         <option value="overdue">فقط عقب‌افتاده</option>
         <option value="delivered">تحویل‌شده‌ها</option>
-        <option value="all">همه کارها</option>
+        <option value="archived">بایگانی‌شده‌ها</option>
+        <option value="all">همه کارهای فعال</option>
       </select>
       <label class="filter-lbl" for="sortWorkMode">مرتب‌سازی</label>
       <select id="sortWorkMode" onchange="resetWorkPage(); renderWorks()">
@@ -1217,6 +1278,7 @@
         </div>
         <div class="field"><label>موجودی اولیه (تومان)</label><input type="text" inputmode="numeric" class="input" id="accInitial" value="0" dir="ltr" oninput="formatMoneyInput(this)" /></div>
         <div class="field" id="accCardNumWrap"><label>شماره کارت ۱۶ رقمی (اختیاری — برای درج در فاکتور)</label><input type="text" inputmode="numeric" maxlength="19" class="input" id="accCardNum" dir="ltr" placeholder="6219-8619-...." oninput="formatCardInput(this)" /></div>
+        <div class="field" id="accHolderWrap"><label>نام صاحب کارت (اختیاری — نمایش خودکار در فاکتور)</label><input type="text" class="input" id="accHolder" placeholder="مثلاً: علی رضایی" /></div>
         <div class="field"><label>توضیحات</label><input type="text" class="input" id="accNotes" /></div>
         <div class="btn-row">
           <button type="submit" class="btn btn-primary" id="accSubmitBtn">ذخیره</button>
@@ -1250,7 +1312,9 @@
       </div>
 
       <div id="settingsGenPane">
-        <div class="set-card" id="modelSetCard">
+        <details class="set-acc" open>
+          <summary>مدل درآمدی و برچسب‌ها</summary>
+          <div class="set-card" id="modelSetCard" style="margin-top:8px;">
           <div class="set-label" style="margin-bottom:4px;">مدل درآمد تو</div>
           <div class="set-sub" style="margin-bottom:10px;">بخش مالی برای همه یکی است؛ این انتخاب فقط بخش کارها و فرم ثبت را با شیوه کار تو هماهنگ می‌کند.</div>
           <div class="segmented three" style="margin-bottom:10px;" id="modelSeg">
@@ -1274,12 +1338,15 @@
             <button type="button" class="mini-btn" onclick="openLearnRulesSheet()">مدیریت</button>
           </div>
         </div>
-        <div class="set-card">
+        </details>
+        <details class="set-acc" open>
+          <summary>ظاهر، حریم خصوصی و قفل</summary>
+        <div class="set-card" style="margin-top:8px;">
           <div class="field" style="margin-bottom:0;">
             <label>تم ظاهری اپلیکیشن</label>
             <div class="segmented three" style="margin-bottom:0;">
-              <button type="button" class="seg-btn" id="segThemeDark" onclick="applyTheme('dark', true)">تیره</button>
-              <button type="button" class="seg-btn" id="segThemeAmoled" onclick="applyTheme('amoled', true)">AMOLED</button>
+              <button type="button" class="seg-btn" id="segThemeDark" onclick="applyTheme('dark', true)">سرمه‌ای تیره</button>
+              <button type="button" class="seg-btn" id="segThemeAmoled" onclick="applyTheme('amoled', true)">مشکی مطلق</button>
               <button type="button" class="seg-btn" id="segThemeLight" onclick="applyTheme('light', true)">روشن</button>
             </div>
           </div>
@@ -1313,7 +1380,10 @@
           </div>
         </div>
 
-        <div class="set-card">
+        </details>
+        <details class="set-acc">
+          <summary>حقوق ثابت ماهانه و برند فاکتور</summary>
+        <div class="set-card" style="margin-top:8px;">
           <div class="set-label" style="margin-bottom:8px;">تنظیمات پیش‌فرض حقوق ماهانه</div>
           <div class="two-col" style="margin-bottom:8px;">
             <div class="field" style="margin-bottom:0;">
@@ -1343,6 +1413,7 @@
             <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="closeSheet('settingsSheet'); openActionForm('salary');">+ ثبت حقوق این ماه</button>
           </div>
         </div>
+        </details>
       </div>
 
       <div id="settingsApiPane" style="display:none;">
@@ -1383,7 +1454,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>Jib • نسخه ۶۲</span>
+            <span>Jib • نسخه ۶۳</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>

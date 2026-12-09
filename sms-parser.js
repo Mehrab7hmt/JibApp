@@ -95,8 +95,8 @@
   const OTP_RE = /((?:^|[^آ-ی])رمز\s*(دوم|پویا|یکبار|یک\s*بار|اینترنتی)?|کد\s*(تایید|تأیید|فعال|ورود|امنیتی|یکبار)|پویا|یک\s*بار\s*مصرف|یکبارمصرف|\botp\b|password|verification|do not share|به\s*هیچ\s*کس\s*(ندهید|نگویید))/i;
 
   // ---------------- کلیدواژه‌های نوع تراکنش ----------------
-  const EXPENSE_WORDS = /(پرید|کسر\s*شد|کم\s*شد|برداشت|خرید|بدهکار|پرداخت|کسر|انتقال\s*(وجه\s*)?از|انتقال\s*به\s*کارت|کارت\s*به\s*کارت\s*به|انتقال\s*داده|قسط|کارمزد|برات|چک\s*پرداختی|withdraw|purchase|debit)/i;
-  const INCOME_WORDS = /(نشست|اضافه\s*شد|واریز|بستانکار|انتقال\s*به\s*حساب\s*شما|دریافت|سود|deposit|credit|حقوق)/i;
+  const EXPENSE_WORDS = /(پرید|کسر\s*شد|کم\s*شد|برداشت|خرید|بدهکار|پرداخت|کسر|انتقال\s*(?:وجه\s*)?(?:کارت\s*به\s*کارت\s*)?از|انتقال\s*به\s*کارت|کارت\s*به\s*کارت\s*به|انتقال\s*داده|(?:^|\n)\s*از\s*کارت(?:\s|$|:)|قسط|کارمزد|برات|چک\s*پرداختی|withdraw|purchase|debit)/i;
+  const INCOME_WORDS = /(نشست|اضافه\s*شد|واریز|بستانکار|انتقال\s*به\s*حساب\s*شما|دریافت|سود|برگشت\s*(?:پول|وجه|مبلغ|تراکنش|خرید)|بازگشت\s*وجه|استرداد|عودت|deposit|credit|حقوق)/i;
 
   // ---------------- نوع جزئی تراکنش (برای پیشنهاد دسته) ----------------
   const KINDS = [
@@ -126,7 +126,7 @@
 
   // مانده ممکن است ۰ یا کمتر از ۴ رقم باشد
   const BAL_NUM = '(\\d{1,3}(?:,\\d{3})+|\\d+)(?!\\d)';
-  const BALANCE_RE = new RegExp('(?:(?:مانده|موجودی)(?:\\s*(?:حساب|کارت|قابل\\s*برداشت))?(?:\\s*شما)?|balance|bal)\\s*[:=]?\\s*(-?)\\s*' + BAL_NUM + '\\s*(-?)', 'i');
+  const BALANCE_RE = new RegExp('(?:(?:مانده|موجودی)(?:\\s*(?:حساب|کارت|سپرده|قابل\\s*برداشت))?(?:\\s*شما)?(?:\\s*(?:[*xX•.\\d\\-/]{4,})\\s*[:=])?|balance|bal)\\s*[:=]?\\s*(-?)\\s*' + BAL_NUM + '\\s*(-?)', 'i');
 
   // ---------------- تحلیل یک پیامک ----------------
   function parse(input, opts) {
@@ -159,6 +159,8 @@
     let work = t;
     const balM = work.match(BALANCE_RE);
     if (balM) {
+      const balTailM = balM[0].match(/(?:حساب|کارت|سپرده)\s*[*xX•.\-/]*(\d{4,})\s*[:=]/);
+      if (balTailM) res.accountTail = balTailM[1].slice(-4);
       const v = toNumber(balM[2]);
       if (!isNaN(v)) res.balance = (balM[1] === '-' || balM[3] === '-') ? -v : v;
       work = work.replace(balM[0], ' ');
@@ -171,7 +173,8 @@
 
     // ۳) کارت / حساب: پیدا و حذف (شماره‌های بلند نباید مبلغ حساب شوند)
     const acc = extractAccount(work);
-    res.cardTail = acc.cardTail; res.accountTail = acc.accountTail;
+    if (acc.cardTail) res.cardTail = acc.cardTail;
+    if (acc.accountTail) res.accountTail = acc.accountTail;
     acc.spans.forEach(s => { work = work.replace(s, ' '); });
 
     // ۴) مبلغ و جهت
@@ -314,8 +317,13 @@
       m = work.match(/(?:^|\D)(\d{4})[- ]?(\d{4})[- ]?(\d{4})[- ]?(\d{4})(?!\d)/);
       if (m) { out.cardTail = m[4]; out.spans.push(m[0].replace(/^\D/, '')); }
     }
+    // ۴ رقم آخر کارت پس از «کارت»: «واریز به کارت 8888» یا «از کارت 5678»
+    if (!out.cardTail) {
+      m = work.match(/(?:کارت|card)\s*(?:شماره|به\s*شماره|پایانی)?\s*[:]?\s*(\d{4})(?![\d,])(?!\s*(?:ریال|تومان|تومن))/i);
+      if (m) { out.cardTail = m[1]; out.spans.push(m[0]); }
+    }
     // حساب / سپرده: «حساب 0123456789» «از حساب:...5678» «سپرده 12-345678-1»
-    if (!out.accountTail) m = work.match(/(?:حساب|سپرده|acc(?:ount)?|ح\/?س)\s*(?:شما|شماره)?\s*[:]?\s*([*xX•.]*[\d][\d.\-*/]{2,})/i);
+    if (!out.accountTail) m = work.match(/(?:حساب|سپرده|acc(?:ount)?|ح\/?س)\s*(?:شما|شماره)?\s*[:]?\s*([*xX•.]*[\d][\d.\-*/]{2,})(?![\d,])(?!\s*(?:ریال|تومان|تومن))/i);
     else m = null;
     if (m) {
       const digits = m[1].replace(/\D/g, '');
@@ -391,8 +399,8 @@
   function splitMessages(text) {
     const t = String(text || '').replace(/\r\n?/g, '\n').trim();
     if (!t) return [];
-    // جداکننده اصلی: یک یا چند خط خالی
-    let parts = t.split(/\n\s*\n+/).map(s => s.trim()).filter(Boolean);
+    // جداکننده اصلی: یک یا چند خط خالی یا خط جداکننده (--- / ===)
+    let parts = t.split(/\n\s*(?:[-_=]{3,}\s*\n|\n+)/).map(s => s.replace(/^[-_=]{3,}\s*|\s*[-_=]{3,}$/g, '').trim()).filter(Boolean);
     // اگر کاربر بدون خط خالی چسبانده: هر جا خطی با نام بانک شروع شد، پیامک جدید است
     if (parts.length === 1) {
       const lines = t.split('\n');

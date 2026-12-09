@@ -1,16 +1,16 @@
 /* Jib styles — لایه‌ها به ترتیب نسخه؛ v54 = سیستم طراحی */
     :root {
-      --bg: #0B1120;
+      --bg: var(--bg);
       --topbar: rgba(11, 17, 32, 0.92);
-      --surface: #111827;
-      --surface-2: #1E293B;
+      --surface: var(--surface);
+      --surface-2: var(--surface-2);
       --surface-3: #283548;
-      --primary: #3B82F6;
-      --primary-strong: #2563EB;
+      --primary: var(--primary);
+      --primary-strong: var(--primary-strong);
       --primary-soft: rgba(59, 130, 246, 0.16);
       --text: #F1F5F9;
       --muted: #94A3B8;
-      --border: #1F2D42;
+      --border: var(--border);
       --danger: #F87171;
       --danger-soft: rgba(248, 113, 113, 0.14);
       --success: #34D399;
@@ -27,7 +27,7 @@
       --surface: #FFFFFF;
       --surface-2: #E9EFF7;
       --surface-3: #DCE6F4;
-      --primary: #2563EB;
+      --primary: var(--primary-strong);
       --primary-strong: #1D4ED8;
       --primary-soft: #E0ECFF;
       --text: #0F172A;
@@ -59,20 +59,20 @@
     /* قفل رمز ۴ رقمی امن‌شده */
     .pin-overlay {
       display: none; position: fixed; inset: 0; z-index: 200;
-      background: #0B1120; color: #F1F5F9;
+      background: var(--bg); color: var(--text);
       flex-direction: column; align-items: center; justify-content: center; padding: 24px;
     }
     .pin-overlay.open { display: flex; }
     .pin-dots { display: flex; gap: 14px; margin: 20px 0 26px; direction: ltr; }
-    .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #3B82F6; transition: background 0.15s; }
-    .pin-dot.filled { background: #3B82F6; }
+    .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--primary); transition: background 0.15s; }
+    .pin-dot.filled { background: var(--primary); }
     .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; direction: ltr; }
     .pin-key {
-      height: 62px; border-radius: 18px; border: 1px solid #1F2D42;
-      background: #111827; color: #F1F5F9; font-family: inherit;
+      height: 62px; border-radius: 18px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
       font-size: 22px; font-weight: 700; cursor: pointer;
     }
-    .pin-key:active { background: #2563EB; transform: scale(0.95); }
+    .pin-key:active { background: var(--primary-strong); transform: scale(0.95); }
 
     /* هدر */
     .topbar {
@@ -107,7 +107,7 @@
 
     /* Hero Card */
     .hero-card {
-      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 58%, #0284C7 100%);
+      background: linear-gradient(135deg, #1E3A8A 0%, var(--primary-strong) 58%, var(--primary) 100%);
       color: #fff; border-radius: 22px; padding: 18px 18px 15px;
       box-shadow: 0 12px 28px rgba(37, 99, 235, 0.3); margin-bottom: 16px;
       position: relative; overflow: hidden;
@@ -127,11 +127,11 @@
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 9px; }
     .sec-title { margin: 0; font-size: 14px; font-weight: 800; }
     .link-btn { background: none; border: none; color: var(--primary); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
-    .theme-blu { background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%); }
+    .theme-blu { background: linear-gradient(135deg, var(--primary-strong) 0%, #1E40AF 100%); }
     .theme-mehr { background: linear-gradient(135deg, #0D9488 0%, #115E59 100%); }
     .theme-maskan-save { background: linear-gradient(135deg, #EA580C 0%, #9A3412 100%); }
     .theme-maskan-profit { background: linear-gradient(135deg, #B45309 0%, #78350F 100%); }
-    .theme-default { background: linear-gradient(135deg, #334155 0%, #1E293B 100%); }
+    .theme-default { background: linear-gradient(135deg, #334155 0%, var(--surface-2) 100%); }
 
     /* Cards & KPIs */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
@@ -654,7 +654,7 @@
 
     /* ==================== v25 Pro Fintech Redesign ==================== */
     :root {
-      --bg: #0B1120;
+      --bg: var(--bg);
       --surface: #111622;
       --surface-2: #171E2E;
       --surface-3: #1E273B;
@@ -1067,7 +1067,7 @@
       --c-inc: #059669;  --c-inc-soft: #D1FAE5;
       --c-exp: #E11D48;  --c-exp-soft: #FFE4E6;
       --c-lock: #D97706; --c-lock-soft: #FEF3C7;
-      --c-co: #2563EB;   --c-co-soft: #DBEAFE;
+      --c-co: var(--primary-strong);   --c-co-soft: #DBEAFE;
       --c-zero: #64748B; --c-zero-soft: #EEF2F7;
       --muted: #5B6B80;
     }
@@ -1412,7 +1412,7 @@
 
     /* v58: لوگو بدون قاب و مربع پس‌زمینه؛ در تم روشن کاشی تیره کوچک برای خوانایی */
     .brand-logo-img { object-fit: contain; border: none; box-shadow: none; border-radius: 0; background: transparent; }
-    body.light .brand-logo-img { background: #0B1120; border-radius: 10px; padding: 3px; box-sizing: border-box; }
+    body.light .brand-logo-img { background: var(--bg); border-radius: 10px; padding: 3px; box-sizing: border-box; }
     body.light #pinLogoImg { border-radius: 18px; padding: 8px; }
     html:has(body.light) { background: #F4F6FA; }
     html:has(body.amoled) { background: #000000; }
@@ -1421,11 +1421,6 @@
     .help-q-btn { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer; padding: 0; line-height: 1; flex-shrink: 0; }
     .help-q-btn:active { transform: scale(0.92); color: var(--primary); border-color: var(--primary); }
     .bank-card { position: relative; }
-    .bank-more-btn { width: 30px; height: 30px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: #fff; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; line-height: 1; }
-    .bank-more-menu { position: absolute; top: 44px; left: 12px; z-index: 25; min-width: 158px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 5px; box-shadow: 0 10px 28px rgba(0,0,0,0.38); display: none; flex-direction: column; gap: 2px; }
-    .bank-more-menu.open { display: flex; }
-    .bank-more-item { width: 100%; text-align: right; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
-    .bank-more-item:hover, .bank-more-item:active { background: var(--surface-2); }
     .bank-act-btn.single-act { width: 100%; justify-content: center; }
 
 
@@ -1607,4 +1602,259 @@ body.light {
   background: var(--primary-soft);
   color: var(--primary);
   border-color: var(--primary);
+}
+
+/* ==================== v63: جزئیات دست‌ساز، نوار ریتم ماهانه، تنظیمات جمع‌شونده، جستجوی سراسری و بهینه‌سازی رندر ==================== */
+.row-card, .bank-card, .tx-group-box { contain: layout style; }
+
+/* نوار ریتم ماهانه داخل Hero Card */
+.hero-rhythm { margin: 8px 0 12px; }
+.hero-rhythm-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: rgba(255,255,255,0.78); margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.hero-rhythm-track {
+  position: relative; height: 6px; border-radius: 999px;
+  background: rgba(255,255,255,0.14); overflow: visible;
+}
+.hero-rhythm-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #60A5FA, #34D399);
+  transition: width 0.3s ease;
+}
+.hero-rhythm-fill.warn { background: linear-gradient(90deg, #FBBF24, #F87171); }
+.hero-rhythm-marker {
+  position: absolute; top: -3px; width: 2px; height: 12px;
+  background: rgba(255,255,255,0.9); border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+/* گزارش خلوت‌شده + دکمه تصویر خلاصه ماه */
+.rep-top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.rep-extra-details {
+  margin: 10px 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+.rep-extra-details > summary {
+  cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--muted);
+  list-style: none; display: flex; align-items: center; justify-content: space-between;
+}
+.rep-extra-details > summary::after { content: '▾'; font-size: 13px; transition: transform 0.2s; }
+.rep-extra-details[open] > summary::after { transform: rotate(180deg); }
+
+/* تنظیمات جمع‌شونده */
+.set-acc {
+  margin-bottom: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+.set-acc > summary {
+  cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text);
+  list-style: none; display: flex; align-items: center; justify-content: space-between;
+}
+.set-acc > summary::after { content: '▾'; color: var(--muted); font-size: 14px; transition: transform 0.2s; }
+.set-acc[open] > summary::after { transform: rotate(180deg); }
+.set-acc .set-card { border: none; padding: 6px 0 0; margin-bottom: 6px; background: transparent; box-shadow: none; }
+
+/* جستجوی سراسری */
+.gs-sec { font-size: 11px; font-weight: 700; color: var(--muted); margin: 10px 0 6px; }
+
+/* ==================== v63.2: تم‌های متمایز + Liquid Glass + چیدمان دستیار صوتی و کارفرما ==================== */
+:root {
+  /* تم «سرمه‌ای تیره» (Midnight Navy همگام با لوگوی جیب) */
+  --bg: #0D1322;
+  --topbar: rgba(13, 19, 34, 0.88);
+  --surface: #141D33;
+  --surface-2: #1C2742;
+  --surface-3: #253354;
+  --primary: #527BFF;
+  --primary-strong: #2848B8;
+  --primary-soft: rgba(82, 123, 255, 0.16);
+  --text: #F4F6FA;
+  --muted: #93A0BA;
+  --border: rgba(168, 190, 240, 0.11);
+}
+body.amoled {
+  /* تم «مشکی مطلق» (Pure OLED Black) — تمایز کاملاً مشخص با سرمه‌ای تیره */
+  --bg: #000000;
+  --topbar: rgba(0, 0, 0, 0.90);
+  --surface: #0B0B0E;
+  --surface-2: #141419;
+  --surface-3: #1E1E26;
+  --border: rgba(255, 255, 255, 0.08);
+}
+
+/* نوار ناوبری پایین صفحه به سبک Apple Liquid Glass */
+.bottom-nav {
+  left: 12px !important;
+  right: 12px !important;
+  bottom: 10px !important;
+  max-width: 536px;
+  margin: 0 auto;
+  border-radius: 26px !important;
+  background: rgba(20, 29, 51, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.amoled .bottom-nav {
+  background: rgba(12, 12, 16, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+}
+body.light .bottom-nav {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(16, 32, 88, 0.12) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 10px 28px rgba(16, 32, 88, 0.12) !important;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .bottom-nav, .topbar {
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+  }
+}
+
+/* ظاهر حرفه‌ای دستیار صوتی */
+.ai-input-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.ai-ta-wrap { position: relative; display: flex; align-items: flex-start; }
+.ai-ta {
+  width: 100%; resize: none; line-height: 1.6;
+  padding-left: 42px !important; min-height: 78px;
+}
+.ai-trash-btn {
+  position: absolute; left: 8px; top: 8px;
+  width: 30px; height: 30px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.ai-trash-btn:active { color: var(--danger); border-color: var(--danger); transform: scale(0.92); }
+.ai-run-btn-lg {
+  width: 100%; padding: 11px 16px; font-size: 13.5px; font-weight: 700;
+  border-radius: 12px;
+}
+
+/* چیدمان متقارن دکمه‌های صفحه کارفرما */
+.cd-act-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px;
+}
+.cd-more-grid {
+  display: none; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px;
+}
+.cd-more-grid.open { display: grid !important; }
+.cd-select-bar {
+  background: var(--primary-soft); border: 1px solid var(--primary);
+  border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
+}
+.cd-select-info { font-size: 12px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.cd-select-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.work-sel-chk {
+  width: 18px; height: 18px; accent-color: var(--primary); margin-left: 8px; flex-shrink: 0;
+}
+
+/* تب‌های انتخابگر قفل جدید */
+.lock-pick-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none;
+}
+.lock-pick-tabs::-webkit-scrollbar { display: none; }
+
+/* ==================== v63 Final: سیستم طراحی اختصاصی و دست‌ساز جیب (موارد ۱ تا ۵) ==================== */
+:root {
+  /* مقیاس تایپوگرافی قفل‌شده ۵ سطحی */
+  --fs-display: 32px;
+  --fs-title: 17px;
+  --fs-body: 14px;
+  --fs-meta: 12px;
+  --fs-micro: 10.5px;
+}
+
+/* ۱. قانون «یک پادشاه در هر صفحه» در Hero Card */
+.hero-total { font-size: var(--fs-display) !important; line-height: 1.15; letter-spacing: -0.025em; }
+.hero-label { font-size: var(--fs-meta) !important; opacity: 0.72; }
+.hero-chip-label { font-size: var(--fs-micro) !important; opacity: 0.72; }
+.hero-chip-val { font-size: var(--fs-body) !important; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hero-split { opacity: 0.92; }
+
+/* ۲. اعمال مقیاس ۵ سطحی در کل اپلیکیشن */
+.sec-title, .sheet-title { font-size: var(--fs-title) !important; font-weight: 800; letter-spacing: -0.01em; }
+.row-title, .fintech-item-title, .set-label { font-size: var(--fs-body) !important; font-weight: 700; }
+.row-sub, .fintech-item-sub, .set-sub, .kpi-label { font-size: var(--fs-meta) !important; }
+.badge, .sub-partial-pill, .sub-co-tag, .sub-reimb-pill, .plan-count-pill { font-size: var(--fs-micro) !important; }
+
+/* ۳. لیست‌های یکپارچه (Grouped Inset Lists — حذف کارت تو کارت) */
+.tx-group-box {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+.tx-group-box > .row-card,
+.tx-group-box > .fintech-item {
+  border: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.tx-group-box > .row-card:last-child,
+.tx-group-box > .fintech-item:last-child {
+  border-bottom: none !important;
+}
+
+/* ۴. یکدست‌سازی آیکون‌های SVG روی ضخامت ۱.۷۵ + حالت توپر تب فعال */
+.topbar svg, .bottom-nav svg, .sec-ico { stroke-width: 1.75 !important; }
+.bottom-nav .nav-btn.active { color: var(--primary) !important; }
+.bottom-nav .nav-btn.active svg {
+  fill: var(--primary-soft);
+  stroke: var(--primary);
+  stroke-width: 2.1 !important;
+}
+
+/* ۵. طراحی کارت بانکی اختصاصی «جیب» (مات، بدون گرادیان شلوغ، با نوار امضای باریک هر بانک) */
+.bank-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-top: 3px solid var(--primary) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14) !important;
+  border-radius: 18px !important;
+  padding: 15px 16px !important;
+  color: var(--text) !important;
+}
+body.light .bank-card {
+  box-shadow: 0 4px 16px rgba(16, 32, 88, 0.06) !important;
+}
+.bank-card.bc-blu { border-top-color: #2699FB !important; }
+.bank-card.bc-mehr { border-top-color: #10B981 !important; }
+.bank-card.bc-maskan { border-top-color: #F59E0B !important; }
+.bank-card.bc-mellat { border-top-color: #EF4444 !important; }
+.bank-card.bc-melli { border-top-color: #D97706 !important; }
+.bank-card.bc-saman { border-top-color: #3B82F6 !important; }
+.bank-card.bc-pasargad { border-top-color: #EAB308 !important; }
+.bank-card.bc-saderat { border-top-color: #6366F1 !important; }
+.bank-card.bc-refah { border-top-color: #0EA5E9 !important; }
+.bank-card.bc-tejarat { border-top-color: #8B5CF6 !important; }
+.bank-card.bc-keshavarzi { border-top-color: #22C55E !important; }
+.bank-card .bank-name { color: var(--text) !important; font-size: var(--fs-body) !important; font-weight: 700; }
+.bank-card .bank-balance { color: var(--text) !important; font-size: 21px !important; font-weight: 800; margin-top: 8px; }
+.bank-card .bank-card-num-line {
+  color: var(--muted) !important; font-size: 12px !important;
+  letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+}
+.bc-last4 { color: var(--text); font-weight: 800; }
+.bank-card .lock-pill {
+  background: var(--warn-soft) !important; color: var(--warn) !important;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+}
+.bank-card .lock-pill.def {
+  background: var(--danger-soft) !important; color: var(--danger) !important;
+  border-color: rgba(248, 113, 113, 0.28);
 }
