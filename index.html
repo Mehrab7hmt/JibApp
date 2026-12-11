@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#10141C" />
+  <meta name="theme-color" content="#0B0E14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="جیب" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <title>جیب — مدیریت هوشمند پول و کار</title>
-  <style>html { background: #10141C; }</style>
+  <style>html { background: #0B0E14; }</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -126,7 +126,7 @@
         <button type="button" class="mini-btn" onclick="closeSheet('goalsSheet')">بستن</button>
       </div>
       <div id="goalsList"></div>
-      <form onsubmit="submitGoal(event)" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:8px;"><input type="hidden" id="goalEditId" value="" />
+      <form onsubmit="submitGoal(event)" style="border-top:1px solid var(--border);padding-top:10px;margin-top:8px;"><input type="hidden" id="goalEditId" value="" />
         <div class="field" style="margin-bottom:8px;"><label>نام هدف (مثلاً خرید رم، لنز جدید)</label><input type="text" class="input" id="goalTitle" required /></div>
         <div class="field" style="margin-bottom:8px;">
           <label>نوع پس‌انداز هدف</label>
@@ -1515,7 +1515,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>جیب • نسخه ۶۵</span>
+            <span>جیب • نسخه ۶۶</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>
@@ -1536,7 +1536,7 @@
       <div id="settingsBillsPane" style="display:none !important;">
         <div id="fixedBillsList" style="margin-bottom:10px;"></div>
         <button type="button" class="btn btn-primary btn-sm" id="applyAllBillsBtn" style="display:none;margin-bottom:12px;" onclick="applyAllFixedBills()">ثبت یک‌جای همه هزینه‌های ثابت برای امروز</button>
-        <form onsubmit="handleSaveFixedBill(event)" style="border-top:1px dashed var(--border);padding-top:10px;">
+        <form onsubmit="handleSaveFixedBill(event)" style="border-top:1px solid var(--border);padding-top:10px;">
           <input type="hidden" id="fbEditIdx" value="" />
           <div class="two-col">
             <div class="field"><label>عنوان هزینه ثابت</label><input type="text" class="input" id="fbLabel" placeholder="اینترنت / قسط" required /></div>

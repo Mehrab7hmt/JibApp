@@ -918,7 +918,7 @@
       document.body.classList.remove('light', 'amoled');
       if (m !== 'dark') document.body.classList.add(m);
       try { localStorage.setItem('cutkif_theme', m); } catch (e) {}
-      const bgCol = m === 'amoled' ? '#000000' : (m === 'light' ? '#F4F6FA' : '#10141C');
+      const bgCol = m === 'amoled' ? '#000000' : (m === 'light' ? '#F5F6F8' : '#0B0E14');
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', bgCol);
       document.documentElement.setAttribute('data-theme', m);
