@@ -930,7 +930,7 @@ function monthReviewHtml(m) {
     const ok = bKeys.filter(k => (ce.byCat[k] || 0) <= budgets[k]).length;
     const over = bKeys.filter(k => (ce.byCat[k] || 0) > budgets[k]);
     budgetHtml = '<div class="v55-rv-sub">بودجه: ' + toFa(ok) + ' از ' + toFa(bKeys.length) + ' دسته در سقف ماند' +
-      (over.length ? '، عبور: ' + over.map(escapeHtml).join('، ') : ' 👏') + '</div>';
+      (over.length ? '، عبور: ' + over.map(escapeHtml).join('، ') : ' · در محدوده بودجه') + '</div>';
   }
   let orgHtml = '';
   if (v55Kind() !== 'finance') {

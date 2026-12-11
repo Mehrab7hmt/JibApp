@@ -255,7 +255,7 @@
   </div>
 
   <!-- ==================== شیت تقویم کوچک ایرانی (Jalali Date Picker) ==================== -->
-  <div class="sheet-backdrop" id="datePickerSheet" style="z-index:95;" onclick="backdropClose(event, 'datePickerSheet')">
+  <div class="sheet-backdrop" id="datePickerSheet" onclick="backdropClose(event, 'datePickerSheet')">
     <div class="sheet-box" style="max-width:420px;">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
@@ -1327,16 +1327,83 @@
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head"><h3 class="sheet-title">تنظیمات جیب</h3><button class="mini-btn" onclick="closeSheet('settingsSheet')">بستن</button></div>
-      <div class="segmented three">
-        <button type="button" class="seg-btn active" id="segSetGen" onclick="setSettingsTab('gen')">عمومی</button>
-        <button type="button" class="seg-btn" id="segSetApi" onclick="setSettingsTab('api')">اتصال و قفل</button>
-        <button type="button" class="seg-btn" id="segSetPresets" onclick="setSettingsTab('presets')">تعرفه‌ها</button>
+      <div class="settings-tab-grid" id="settingsTabGrid" role="tablist">
+        <button type="button" class="set-tab-pill active" id="segSetLook" data-stab="look" onclick="setSettingsTab('look')">ظاهر</button>
+        <button type="button" class="set-tab-pill" id="segSetModel" data-stab="model" onclick="setSettingsTab('model')">مدل کاری</button>
+        <button type="button" class="set-tab-pill" id="segSetSalary" data-stab="salary" onclick="setSettingsTab('salary')">حقوق و فاکتور</button>
+        <button type="button" class="set-tab-pill span-half" id="segSetPresets" data-stab="presets" onclick="setSettingsTab('presets')">تعرفه و ثابت‌ها</button>
+        <button type="button" class="set-tab-pill span-half" id="segSetApi" data-stab="api" onclick="setSettingsTab('api')">اتصال و امنیت</button>
       </div>
 
-      <div id="settingsGenPane">
-        <!-- گروه ۱: مدل درآمدی و برچسب‌ها -->
+      <!-- تب ۱: ظاهر و دسترسی سریع -->
+      <div id="settingsLookPane">
         <div class="set-group">
-          <div class="set-group-title">مدل درآمدی و برچسب‌ها</div>
+          <div class="set-group-title">پوسته و نمایش</div>
+          <div class="set-group-box">
+            <div class="set-block">
+              <div class="set-label" style="margin-bottom:8px;">تم ظاهری اپلیکیشن</div>
+              <div class="theme-preview-grid" id="themePreviewGrid">
+                <button type="button" class="theme-prev-card" id="segThemeDark" data-theme="dark" onclick="applyTheme('dark', true)">
+                  <div class="tp-mini tp-mini-dark">
+                    <span class="tp-top"></span>
+                    <span class="tp-hero"></span>
+                    <span class="tp-row"><i class="tp-acc"></i><i></i></span>
+                  </div>
+                  <div class="tp-foot"><span>ابسیدین تیره</span><span class="tp-check" aria-hidden="true">✓</span></div>
+                </button>
+                <button type="button" class="theme-prev-card" id="segThemeAmoled" data-theme="amoled" onclick="applyTheme('amoled', true)">
+                  <div class="tp-mini tp-mini-amoled">
+                    <span class="tp-top"></span>
+                    <span class="tp-hero"></span>
+                    <span class="tp-row"><i class="tp-acc"></i><i></i></span>
+                  </div>
+                  <div class="tp-foot"><span>مشکی مطلق</span><span class="tp-check" aria-hidden="true">✓</span></div>
+                </button>
+                <button type="button" class="theme-prev-card" id="segThemeLight" data-theme="light" onclick="applyTheme('light', true)">
+                  <div class="tp-mini tp-mini-light">
+                    <span class="tp-top"></span>
+                    <span class="tp-hero"></span>
+                    <span class="tp-row"><i class="tp-acc"></i><i></i></span>
+                  </div>
+                  <div class="tp-foot"><span>عاجی روشن</span><span class="tp-check" aria-hidden="true">✓</span></div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-group-title">دسترسی سریع و حریم خصوصی</div>
+          <div class="set-group-box">
+            <div class="set-row">
+              <div>
+                <div class="set-label">دکمه شناور دستیار صوتی</div>
+                <div class="set-sub">نمایش دکمه میکروفون روی صفحه (خاموش = فقط با نگه داشتن +)</div>
+              </div>
+              <button type="button" class="toggle-switch" id="swVoiceFab" onclick="toggleVoiceFab()"></button>
+            </div>
+            <div class="set-row">
+              <div>
+                <div class="set-label">نمایش موجودی قابل خرج</div>
+                <div class="set-sub">کسر مبالغ قفل‌شده از عدد اصلی کارت‌ها</div>
+              </div>
+              <button type="button" class="toggle-switch" id="swSafeMode" onclick="toggleSafeMode()"></button>
+            </div>
+            <div class="set-row">
+              <div>
+                <div class="set-label">شروع با مبالغ مخفی</div>
+                <div class="set-sub">هنگام باز شدن اپ مبالغ خودکار مخفی باشند</div>
+              </div>
+              <button type="button" class="toggle-switch" id="swStartPrivacy" onclick="toggleStartPrivacy()"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تب ۲: مدل کاری و برچسب‌ها -->
+      <div id="settingsModelPane" style="display:none;">
+        <div class="set-group">
+          <div class="set-group-title">مدل درآمدی و عنوان‌ها</div>
           <div class="set-group-box">
             <div class="set-block" id="modelSetCard">
               <div class="set-label" style="margin-bottom:4px;">مدل درآمد تو</div>
@@ -1371,79 +1438,12 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- گروه ۲: ظاهر، دسترسی سریع و حریم خصوصی -->
+      <!-- تب ۳: حقوق ماهانه و فاکتور -->
+      <div id="settingsSalaryPane" style="display:none;">
         <div class="set-group">
-          <div class="set-group-title">ظاهر و دسترسی سریع</div>
-          <div class="set-group-box">
-            <div class="set-block">
-              <div class="set-label" style="margin-bottom:8px;">تم ظاهری اپلیکیشن</div>
-              <div class="theme-preview-grid" id="themePreviewGrid">
-                <button type="button" class="theme-prev-card" id="segThemeDark" data-theme="dark" onclick="applyTheme('dark', true)">
-                  <div class="tp-mini tp-mini-dark">
-                    <span class="tp-top"></span>
-                    <span class="tp-hero"></span>
-                    <span class="tp-row"><i class="tp-acc"></i><i></i></span>
-                  </div>
-                  <div class="tp-foot"><span>سرمه‌ای تیره</span><span class="tp-check" aria-hidden="true">✓</span></div>
-                </button>
-                <button type="button" class="theme-prev-card" id="segThemeAmoled" data-theme="amoled" onclick="applyTheme('amoled', true)">
-                  <div class="tp-mini tp-mini-amoled">
-                    <span class="tp-top"></span>
-                    <span class="tp-hero"></span>
-                    <span class="tp-row"><i class="tp-acc"></i><i></i></span>
-                  </div>
-                  <div class="tp-foot"><span>مشکی مطلق</span><span class="tp-check" aria-hidden="true">✓</span></div>
-                </button>
-                <button type="button" class="theme-prev-card" id="segThemeLight" data-theme="light" onclick="applyTheme('light', true)">
-                  <div class="tp-mini tp-mini-light">
-                    <span class="tp-top"></span>
-                    <span class="tp-hero"></span>
-                    <span class="tp-row"><i class="tp-acc"></i><i></i></span>
-                  </div>
-                  <div class="tp-foot"><span>روشن</span><span class="tp-check" aria-hidden="true">✓</span></div>
-                </button>
-              </div>
-            </div>
-
-            <div class="set-row">
-              <div>
-                <div class="set-label">دکمه شناور دستیار صوتی</div>
-                <div class="set-sub">نمایش دکمه میکروفون روی صفحه (خاموش = فقط با نگه داشتن +)</div>
-              </div>
-              <button type="button" class="toggle-switch" id="swVoiceFab" onclick="toggleVoiceFab()"></button>
-            </div>
-            <div class="set-row">
-              <div>
-                <div class="set-label">نمایش موجودی قابل خرج</div>
-                <div class="set-sub">کسر مبالغ قفل‌شده از عدد اصلی کارت‌ها</div>
-              </div>
-              <button type="button" class="toggle-switch" id="swSafeMode" onclick="toggleSafeMode()"></button>
-            </div>
-            <div class="set-row">
-              <div>
-                <div class="set-label">شروع با مبالغ مخفی</div>
-                <div class="set-sub">هنگام باز شدن اپ مبالغ خودکار مخفی باشند</div>
-              </div>
-              <button type="button" class="toggle-switch" id="swStartPrivacy" onclick="toggleStartPrivacy()"></button>
-            </div>
-            <div class="set-row">
-              <div style="flex:1;">
-                <div class="set-label">زمان قفل خودکار</div>
-                <div class="set-sub">وقتی اپ به پس‌زمینه می‌رود</div>
-              </div>
-              <select id="cfgLockTimeout" class="set-select-sm" onchange="saveLockTimeout()">
-                <option value="0">فوری</option>
-                <option value="30000">۳۰ ثانیه</option>
-                <option value="300000">۵ دقیقه</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- گروه ۳: حقوق ماهانه و برند فاکتور -->
-        <div class="set-group">
-          <div class="set-group-title">حقوق ماهانه و فاکتور</div>
+          <div class="set-group-title">حقوق ماهانه و برند فاکتور</div>
           <div class="set-group-box">
             <div class="set-block">
               <div class="set-sub" style="margin-bottom:10px;">پایه حقوق ثابتت را یک‌بار ذخیره کن؛ اگر در ماهی اضافه‌کار، پاداش یا کسری داشتی، موقع ثبت حقوق همان ماه به‌راحتی مبلغش را تغییر بده بدون اینکه پایه عوض شود.</div>
@@ -1477,88 +1477,128 @@
         </div>
       </div>
 
+      <!-- تب ۴: تعرفه‌ها و هزینه‌های ثابت -->
+      <div id="settingsPresetsPane" style="display:none;">
+        <div class="set-group">
+          <div class="set-group-title">تعرفه‌های آماده کاری</div>
+          <div class="set-group-box">
+            <div class="set-block">
+              <div id="presetsManageList" style="margin-bottom:10px;"></div>
+              <form onsubmit="handleSavePreset(event)">
+                <input type="hidden" id="prEditIdx" value="" />
+                <div class="two-col">
+                  <div class="field"><label>عنوان تعرفه</label><input type="text" class="input" id="prLabel" placeholder="ریلز خاص" required /></div>
+                  <div class="field"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="prAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" id="prSubmitBtn">افزودن تعرفه</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div id="settingsBillsPane" class="set-group">
+          <div class="set-group-title">هزینه‌های ثابت ماهانه</div>
+          <div class="set-group-box">
+            <div class="set-block">
+              <div id="fixedBillsList" style="margin-bottom:10px;"></div>
+              <button type="button" class="btn btn-primary btn-sm" id="applyAllBillsBtn" style="display:none;margin-bottom:12px;" onclick="applyAllFixedBills()">ثبت یک‌جای همه هزینه‌های ثابت برای امروز</button>
+              <form onsubmit="handleSaveFixedBill(event)" style="border-top:1px solid var(--border);padding-top:10px;">
+                <input type="hidden" id="fbEditIdx" value="" />
+                <div class="two-col">
+                  <div class="field"><label>عنوان هزینه ثابت</label><input type="text" class="input" id="fbLabel" placeholder="اینترنت / قسط" required /></div>
+                  <div class="field"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="fbAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
+                </div>
+                <div class="two-col">
+                  <div class="field">
+                    <label>دسته‌بندی</label>
+                    <select id="fbCat">
+                      <option value="قسط و قبض">قسط و قبض</option>
+                      <option value="تجهیزات و کار">تجهیزات و کار</option>
+                      <option value="خرید شخصی">خرید شخصی</option>
+                      <option value="سایر">سایر</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>برداشت از کارت</label><select id="fbAccount"></select></div>
+                </div>
+                <button type="submit" class="btn btn-soft btn-sm" id="fbSubmitBtn">+ افزودن هزینه ثابت</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تب ۵: اتصال و امنیت -->
       <div id="settingsApiPane" style="display:none;">
         <form onsubmit="saveApiConfig(event)">
-          <div class="field">
-            <label>لینک Web App گوگل شیت (Apps Script URL)</label>
-            <input type="url" class="input" id="cfgApiUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
-          </div>
-          <div class="field">
-            <label>رمز امنیتی اختصاصی سرور (SECRET_KEY)</label>
-            <input type="password" class="input" id="cfgSecretKey" dir="ltr" placeholder="همان رمزی که در Code.gs گذاشتید" />
-          </div>
-          <div class="pin-status-box">
-            <div class="pin-status-head">
-              <span style="font-size:12.5px;font-weight:800;">قفل ورود ۴ رقمی</span>
-              <span class="pin-badge off" id="pinStatusBadge">غیرفعال</span>
-            </div>
-            <div class="btn-row" id="pinManageBtns">
-              <button type="button" class="btn btn-soft btn-sm" id="btnPinSetOrChange" onclick="togglePinEditor()">تنظیم رمز ۴ رقمی</button>
-              <button type="button" class="btn btn-soft btn-sm" id="btnPinRemove" style="display:none;color:var(--danger);" onclick="removeAppPin()">حذف قفل</button>
-            </div>
-            <div id="pinEditorWrap" style="display:none;margin-top:10px;">
-              <div class="field" id="pinOldWrap" style="display:none;margin-bottom:8px;">
-                <label>رمز فعلی (۴ رقم)</label>
-                <input type="password" inputmode="numeric" maxlength="4" class="input" id="cfgOldPin" dir="ltr" placeholder="••••" />
-              </div>
-              <div class="field" style="margin-bottom:8px;">
-                <label>رمز جدید (۴ رقم)</label>
-                <input type="password" inputmode="numeric" maxlength="4" class="input" id="cfgAppPin" dir="ltr" placeholder="مثلاً 1234" />
-              </div>
-              <div class="btn-row">
-                <button type="button" class="btn btn-primary btn-sm" onclick="saveNewAppPin()">ثبت رمز جدید</button>
-                <button type="button" class="btn btn-soft btn-sm" onclick="togglePinEditor(false)">انصراف</button>
+          <div class="set-group">
+            <div class="set-group-title">همگام‌سازی ابری (گوگل شیت)</div>
+            <div class="set-group-box">
+              <div class="set-block">
+                <div class="field">
+                  <label>لینک Web App گوگل شیت (Apps Script URL)</label>
+                  <input type="url" class="input" id="cfgApiUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+                </div>
+                <div class="field" style="margin-bottom:10px;">
+                  <label>رمز امنیتی اختصاصی سرور (SECRET_KEY)</label>
+                  <input type="password" class="input" id="cfgSecretKey" dir="ltr" placeholder="همان رمزی که در Code.gs گذاشتید" />
+                </div>
+                <div class="row-sub" id="queueStatusInfo" style="margin-bottom:8px;"></div>
+                <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
+                <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
               </div>
             </div>
           </div>
-          <div class="row-sub" id="queueStatusInfo" style="margin-bottom:8px;"></div>
-          <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
-          <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>جیب • نسخه ۶۶</span>
-            <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
-          </div>
-        </form>
-      </div>
 
-      <div id="settingsPresetsPane" style="display:none;">
-        <div id="presetsManageList" style="margin-bottom:10px;"></div>
-        <form onsubmit="handleSavePreset(event)">
-          <input type="hidden" id="prEditIdx" value="" />
-          <div class="two-col">
-            <div class="field"><label>عنوان تعرفه</label><input type="text" class="input" id="prLabel" placeholder="ریلز خاص" required /></div>
-            <div class="field"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="prAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
-          </div>
-          <button type="submit" class="btn btn-primary btn-sm" id="prSubmitBtn">افزودن تعرفه</button>
-        </form>
-      </div>
-
-      <div id="settingsBillsPane" style="display:none !important;">
-        <div id="fixedBillsList" style="margin-bottom:10px;"></div>
-        <button type="button" class="btn btn-primary btn-sm" id="applyAllBillsBtn" style="display:none;margin-bottom:12px;" onclick="applyAllFixedBills()">ثبت یک‌جای همه هزینه‌های ثابت برای امروز</button>
-        <form onsubmit="handleSaveFixedBill(event)" style="border-top:1px solid var(--border);padding-top:10px;">
-          <input type="hidden" id="fbEditIdx" value="" />
-          <div class="two-col">
-            <div class="field"><label>عنوان هزینه ثابت</label><input type="text" class="input" id="fbLabel" placeholder="اینترنت / قسط" required /></div>
-            <div class="field"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="fbAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
-          </div>
-          <div class="two-col">
-            <div class="field">
-              <label>دسته‌بندی</label>
-              <select id="fbCat">
-                <option value="قسط و قبض">قسط و قبض</option>
-                <option value="تجهیزات و کار">تجهیزات و کار</option>
-                <option value="خرید شخصی">خرید شخصی</option>
-                <option value="سایر">سایر</option>
-              </select>
+          <div class="set-group">
+            <div class="set-group-title">امنیت و قفل برنامه</div>
+            <div class="set-group-box">
+              <div class="set-block">
+                <div class="pin-status-head" style="margin-bottom:8px;">
+                  <span class="set-label">قفل ورود ۴ رقمی</span>
+                  <span class="pin-badge off" id="pinStatusBadge">غیرفعال</span>
+                </div>
+                <div class="btn-row" id="pinManageBtns">
+                  <button type="button" class="btn btn-soft btn-sm" id="btnPinSetOrChange" onclick="togglePinEditor()">تنظیم رمز ۴ رقمی</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="btnPinRemove" style="display:none;color:var(--danger);" onclick="removeAppPin()">حذف قفل</button>
+                </div>
+                <div id="pinEditorWrap" style="display:none;margin-top:10px;">
+                  <div class="field" id="pinOldWrap" style="display:none;margin-bottom:8px;">
+                    <label>رمز فعلی (۴ رقم)</label>
+                    <input type="password" inputmode="numeric" maxlength="4" class="input" id="cfgOldPin" dir="ltr" placeholder="••••" />
+                  </div>
+                  <div class="field" style="margin-bottom:8px;">
+                    <label>رمز جدید (۴ رقم)</label>
+                    <input type="password" inputmode="numeric" maxlength="4" class="input" id="cfgAppPin" dir="ltr" placeholder="مثلاً 1234" />
+                  </div>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="saveNewAppPin()">ثبت رمز جدید</button>
+                    <button type="button" class="btn btn-soft btn-sm" onclick="togglePinEditor(false)">انصراف</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set-row">
+                <div style="flex:1;">
+                  <div class="set-label">زمان قفل خودکار</div>
+                  <div class="set-sub">وقتی اپ به پس‌زمینه می‌رود</div>
+                </div>
+                <select id="cfgLockTimeout" class="set-select-sm" onchange="saveLockTimeout()">
+                  <option value="0">فوری</option>
+                  <option value="30000">۳۰ ثانیه</option>
+                  <option value="300000">۵ دقیقه</option>
+                </select>
+              </div>
             </div>
-            <div class="field"><label>برداشت از کارت</label><select id="fbAccount"></select></div>
           </div>
-          <button type="submit" class="btn btn-soft btn-sm" id="fbSubmitBtn">+ افزودن هزینه ثابت</button>
+
+          <div class="set-ver-bar">
+            <span>جیب • نسخه ۶۷</span>
+            <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
+          </div>
         </form>
       </div>
     </div>
   </div>
+
 
 
   <!-- ==================== v55: ثبت جلسه (مدل جلسه‌ای با سهم) ==================== -->

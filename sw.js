@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jib-shell-v66';
+const CACHE_NAME = 'jib-shell-v67';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './features.js',
   './icon-192.png',
   './icon-512.png',
+  './icon-96-inline.png',
   './logo.png'
 ];
 
@@ -61,7 +62,8 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) return;
+  const isFontHost = url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com');
+  if (url.origin !== location.origin && !isFontHost) return;
 
   const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/sms-parser.js') || url.pathname.endsWith('/app.css') || url.pathname.endsWith('/engine.js') || url.pathname.endsWith('/app.js') || url.pathname.endsWith('/features.js');
 

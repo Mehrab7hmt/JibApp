@@ -123,7 +123,7 @@
     }
 
     function fmt(num) { return Math.abs(Number(num) || 0).toLocaleString('fa-IR'); }
-    function fmtSigned(num) { const n = Number(num) || 0; return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('fa-IR'); }
+    function fmtSigned(num) { const n = Number(num) || 0; const s = (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('fa-IR'); return n < 0 ? '\u2066' + s + '\u2069' : s; }
     function maskAmt(str) { return isPrivacyOn ? '••••••' : str; }
 
     /**
@@ -955,7 +955,9 @@
       else if (v === 'tasks') { renderWorks(); renderReminders(); }
       else if (v === 'wallet') renderWallet();
     }
-    function updateNavGlassPill() {
+    let _navGlassTimer = null;
+    let _navGlassLastX = null;
+    function updateNavGlassPill(animate) {
       const pill = document.getElementById('navGlassPill');
       const nav = document.getElementById('bottomNav');
       if (!pill || !nav) return;
@@ -963,21 +965,80 @@
       if (!activeBtn) { pill.style.opacity = '0'; return; }
       const navRect = nav.getBoundingClientRect();
       const btnRect = activeBtn.getBoundingClientRect();
+      let x = 0, w = 0;
       if (!btnRect.width || !navRect.width) {
         if (activeBtn.offsetWidth > 0) {
-          pill.style.width = activeBtn.offsetWidth + 'px';
-          pill.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
-          pill.style.opacity = '1';
+          w = activeBtn.offsetWidth;
+          x = activeBtn.offsetLeft;
         } else {
           pill.style.opacity = '0';
+          return;
         }
+      } else {
+        x = Math.round(btnRect.left - navRect.left);
+        w = Math.round(btnRect.width);
+      }
+      const moved = _navGlassLastX !== null && Math.abs(_navGlassLastX - x) > 4;
+      _navGlassLastX = x;
+      if (animate === false) {
+        pill.classList.add('no-anim');
+      } else if (moved) {
+        pill.classList.remove('gliding');
+        void pill.offsetWidth;
+        pill.classList.add('gliding');
+        if (_navGlassTimer) clearTimeout(_navGlassTimer);
+        _navGlassTimer = setTimeout(() => pill.classList.remove('gliding'), 260);
+      }
+      pill.style.width = w + 'px';
+      pill.style.setProperty('--pill-x', x + 'px');
+      pill.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+      pill.style.opacity = '1';
+      if (animate === false) {
+        requestAnimationFrame(() => pill.classList.remove('no-anim'));
+      }
+    }
+
+    function syncSegmentedGlass(seg) {
+      if (!seg) return;
+      const active = seg.querySelector('.seg-btn.active');
+      let lens = seg.querySelector(':scope > .seg-glass-pill');
+      if (!active || !seg.offsetWidth) {
+        if (lens) lens.style.opacity = '0';
         return;
       }
-      const x = Math.round(btnRect.left - navRect.left);
-      pill.style.width = Math.round(btnRect.width) + 'px';
-      pill.style.transform = 'translateX(' + x + 'px)';
-      pill.style.opacity = '1';
+      if (!lens) {
+        lens = document.createElement('span');
+        lens.className = 'seg-glass-pill';
+        lens.setAttribute('aria-hidden', 'true');
+        seg.insertBefore(lens, seg.firstChild);
+      }
+      const segRect = seg.getBoundingClientRect();
+      const btnRect = active.getBoundingClientRect();
+      if (!btnRect.width || !segRect.width) return;
+      const x = Math.round(btnRect.left - segRect.left);
+      const w = Math.round(btnRect.width);
+      lens.style.width = w + 'px';
+      lens.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+      lens.style.opacity = '1';
     }
+
+    function syncAllSegmentedGlass(root) {
+      const scope = root || document;
+      scope.querySelectorAll('.segmented').forEach(syncSegmentedGlass);
+    }
+
+    document.addEventListener('click', function(ev) {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('.segmented .seg-btn') : null;
+      if (btn) {
+        const seg = btn.closest('.segmented');
+        if (seg) requestAnimationFrame(() => syncSegmentedGlass(seg));
+      }
+    }, true);
+    window.addEventListener('resize', function() {
+      updateNavGlassPill(false);
+      syncAllSegmentedGlass();
+    });
+    setTimeout(() => { updateNavGlassPill(false); syncAllSegmentedGlass(); }, 120);
     function onSyncDotClick() {
       if (!config.apiUrl || !config.secretKey) {
         openSettingsSheet('api');
@@ -995,7 +1056,7 @@
       const _nBtn = document.querySelector('.nav-btn[data-view="' + v + '"]');
       if (_nBtn) _nBtn.classList.add('active');
       renderViewIfDirty(v);
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateNavGlassPill);
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { updateNavGlassPill(true); syncAllSegmentedGlass(document.getElementById('view-' + v)); });
       else updateNavGlassPill();
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -1010,8 +1071,10 @@
       if (!el || el.classList.contains('open')) return;
       if (pendingBackTimer) { clearTimeout(pendingBackTimer); pendingBackTimer = null; }
       const wasEmpty = openSheetStack.length === 0;
+      el.style.zIndex = String(100 + openSheetStack.length * 2);
       el.classList.add('open');
       openSheetStack.push(id);
+      if (document.body) document.body.classList.add('sheet-open');
       if (wasEmpty) {
         try {
           if (!(history.state && history.state.cutkifSheetOpen)) {
@@ -1024,8 +1087,10 @@
       const el = document.getElementById(id);
       if (!el || !el.classList.contains('open')) return;
       el.classList.remove('open');
+      el.style.zIndex = '';
       const idx = openSheetStack.lastIndexOf(id);
       if (idx >= 0) openSheetStack.splice(idx, 1);
+      if (document.body) document.body.classList.toggle('sheet-open', openSheetStack.length > 0);
       if (!fromPop && !isHandlingPopState && openSheetStack.length === 0) {
         if (pendingBackTimer) clearTimeout(pendingBackTimer);
         pendingBackTimer = setTimeout(() => {
@@ -1143,14 +1208,25 @@
     function clearDeadLetters() { deadLetterQueue = []; saveStorage(); renderDeadLetterBox(); updateSyncUI('', 'آماده'); }
 
     function setSettingsTab(tab) {
-      const tName = tab || 'gen';
-      document.getElementById('segSetGen').classList.toggle('active', tName === 'gen');
-      document.getElementById('segSetApi').classList.toggle('active', tName === 'api');
-      document.getElementById('segSetPresets').classList.toggle('active', tName === 'presets');
-      document.getElementById('settingsGenPane').style.display = tName === 'gen' ? 'block' : 'none';
-      document.getElementById('settingsApiPane').style.display = tName === 'api' ? 'block' : 'none';
-      document.getElementById('settingsPresetsPane').style.display = tName === 'presets' ? 'block' : 'none';
-      document.getElementById('settingsBillsPane').style.display = tName === 'bills' ? 'block' : 'none';
+      let tName = tab || 'look';
+      if (tName === 'gen') tName = 'look';
+      if (tName === 'bills') tName = 'presets';
+      const map = [
+        ['look', 'segSetLook', 'settingsLookPane'],
+        ['model', 'segSetModel', 'settingsModelPane'],
+        ['salary', 'segSetSalary', 'settingsSalaryPane'],
+        ['presets', 'segSetPresets', 'settingsPresetsPane'],
+        ['api', 'segSetApi', 'settingsApiPane']
+      ];
+      map.forEach(([k, btnId, paneId]) => {
+        const b = document.getElementById(btnId);
+        const p = document.getElementById(paneId);
+        if (b) b.classList.toggle('active', tName === k);
+        if (p) p.style.display = tName === k ? 'block' : 'none';
+      });
+      if (tName === 'model' && typeof syncAllSegmentedGlass === 'function') {
+        requestAnimationFrame(() => syncAllSegmentedGlass(document.getElementById('settingsModelPane')));
+      }
     }
 
     async function saveApiConfig(e) {
@@ -2025,8 +2101,10 @@
       if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
       gy += 4 * Math.floor(days / 1461);
       days %= 1461;
-      gy += Math.floor((days - 1) / 365);
-      if (days > 365) days = (days - 1) % 365;
+      if (days > 365) {
+        gy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
       let gd = days + 1;
       const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       let gm = 0;
@@ -2060,17 +2138,17 @@
     function dpSelectDay(day) {
       const formatted = dpYear + '/' + String(dpMonth).padStart(2, '0') + '/' + String(day).padStart(2, '0');
       const inp = document.getElementById(dpTargetId);
-      if (inp) { inp.value = formatted; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (inp) { inp.value = formatted; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
       closeSheet('datePickerSheet');
     }
     function dpPickToday() {
       const inp = document.getElementById(dpTargetId);
-      if (inp) { inp.value = todayJalali(); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (inp) { inp.value = todayJalali(); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
       closeSheet('datePickerSheet');
     }
     function dpClearDate() {
       const inp = document.getElementById(dpTargetId);
-      if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
       closeSheet('datePickerSheet');
     }
     function renderDatePicker() {
@@ -7251,7 +7329,7 @@
           const ao = state.accounts.find(a => a.name === matchedAcc);
           const bal = ao ? ao.currentBalance : 0;
           const lk = getLockedForCard(matchedAcc);
-          return { kind: 'qa', answer: 'موجودی ' + matchedAcc + ': ' + fmtSigned(bal) + ' تومان' + (lk > 0 ? (' (قابل خرج: ' + fmtSigned(bal - lk) + ' | 🔒 ' + fmt(lk) + ' قفل‌شده)') : '') };
+          return { kind: 'qa', answer: 'موجودی ' + matchedAcc + ': ' + fmtSigned(bal) + ' تومان' + (lk > 0 ? (' (قابل خرج: ' + fmtSigned(bal - lk) + ' | قفل‌شده: ' + fmt(lk) + ' قفل‌شده)') : '') };
         }
         if (/(?:حسابام|کارت‌هام|کارتام|همه کارت|موجودی کارت)/.test(txt)) {
           const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
@@ -8534,7 +8612,7 @@
         const info = billDueInfo(b);
         const isPaid = info.paid;
         return '<div class="row-card">' +
-          '<div class="row-head"><span class="row-title">' + (b.locked !== false ? '🔒 ' : '') + escapeHtml(b.title) + '</span><strong style="color:' + (isPaid ? 'var(--success)' : 'var(--warn)') + ';">' + (isPaid ? 'پرداخت‌شده این ماه ✓' : (maskAmt(fmt(b.amount)) + ' تومان')) + '</strong></div>' +
+          '<div class="row-head"><span class="row-title">' + (b.locked !== false ? 'قفل‌شده · ' : '') + escapeHtml(b.title) + '</span><strong style="color:' + (isPaid ? 'var(--success)' : 'var(--warn)') + ';">' + (isPaid ? 'پرداخت‌شده این ماه ✓' : (maskAmt(fmt(b.amount)) + ' تومان')) + '</strong></div>' +
           '<div class="row-sub">کارت: ' + escapeHtml(b.card) + '، روز ' + toFa(b.payDay || 1) + ' هر ماه، <span style="color:' + (!isPaid && info.daysLeft < 0 ? 'var(--danger)' : 'var(--muted)') + ';">' + billDueTag(info) + '</span></div>' +
           '<div class="btn-row" style="margin-top:7px;">' +
             (!isPaid ? '<button type="button" class="btn btn-primary btn-sm" onclick="payLockedBill(\'' + escJsAttr(b.id) + '\')">پرداخت شد + کسر از کارت</button>' : '<button type="button" class="mini-btn btn-unpaid-red" onclick="unpayLockedBill(\'' + escJsAttr(b.id) + '\')">پرداخت نشده</button>') +
@@ -8808,7 +8886,7 @@
             '<span>' + (isBox ? 'باکس بلوبانک' : ('کارت: ' + escapeHtml(g.card))) + '</span>' +
           '</div>' +
           '<div class="row-head" style="margin-top:6px;">' +
-            '<span class="row-sub">' + (left === 0 ? 'هدف تکمیل شد! 🎉' : ('مانده تا هدف: ' + maskAmt(fmt(left)) + ' تومان')) + '</span>' +
+            '<span class="row-sub">' + (left === 0 ? 'هدف تکمیل شد' : ('مانده تا هدف: ' + maskAmt(fmt(left)) + ' تومان')) + '</span>' +
             '<div style="display:flex;gap:4px;">' +
               (isBox ? '<button type="button" class="mini-btn" style="color:var(--success);" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', 1)">+ واریز</button><button type="button" class="mini-btn" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', -1)">− برداشت</button>' : '<button type="button" class="mini-btn" onclick="toggleGoalLock(\'' + escJsAttr(g.id) + '\')">' + (g.locked ? 'باز کردن قفل' : 'قفل') + '</button>') +
               '<button type="button" class="mini-btn del" onclick="deleteGoal(\'' + escJsAttr(g.id) + '\')">حذف</button>' +
@@ -9268,7 +9346,7 @@
         const billHtml = billObj ? '<label class="sms-inc" style="margin-top:6px;font-size:12px;color:var(--success);">' +
             '<input type="checkbox" ' + (it.asBill ? 'checked' : '') + ' onchange="smsToggleBill(' + i + ', this.checked)" />' +
             '<span>پرداخت قسط «' + escapeHtml(billObj.title) + '» (' + billDueTag(billDueInfo(billObj)) + ')</span></label>' : '';
-        const infoHtml = billHtml + (it.hintText ? '<div class="row-sub" style="margin-top:4px;">💡 ' + escapeHtml(it.hintText) + '</div>' : '') +
+        const infoHtml = billHtml + (it.hintText ? '<div class="row-sub" style="margin-top:4px;">نکته: ' + escapeHtml(it.hintText) + '</div>' : '') +
           (it.fee > 0 && isExp && it.asTransfer ? '<div class="row-sub" style="margin-top:2px;">کارمزد ' + maskAmt(fmt(it.fee)) + ' جدا ثبت می‌شود</div>' : '');
         const warns = [];
         if (it.dupSms) warns.push('این پیامک قبلاً ثبت شده است');
@@ -9788,7 +9866,7 @@
       if (itemEl) itemEl.value = p.item;
       if (typeof saveModelLabels === 'function') saveModelLabels();
       renderJobPresetsForModel(p.kind);
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateNavGlassPill);
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { updateNavGlassPill(true); syncAllSegmentedGlass(document.getElementById('view-' + v)); });
       showToast('برچسب‌های «' + p.label + '» تنظیم شد');
     }
     function updateJobPresetUI() {
@@ -9886,7 +9964,7 @@
               '<span style="display:flex;align-items:center;gap:10px;"><span class="onb-num">۲</span><span><strong>انتخاب مدل کاری یا شغل</strong><div class="row-sub">فریلنسری، جلسه‌ای یا فقط مدیریت مالی</div></span></span>' +
               '<span class="mini-btn">تنظیم</span>' +
             '</button>' +
-            '<button type="button" class="onb-step" onclick="openTxModal(\'هزینه\')">' +
+            '<button type="button" class="onb-step" onclick="openActionForm(\'tx\')">' +
               '<span style="display:flex;align-items:center;gap:10px;"><span class="onb-num">۳</span><span><strong>ثبت اولین تراکنش یا دستور صوتی</strong><div class="row-sub">یا پیامک بانکی را مستقیماً در اپ بچسبان</div></span></span>' +
               '<span class="mini-btn">ثبت</span>' +
             '</button>' +
