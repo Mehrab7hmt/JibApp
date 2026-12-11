@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Jib — مدیریت هوشمند پول و کار",
-  "short_name": "Jib",
+  "name": "جیب — مدیریت هوشمند پول و کار",
+  "short_name": "جیب",
   "description": "مدیریت هوشمند مالی، کارت‌ها، اقساط، اشتراک‌ها و پروژه‌ها",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,8 +9,8 @@
   "orientation": "portrait",
   "dir": "rtl",
   "lang": "fa",
-  "background_color": "#0B1120",
-  "theme_color": "#0B1120",
+  "background_color": "#10141C",
+  "theme_color": "#10141C",
   "icons": [
     {
       "src": "icon-192.png",

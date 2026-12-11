@@ -1,46 +1,113 @@
-/* Jib styles — لایه‌ها به ترتیب نسخه؛ v54 = سیستم طراحی */
-    :root {
-      --bg: var(--bg);
-      --topbar: rgba(11, 17, 32, 0.92);
-      --surface: var(--surface);
-      --surface-2: var(--surface-2);
-      --surface-3: #283548;
-      --primary: var(--primary);
-      --primary-strong: var(--primary-strong);
-      --primary-soft: rgba(59, 130, 246, 0.16);
-      --text: #F1F5F9;
-      --muted: #94A3B8;
-      --border: var(--border);
-      --danger: #F87171;
-      --danger-soft: rgba(248, 113, 113, 0.14);
-      --success: #34D399;
-      --success-soft: rgba(52, 211, 153, 0.14);
-      --warn: #FBBF24;
-      --warn-soft: rgba(251, 191, 36, 0.14);
-      --radius: 18px;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-    }
+/* Jib v64 — سیستم طراحی یکپارچه و دست‌ساز جیب */
+:root {
+  /* تم سرمه‌ای تیره (Dark Navy) */
+  --bg: #10141C;
+  --topbar: rgba(16, 20, 28, 0.88);
+  --surface: #171C26;
+  --surface-2: #1E2532;
+  --surface-3: #283244;
+  --primary: #3B82F6;
+  --primary-strong: #2563EB;
+  --primary-soft: rgba(59, 130, 246, 0.14);
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --border: rgba(255, 255, 255, 0.08);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --c-inc: #34D399;
+  --c-inc-soft: rgba(52, 211, 153, 0.14);
+  --c-exp: #F87171;
+  --c-exp-soft: rgba(248, 113, 113, 0.14);
+  --c-lock: #FBBF24;
+  --c-lock-soft: rgba(251, 191, 36, 0.14);
+  --c-co: #3B82F6;
+  --c-co-soft: rgba(59, 130, 246, 0.14);
+  --c-zero: #94A3B8;
+  --c-zero-soft: rgba(148, 163, 184, 0.14);
+  --radius: 18px;
+  --r-sm: 12px;
+  --r-lg: 18px;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --fs-display: 32px;
+  --fs-title: 17px;
+  --fs-body: 14px;
+  --fs-meta: 12px;
+  --fs-micro: 10.5px;
+  --fs-xs: 11px;
+  --fs-sm: 12.5px;
+  --fs-md: 14px;
+  --fs-lg: 17px;
+  --fs-xl: 30px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --tap: 44px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 
-    body.light {
-      --bg: #F1F5F9;
-      --topbar: rgba(241, 245, 249, 0.92);
-      --surface: #FFFFFF;
-      --surface-2: #E9EFF7;
-      --surface-3: #DCE6F4;
-      --primary: var(--primary-strong);
-      --primary-strong: #1D4ED8;
-      --primary-soft: #E0ECFF;
-      --text: #0F172A;
-      --muted: #64748B;
-      --border: #DCE4EE;
-      --danger: #DC2626;
-      --danger-soft: #FEE2E2;
-      --success: #059669;
-      --success-soft: #D1FAE5;
-      --warn: #D97706;
-      --warn-soft: #FEF3C7;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-    }
+body.amoled {
+  /* تم مشکی خالص OLED — بدون سایه و درخشش */
+  --bg: #000000;
+  --topbar: rgba(0, 0, 0, 0.92);
+  --surface: #0B0B0B;
+  --surface-2: #141414;
+  --surface-3: #1E1E1E;
+  --primary: #3B82F6;
+  --primary-strong: #2563EB;
+  --primary-soft: rgba(59, 130, 246, 0.14);
+  --text: #F5F5F4;
+  --muted: #A1A1AA;
+  --border: rgba(255, 255, 255, 0.07);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.13);
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.13);
+  --c-inc: #34D399;
+  --c-exp: #F87171;
+  --shadow: none;
+}
+
+body.light {
+  /* تم روشن */
+  --bg: #F4F6FA;
+  --topbar: rgba(244, 246, 250, 0.92);
+  --surface: #FFFFFF;
+  --surface-2: #EEF2F7;
+  --surface-3: #E2E8F0;
+  --primary: #2563EB;
+  --primary-strong: #1D4ED8;
+  --primary-soft: rgba(37, 99, 235, 0.10);
+  --text: #0F172A;
+  --muted: #5B6B80;
+  --border: rgba(15, 23, 42, 0.09);
+  --danger: #DC2626;
+  --danger-soft: #FEE2E2;
+  --success: #059669;
+  --success-soft: #D1FAE5;
+  --warn: #D97706;
+  --warn-soft: #FEF3C7;
+  --c-inc: #059669;
+  --c-inc-soft: #D1FAE5;
+  --c-exp: #E11D48;
+  --c-exp-soft: #FFE4E6;
+  --c-lock: #D97706;
+  --c-lock-soft: #FEF3C7;
+  --c-co: #2563EB;
+  --c-co-soft: #DBEAFE;
+  --c-zero: #64748B;
+  --c-zero-soft: #EEF2F7;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+/* Jib styles — لایه‌ها به ترتیب نسخه؛ v54 = سیستم طراحی */
+
+
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -127,11 +194,10 @@
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 9px; }
     .sec-title { margin: 0; font-size: 14px; font-weight: 800; }
     .link-btn { background: none; border: none; color: var(--primary); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
-    .theme-blu { background: linear-gradient(135deg, var(--primary-strong) 0%, #1E40AF 100%); }
-    .theme-mehr { background: linear-gradient(135deg, #0D9488 0%, #115E59 100%); }
-    .theme-maskan-save { background: linear-gradient(135deg, #EA580C 0%, #9A3412 100%); }
-    .theme-maskan-profit { background: linear-gradient(135deg, #B45309 0%, #78350F 100%); }
-    .theme-default { background: linear-gradient(135deg, #334155 0%, var(--surface-2) 100%); }
+
+
+
+
 
     /* Cards & KPIs */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
@@ -205,12 +271,6 @@
     .check-row { display: flex; align-items: center; gap: 8px; background: var(--surface-2); padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .invoice-preview-img { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; margin-bottom: 10px; }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: center; gap: 4px;
-      padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); z-index: 30; box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.2);
-    }
     .nav-btn { background: none; border: none; font-family: inherit; color: var(--muted); padding: 6px 4px; border-radius: 12px; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
 
@@ -281,32 +341,10 @@
       margin-top: 2px;
     }
 
-    .bottom-nav {
-      max-width: 540px;
-      margin: 0 auto;
-      left: 10px;
-      right: 10px;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      border-radius: 22px;
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      background: var(--topbar);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
-    }
-
     /* تم مشکی خالص (AMOLED) و بهبود حالت روشن */
-    body.amoled {
-      --bg: #000000;
-      --topbar: rgba(0, 0, 0, 0.92);
-      --surface: #0A0A0E;
-      --surface-2: #14141A;
-      --surface-3: #1E1E28;
-      --border: #1C1C26;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
-    }
+
     body.amoled .pin-overlay { background: #000000; }
-    body.amoled .bottom-nav { background: rgba(10, 10, 14, 0.92); border-color: #232330; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78); }
-    body.light .bottom-nav { box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12); border-color: rgba(15, 23, 42, 0.08); }
+
     .bank-badge {
       width: 26px; height: 26px; border-radius: 8px;
       background: rgba(255, 255, 255, 0.16);
@@ -350,9 +388,8 @@
       touch-action: manipulation;
     }
     .topbar { background: var(--bg); }
-    .bottom-nav { background: var(--surface); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24); }
-    body.light .bottom-nav { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1); }
-    body.amoled .bottom-nav { background: #0D0D12; border-color: #22222E; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65); }
+
+
 
     /* فضای تنفس بیشتر و نظم بصری */
     .container { padding: 14px 15px 18px; }
@@ -399,7 +436,7 @@
     }
     body.light .pin-key { background: rgba(15, 23, 42, 0.06); }
     .pin-key:active, .pin-key.pressed { background: var(--primary); color: #fff; transform: scale(0.92); }
-    .pin-key-ghost { background: transparent !important; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .pin-key-ghost { background: transparent; font-size: 14px; font-weight: 700; color: var(--muted); }
     .pin-key-ghost:active { color: var(--text); transform: scale(0.92); }
 
     /* بخش مدیریت رمز در تنظیمات */
@@ -453,11 +490,6 @@
     .dp-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     /* نوار ناوبری ۵تایی متقارن با دکمه + وسط */
-    .bottom-nav {
-      grid-template-columns: 1fr 1fr auto 1fr 1fr;
-      gap: 2px;
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    }
     .nav-btn { font-size: 10.5px; padding: 6px 2px; border-radius: 13px; }
     .fab-center {
       width: 50px; height: 50px; border-radius: 50%; padding: 0;
@@ -653,27 +685,8 @@
     }
 
     /* ==================== v25 Pro Fintech Redesign ==================== */
-    :root {
-      --bg: var(--bg);
-      --surface: #111622;
-      --surface-2: #171E2E;
-      --surface-3: #1E273B;
-      --border: rgba(255, 255, 255, 0.07);
-      --primary: #4F7CFF;
-      --primary-soft: rgba(79, 124, 255, 0.14);
-      --success: #22C55E;
-      --danger: #F43F5E;
-      --warn: #F59E0B;
-    }
-    body.light {
-      --bg: #F4F6FA;
-      --topbar: rgba(244, 246, 250, 0.94);
-      --surface: #FFFFFF;
-      --surface-2: #F1F5F9;
-      --surface-3: #E2E8F0;
-      --border: rgba(15, 23, 42, 0.08);
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-    }
+
+
     .hero-card {
       padding: 20px 18px 16px;
       border-radius: 24px;
@@ -740,8 +753,8 @@
       font-size: 11.5px; color: var(--muted); padding: 4px 4px 8px;
     }
     .pill-add-cat {
-      border: 1px dashed var(--primary) !important; color: var(--primary) !important;
-      background: transparent !important;
+      border: 1px dashed var(--primary); color: var(--primary);
+      background: transparent;
     }
     .btn-ghost-add {
       background: var(--primary-soft); color: var(--primary); border: none;
@@ -751,7 +764,7 @@
 
     /* ==================== v26 Clean Tx Row & Detail Sheet ==================== */
     .tx-row-tap { cursor: pointer; transition: background 0.12s ease; }
-    .tx-row-tap:active { background: var(--surface-2) !important; }
+    .tx-row-tap:active { background: var(--surface-2); }
     .tx-det-hero {
       text-align: center; padding: 14px 12px 16px; margin-bottom: 12px;
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px;
@@ -811,9 +824,9 @@
       background: var(--primary); border-color: var(--primary);
     }
     .btn-unpaid-red {
-      background: rgba(244, 63, 94, 0.14) !important;
-      color: var(--danger) !important;
-      border: 1px solid rgba(244, 63, 94, 0.4) !important;
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(244, 63, 94, 0.4);
       font-weight: 700;
     }
     .ai-input-row {
@@ -897,7 +910,7 @@
     .client-card-drag-active {
       transform: scale(1.02);
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-      border-color: var(--primary) !important;
+      border-color: var(--primary);
       position: relative;
       z-index: 20;
       opacity: 0.96;
@@ -1011,7 +1024,7 @@
     }
 
     /* کارت‌های دوقسمتی تمیز برای اشتراک‌ها، اقساط قفل‌شده و قرض و دنگ */
-    .fintech-item { padding: 13px 14px !important; }
+    .fintech-item { padding: 13px 14px; }
     .fintech-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .fintech-item-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; flex: 1; }
     .fintech-item-body { min-width: 0; flex: 1; }
@@ -1051,26 +1064,8 @@
     #smsCommitBtn:disabled { opacity: 0.5; }
 
     /* ==================== v54 Design System: توکن‌ها، تایپوگرافی، فاصله‌ها، رنگ‌های معنایی ==================== */
-    :root {
-      --c-inc: #22C55E;  --c-inc-soft: rgba(34, 197, 94, 0.14);
-      --c-exp: #F43F5E;  --c-exp-soft: rgba(244, 63, 94, 0.14);
-      --c-lock: #F59E0B; --c-lock-soft: rgba(245, 158, 11, 0.15);
-      --c-co: #4F7CFF;   --c-co-soft: rgba(79, 124, 255, 0.15);
-      --c-zero: #94A3B8; --c-zero-soft: rgba(148, 163, 184, 0.14);
-      --fs-xs: 11px; --fs-sm: 12.5px; --fs-md: 14px; --fs-lg: 17px; --fs-xl: 30px;
-      --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
-      --r-sm: 12px; --r-lg: 18px;
-      --tap: 44px;
-      --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    body.light {
-      --c-inc: #059669;  --c-inc-soft: #D1FAE5;
-      --c-exp: #E11D48;  --c-exp-soft: #FFE4E6;
-      --c-lock: #D97706; --c-lock-soft: #FEF3C7;
-      --c-co: var(--primary-strong);   --c-co-soft: #DBEAFE;
-      --c-zero: #64748B; --c-zero-soft: #EEF2F7;
-      --muted: #5B6B80;
-    }
+
+
     body { font-variant-numeric: tabular-nums; }
     .num, .tnum { font-variant-numeric: tabular-nums; }
 
@@ -1111,7 +1106,7 @@
     .hero-today-go { font-size: 10.5px; font-weight: 700; background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 2px 8px; margin-right: auto; }
     .hero-top-row { margin-bottom: 2px; }
     .hero-top-row .hero-label { font-size: var(--fs-xs); }
-    .hero-total { font-size: var(--fs-lg) !important; font-weight: 800; margin: 2px 0 10px !important; }
+    .hero-total { font-size: var(--fs-lg); font-weight: 800; margin: 2px 0 10px; }
     .hero-total .hero-unit { font-size: var(--fs-xs); }
     .hero-chip { padding: 7px 10px; }
     .hero-chip-val { font-size: 13px; }
@@ -1171,7 +1166,7 @@
     .tx-chip.inst { background: var(--c-lock-soft); color: var(--c-lock); }
     .tx-chip.cli { background: var(--c-inc-soft); color: var(--c-inc); }
     .tx-amt { font-size: 13.5px; font-weight: 800; white-space: nowrap; margin-right: 8px; }
-    .tx-amt.zero { color: var(--c-zero) !important; }
+    .tx-amt.zero { color: var(--c-zero); }
     .tx-group-date { align-items: baseline; gap: 8px; }
     .tx-day-lbl { color: var(--text); font-size: var(--fs-sm); font-weight: 800; }
     .tx-day-cnt { color: var(--muted); font-weight: 600; font-size: 10.5px; margin-right: 4px; }
@@ -1185,7 +1180,7 @@
     body.amoled .tx-swipe > .tx-row-tap { background: #0A0A0E; }
     .tx-swipe-act { position: absolute; top: 0; bottom: 0; width: 84px; display: flex; align-items: stretch; visibility: hidden; }
     .tx-swipe.sw-active .tx-swipe-act, .tx-swipe.sw-open .tx-swipe-act { visibility: visible; }
-    .tx-group-box .tx-swipe > .tx-row-tap { margin: 0 !important; }
+    .tx-group-box .tx-swipe > .tx-row-tap { margin: 0; }
     .tx-swipe-act button { flex: 1; border: none; color: #fff; font-family: inherit; font-size: var(--fs-sm); font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
     .tx-swipe-edit { right: 0; }
     .tx-swipe-edit button { background: var(--c-co); }
@@ -1194,7 +1189,7 @@
 
     /* ==================== جستجو + دکمه فیلتر + چیپ فیلترهای فعال ==================== */
     .search-filter-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
-    .search-filter-row .input { flex: 1; min-width: 0; margin: 0 !important; min-height: var(--tap); }
+    .search-filter-row .input { flex: 1; min-width: 0; margin: 0; min-height: var(--tap); }
     .filter-btn {
       flex-shrink: 0; min-height: var(--tap); padding: 0 13px; display: inline-flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--text);
@@ -1425,41 +1420,8 @@
 
 
 /* ==================== v62: هویت بصری اختصاصی جیب (همگام با لوگو) + کامپوننت‌های جدید ==================== */
-:root {
-  --bg: #09090B;
-  --topbar: rgba(9, 9, 11, 0.94);
-  --surface: #121216;
-  --surface-2: #1A1A20;
-  --surface-3: #23232B;
-  --primary: #4F75FF;
-  --primary-strong: #2848B8;
-  --primary-soft: rgba(79, 117, 255, 0.14);
-  --text: #F4F5F7;
-  --muted: #8E95A5;
-  --border: rgba(255, 255, 255, 0.08);
-  --danger: #F87171;
-  --danger-soft: rgba(248, 113, 113, 0.13);
-  --success: #34D399;
-  --success-soft: rgba(52, 211, 153, 0.13);
-  --warn: #FBBF24;
-  --warn-soft: rgba(251, 191, 36, 0.13);
-  --radius: 18px;
-  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-}
-body.light {
-  --bg: #F6F7F9;
-  --topbar: rgba(246, 247, 249, 0.94);
-  --surface: #FFFFFF;
-  --surface-2: #EEF1F6;
-  --surface-3: #E2E7F0;
-  --primary: #2848B8;
-  --primary-strong: #102058;
-  --primary-soft: rgba(40, 72, 184, 0.10);
-  --text: #0F1424;
-  --muted: #646D82;
-  --border: rgba(16, 32, 88, 0.09);
-  --shadow: 0 4px 16px rgba(16, 32, 88, 0.06);
-}
+
+
 
 /* کارت Hero مات و باوقار (بدون گرادیان کلیشه‌ای و دایره گوشه) */
 .hero-card {
@@ -1668,67 +1630,540 @@ body.light {
 /* جستجوی سراسری */
 .gs-sec { font-size: 11px; font-weight: 700; color: var(--muted); margin: 10px 0 6px; }
 
-/* ==================== v63.2: تم‌های متمایز + Liquid Glass + چیدمان دستیار صوتی و کارفرما ==================== */
-:root {
-  /* تم «سرمه‌ای تیره» (Midnight Navy همگام با لوگوی جیب) */
-  --bg: #0D1322;
-  --topbar: rgba(13, 19, 34, 0.88);
-  --surface: #141D33;
-  --surface-2: #1C2742;
-  --surface-3: #253354;
-  --primary: #527BFF;
-  --primary-strong: #2848B8;
-  --primary-soft: rgba(82, 123, 255, 0.16);
-  --text: #F4F6FA;
-  --muted: #93A0BA;
-  --border: rgba(168, 190, 240, 0.11);
-}
-body.amoled {
-  /* تم «مشکی مطلق» (Pure OLED Black) — تمایز کاملاً مشخص با سرمه‌ای تیره */
-  --bg: #000000;
-  --topbar: rgba(0, 0, 0, 0.90);
-  --surface: #0B0B0E;
-  --surface-2: #141419;
-  --surface-3: #1E1E26;
-  --border: rgba(255, 255, 255, 0.08);
+/* ==================== v64: سیستم طراحی نهایی جیب ==================== */
+html:has(body.amoled) { background: #000000; }
+html:has(body.light) { background: #F4F6FA; }
+
+/* اعداد هم‌عرض برای تمام مبالغ */
+.hero-total, .bank-balance, .bank-card-num-line, .tx-amt, .kpi-val, .hdb-val, .wk-val, .cd-select-info {
+  font-variant-numeric: tabular-nums;
 }
 
-/* نوار ناوبری پایین صفحه به سبک Apple Liquid Glass */
+/* عنوان فارسی جیب + نقطه وضعیت کلیک‌پذیر */
+.brand-title {
+  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.1;
+  color: var(--text);
+}
+.sync-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-right: 2px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.sync-dot-btn:active { transform: scale(0.88); }
+
+/* کارت هیرو تخت و مینیمال (بدون گرادیان آبی) */
+.hero-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 18px 18px 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::before, .hero-card::after { display: none; }
+body.amoled .hero-card {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: none;
+}
+.hero-label { font-size: var(--fs-meta); color: var(--muted); font-weight: 600; }
+.hero-total {
+  font-size: var(--fs-display);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 6px 0 8px;
+}
+.hero-unit { font-size: 14px; font-weight: 600; color: var(--muted); }
+.hero-locked-sub { font-size: var(--fs-meta); color: var(--muted); margin-bottom: 8px; }
+.hero-safe-seg {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.hero-safe-opt { color: var(--muted); }
+.hero-safe-opt.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+/* نوار برجسته سهمیه خرج امروز در هیرو */
+.hero-daily-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s var(--ease-out), border-color 0.15s;
+}
+.hero-daily-bar:active { transform: scale(0.985); }
+.hdb-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.hdb-val { font-size: 14.5px; font-weight: 800; color: var(--success); }
+.hero-daily-bar.tight .hdb-val { color: var(--warn); }
+.hero-daily-bar.over .hdb-val { color: var(--danger); }
+
+/* حذف سایه و درخشش در تم مشکی OLED */
+body.amoled .row-card,
+body.amoled .client-card,
+body.amoled .kpi-card,
+body.amoled .card,
+body.amoled .sheet-box,
+body.amoled .tx-group-box {
+  box-shadow: none;
+}
+body.amoled .sheet-box { background: #0B0B0B; border-top: 1px solid var(--border); }
+
+/* تایپوگرافی یکدست */
+.sec-title, .sheet-title { font-size: var(--fs-title); font-weight: 800; letter-spacing: -0.01em; }
+.row-title, .fintech-item-title, .set-label { font-size: var(--fs-body); font-weight: 600; }
+.row-sub, .fintech-item-sub, .set-sub, .kpi-label { font-size: var(--fs-meta); }
+.badge, .sub-partial-pill, .sub-co-tag, .sub-reimb-pill, .plan-count-pill { font-size: var(--fs-micro); }
+
+/* لیست‌های یکپارچه بدون کارت تو کارت */
+.tx-group-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 0;
+}
+.tx-group-box > .row-card,
+.tx-group-box > .fintech-item {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+}
+.tx-group-box > .row-card:last-child,
+.tx-group-box > .fintech-item:last-child { border-bottom: none; }
+
+/* ==================== کارت‌های بانکی با رنگ سازمانی تخت (۱۵ بانک + رنگ دستی) ==================== */
+.bank-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 15px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--card-bg, #283244);
+  color: var(--card-fg, #FFFFFF);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+body.amoled .bank-card { box-shadow: none; border-color: rgba(255, 255, 255, 0.10); }
+body.light .bank-card { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10); }
+.bank-card::before, .bank-card::after { display: none; }
+
+/* ۱۵ بانک رسمی ایران — تخت و خوانا */
+.bank-card.bank-blu        { --card-bg: #1D6CE0; --card-fg: #FFFFFF; }
+.bank-card.bank-mehr       { --card-bg: #157A57; --card-fg: #FFFFFF; }
+.bank-card.bank-maskan     { --card-bg: #C2591A; --card-fg: #FFFFFF; }
+.bank-card.bank-mellat     { --card-bg: #B41E3A; --card-fg: #FFFFFF; }
+.bank-card.bank-melli      { --card-bg: #A16207; --card-fg: #FFFFFF; }
+.bank-card.bank-saderat    { --card-bg: #1E3A7A; --card-fg: #FFFFFF; }
+.bank-card.bank-saman      { --card-bg: #0E7490; --card-fg: #FFFFFF; }
+.bank-card.bank-pasargad   { --card-bg: #9A7B2C; --card-fg: #FFFFFF; }
+.bank-card.bank-parsian    { --card-bg: #7F1D1D; --card-fg: #FFFFFF; }
+.bank-card.bank-keshavarzi { --card-bg: #166534; --card-fg: #FFFFFF; }
+.bank-card.bank-tejarat    { --card-bg: #312E81; --card-fg: #FFFFFF; }
+.bank-card.bank-refah      { --card-bg: #5B21B6; --card-fg: #FFFFFF; }
+.bank-card.bank-sepah      { --card-bg: #991B1B; --card-fg: #FFFFFF; }
+.bank-card.bank-enbank     { --card-bg: #4C1D95; --card-fg: #FFFFFF; }
+.bank-card.bank-iranzamin  { --card-bg: #6B21A8; --card-fg: #FFFFFF; }
+.bank-card.bank-neutral    { --card-bg: #2B3445; --card-fg: #F8FAFC; }
+body.light .bank-card.bank-neutral { --card-bg: #334155; --card-fg: #F8FAFC; }
+
+.bank-card.bank-dark-text  { --card-fg: #0F172A; border-color: rgba(15, 23, 42, 0.14); }
+.bank-card.bank-light-text { --card-fg: #FFFFFF; }
+
+.bank-card .bank-name { color: var(--card-fg); font-size: var(--fs-body); font-weight: 800; }
+.bank-card .bank-balance { color: var(--card-fg); font-size: 21px; font-weight: 800; margin-top: 8px; }
+.bank-card .bank-card-num-line { color: var(--card-fg); opacity: 0.82; font-size: 12px; letter-spacing: 0.04em; }
+.bank-card .bc-last4 { color: var(--card-fg); font-weight: 800; opacity: 1; }
+.bank-card .bank-sub, .bank-card .bank-meta { color: var(--card-fg); opacity: 0.82; }
+.bank-card .lock-pill {
+  background: rgba(0, 0, 0, 0.24);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.bank-card.bank-dark-text .lock-pill {
+  background: rgba(15, 23, 42, 0.12);
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+.bank-card .lock-pill.def {
+  background: rgba(220, 38, 38, 0.88);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.26);
+}
+.bank-card .bank-act-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--card-fg);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.bank-card.bank-dark-text .bank-act-btn {
+  background: rgba(15, 23, 42, 0.10);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+/* ==================== نوار ناوبری پایین Liquid Glass ==================== */
+.container { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+
 .bottom-nav {
-  left: 12px !important;
-  right: 12px !important;
-  bottom: 10px !important;
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   max-width: 536px;
   margin: 0 auto;
-  border-radius: 26px !important;
-  background: rgba(20, 29, 51, 0.78) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 12px 32px rgba(0, 0, 0, 0.42) !important;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 6px 8px;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  z-index: 60;
+  overflow: visible;
 }
 body.amoled .bottom-nav {
-  background: rgba(12, 12, 16, 0.78) !important;
-  border-color: rgba(255, 255, 255, 0.13) !important;
+  background: #0F0F12;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
 }
 body.light .bottom-nav {
-  background: rgba(255, 255, 255, 0.78) !important;
-  border-color: rgba(16, 32, 88, 0.12) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 10px 28px rgba(16, 32, 88, 0.12) !important;
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
 }
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .bottom-nav, .topbar {
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    backdrop-filter: blur(18px) saturate(180%);
+
+@supports (backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px)) {
+  .bottom-nav {
+    background: rgba(23, 28, 38, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 32px rgba(0, 0, 0, 0.34);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+  body.amoled .bottom-nav {
+    background: rgba(12, 12, 14, 0.58);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  body.light .bottom-nav {
+    background: rgba(255, 255, 255, 0.58);
+    border-color: rgba(15, 23, 42, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 28px rgba(15, 23, 42, 0.10);
+  }
+  .topbar {
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
   }
 }
 
-/* ظاهر حرفه‌ای دستیار صوتی */
+.nav-glass-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+  z-index: 0;
+}
+body.light .nav-glass-pill {
+  background: rgba(37, 99, 235, 0.10);
+  border-color: rgba(37, 99, 235, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.bottom-nav .nav-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.topbar svg, .bottom-nav svg, .sec-ico { stroke-width: 1.8; }
+.bottom-nav .nav-btn.active { color: var(--primary); }
+.bottom-nav .nav-btn.active svg {
+  fill: var(--primary-soft);
+  stroke: var(--primary);
+  stroke-width: 2.1;
+}
+
+/* ==================== کارت‌های پیش‌نمایش تم (تنظیمات) ==================== */
+.theme-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.theme-prev-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s, transform 0.12s;
+}
+.theme-prev-card:active { transform: scale(0.97); }
+.theme-prev-card.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.tp-mini {
+  height: 52px;
+  border-radius: 9px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.tp-mini-dark   { background: #10141C; }
+.tp-mini-amoled { background: #000000; }
+.tp-mini-light  { background: #F4F6FA; border-color: rgba(15, 23, 42, 0.10); }
+.tp-top { display: block; height: 6px; width: 45%; border-radius: 4px; background: rgba(255,255,255,0.22); }
+.tp-mini-light .tp-top { background: rgba(15,23,42,0.18); }
+.tp-hero { display: block; height: 14px; width: 100%; border-radius: 5px; background: #171C26; border: 1px solid rgba(255,255,255,0.08); }
+.tp-mini-amoled .tp-hero { background: #0B0B0B; }
+.tp-mini-light .tp-hero { background: #FFFFFF; border-color: rgba(15,23,42,0.08); }
+.tp-row { display: flex; gap: 4px; margin-top: auto; }
+.tp-row i { display: block; height: 8px; flex: 1; border-radius: 4px; background: rgba(255,255,255,0.12); }
+.tp-row i.tp-acc { background: #3B82F6; }
+.tp-mini-light .tp-row i { background: rgba(15,23,42,0.10); }
+.tp-mini-light .tp-row i.tp-acc { background: #2563EB; }
+.tp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 0 2px;
+}
+.tp-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  background: transparent;
+  color: transparent;
+  border: 1.5px solid var(--border);
+}
+.theme-prev-card.active .tp-check {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+/* ==================== انتخاب سریع شغل (۶ حالت) ==================== */
+.job-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.job-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: right;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.job-preset-btn strong { font-size: 12.5px; font-weight: 700; }
+.job-preset-btn span { font-size: 10.5px; color: var(--muted); }
+.job-preset-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* ==================== انتخابگر رنگ دستی کارت ==================== */
+.card-color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+.cc-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.cc-swatch.cc-auto {
+  width: auto;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1.5px solid var(--border);
+}
+.cc-swatch.active {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px var(--primary);
+  transform: scale(1.06);
+}
+body.light .cc-swatch.active { border-color: #FFFFFF; }
+
+/* ==================== حالت خالی ۳ مرحله‌ای برای کاربر جدید ==================== */
+.onb-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.onb-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+.onb-sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+.onb-steps { display: flex; flex-direction: column; gap: 8px; }
+.onb-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  text-align: right;
+  color: var(--text);
+  font-family: inherit;
+}
+.onb-step.done { opacity: 0.65; }
+.onb-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.onb-step.done .onb-num { background: var(--success-soft); color: var(--success); }
+
+/* ==================== کارت خلاصه هفتگی در گزارش ==================== */
+.wk-sum-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px 15px;
+  margin-bottom: 12px;
+}
+.wk-sum-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.wk-cell {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 9px;
+}
+.wk-lbl { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+.wk-val { font-size: 13.5px; font-weight: 800; }
+.wk-note { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+/* ==================== نوار وضعیت نرخ ارز ==================== */
+.fx-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ==================== پیش‌نمایش ویرایش صوتی (قبل ← بعد) و انتخاب چندموردی ==================== */
+.ve-diff {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ve-old { color: var(--muted); text-decoration: line-through; }
+.ve-arrow { color: var(--primary); font-weight: 800; }
+.ve-new { color: var(--success); font-weight: 800; }
+.ve-disambig-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ve-disambig-chip {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ==================== حفظ استایل‌های ضروری دستیار صوتی و کارفرما ==================== */
 .ai-input-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .ai-ta-wrap { position: relative; display: flex; align-items: flex-start; }
-.ai-ta {
-  width: 100%; resize: none; line-height: 1.6;
-  padding-left: 42px !important; min-height: 78px;
-}
+.ai-ta { width: 100%; resize: none; line-height: 1.6; padding-left: 42px; min-height: 78px; }
 .ai-trash-btn {
   position: absolute; left: 8px; top: 8px;
   width: 30px; height: 30px; border-radius: 9px;
@@ -1736,125 +2171,13 @@ body.light .bottom-nav {
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .ai-trash-btn:active { color: var(--danger); border-color: var(--danger); transform: scale(0.92); }
-.ai-run-btn-lg {
-  width: 100%; padding: 11px 16px; font-size: 13.5px; font-weight: 700;
-  border-radius: 12px;
-}
-
-/* چیدمان متقارن دکمه‌های صفحه کارفرما */
-.cd-act-grid {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px;
-}
-.cd-more-grid {
-  display: none; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px;
-}
+.ai-run-btn-lg { width: 100%; padding: 11px 16px; font-size: 13.5px; font-weight: 700; border-radius: 12px; }
+.cd-act-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+.cd-more-grid { display: none; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
 .cd-more-grid.open { display: grid !important; }
-.cd-select-bar {
-  background: var(--primary-soft); border: 1px solid var(--primary);
-  border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
-}
-.cd-select-info { font-size: 12px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.cd-select-bar { background: var(--primary-soft); border: 1px solid var(--primary); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.cd-select-info { font-size: 12px; margin-bottom: 8px; }
 .cd-select-acts { display: flex; flex-wrap: wrap; gap: 6px; }
-.work-sel-chk {
-  width: 18px; height: 18px; accent-color: var(--primary); margin-left: 8px; flex-shrink: 0;
-}
-
-/* تب‌های انتخابگر قفل جدید */
-.lock-pick-tabs {
-  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none;
-}
+.work-sel-chk { width: 18px; height: 18px; accent-color: var(--primary); margin-left: 8px; flex-shrink: 0; }
+.lock-pick-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
 .lock-pick-tabs::-webkit-scrollbar { display: none; }
-
-/* ==================== v63 Final: سیستم طراحی اختصاصی و دست‌ساز جیب (موارد ۱ تا ۵) ==================== */
-:root {
-  /* مقیاس تایپوگرافی قفل‌شده ۵ سطحی */
-  --fs-display: 32px;
-  --fs-title: 17px;
-  --fs-body: 14px;
-  --fs-meta: 12px;
-  --fs-micro: 10.5px;
-}
-
-/* ۱. قانون «یک پادشاه در هر صفحه» در Hero Card */
-.hero-total { font-size: var(--fs-display) !important; line-height: 1.15; letter-spacing: -0.025em; }
-.hero-label { font-size: var(--fs-meta) !important; opacity: 0.72; }
-.hero-chip-label { font-size: var(--fs-micro) !important; opacity: 0.72; }
-.hero-chip-val { font-size: var(--fs-body) !important; font-weight: 700; font-variant-numeric: tabular-nums; }
-.hero-split { opacity: 0.92; }
-
-/* ۲. اعمال مقیاس ۵ سطحی در کل اپلیکیشن */
-.sec-title, .sheet-title { font-size: var(--fs-title) !important; font-weight: 800; letter-spacing: -0.01em; }
-.row-title, .fintech-item-title, .set-label { font-size: var(--fs-body) !important; font-weight: 700; }
-.row-sub, .fintech-item-sub, .set-sub, .kpi-label { font-size: var(--fs-meta) !important; }
-.badge, .sub-partial-pill, .sub-co-tag, .sub-reimb-pill, .plan-count-pill { font-size: var(--fs-micro) !important; }
-
-/* ۳. لیست‌های یکپارچه (Grouped Inset Lists — حذف کارت تو کارت) */
-.tx-group-box {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 18px !important;
-  overflow: hidden;
-  padding: 0 !important;
-}
-.tx-group-box > .row-card,
-.tx-group-box > .fintech-item {
-  border: none !important;
-  border-radius: 0 !important;
-  margin: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  border-bottom: 1px solid var(--border) !important;
-}
-.tx-group-box > .row-card:last-child,
-.tx-group-box > .fintech-item:last-child {
-  border-bottom: none !important;
-}
-
-/* ۴. یکدست‌سازی آیکون‌های SVG روی ضخامت ۱.۷۵ + حالت توپر تب فعال */
-.topbar svg, .bottom-nav svg, .sec-ico { stroke-width: 1.75 !important; }
-.bottom-nav .nav-btn.active { color: var(--primary) !important; }
-.bottom-nav .nav-btn.active svg {
-  fill: var(--primary-soft);
-  stroke: var(--primary);
-  stroke-width: 2.1 !important;
-}
-
-/* ۵. طراحی کارت بانکی اختصاصی «جیب» (مات، بدون گرادیان شلوغ، با نوار امضای باریک هر بانک) */
-.bank-card {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-top: 3px solid var(--primary) !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14) !important;
-  border-radius: 18px !important;
-  padding: 15px 16px !important;
-  color: var(--text) !important;
-}
-body.light .bank-card {
-  box-shadow: 0 4px 16px rgba(16, 32, 88, 0.06) !important;
-}
-.bank-card.bc-blu { border-top-color: #2699FB !important; }
-.bank-card.bc-mehr { border-top-color: #10B981 !important; }
-.bank-card.bc-maskan { border-top-color: #F59E0B !important; }
-.bank-card.bc-mellat { border-top-color: #EF4444 !important; }
-.bank-card.bc-melli { border-top-color: #D97706 !important; }
-.bank-card.bc-saman { border-top-color: #3B82F6 !important; }
-.bank-card.bc-pasargad { border-top-color: #EAB308 !important; }
-.bank-card.bc-saderat { border-top-color: #6366F1 !important; }
-.bank-card.bc-refah { border-top-color: #0EA5E9 !important; }
-.bank-card.bc-tejarat { border-top-color: #8B5CF6 !important; }
-.bank-card.bc-keshavarzi { border-top-color: #22C55E !important; }
-.bank-card .bank-name { color: var(--text) !important; font-size: var(--fs-body) !important; font-weight: 700; }
-.bank-card .bank-balance { color: var(--text) !important; font-size: 21px !important; font-weight: 800; margin-top: 8px; }
-.bank-card .bank-card-num-line {
-  color: var(--muted) !important; font-size: 12px !important;
-  letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
-}
-.bc-last4 { color: var(--text); font-weight: 800; }
-.bank-card .lock-pill {
-  background: var(--warn-soft) !important; color: var(--warn) !important;
-  border: 1px solid rgba(251, 191, 36, 0.22);
-}
-.bank-card .lock-pill.def {
-  background: var(--danger-soft) !important; color: var(--danger) !important;
-  border-color: rgba(248, 113, 113, 0.28);
-}
