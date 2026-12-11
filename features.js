@@ -930,7 +930,7 @@ function monthReviewHtml(m) {
     const ok = bKeys.filter(k => (ce.byCat[k] || 0) <= budgets[k]).length;
     const over = bKeys.filter(k => (ce.byCat[k] || 0) > budgets[k]);
     budgetHtml = '<div class="v55-rv-sub">بودجه: ' + toFa(ok) + ' از ' + toFa(bKeys.length) + ' دسته در سقف ماند' +
-      (over.length ? '، عبور: ' + over.map(escapeHtml).join('، ') : ' · در محدوده بودجه') + '</div>';
+      (over.length ? '، عبور: ' + over.map(escapeHtml).join('، ') : '، در محدوده بودجه') + '</div>';
   }
   let orgHtml = '';
   if (v55Kind() !== 'finance') {
@@ -975,7 +975,7 @@ function renderHomeInsights() {
     if (owe > 0) items.push({ tone: 'info', text: 'سهم ' + L('orgs') + ' نزد تو: ' + maskAmt(fmtCompact(owe)) + ' ت (جزو موجودی‌ات است، خرج نکن)', js: "switchView('clients');" });
   }
   box.innerHTML = items.slice(0, 3).map(it =>
-    '<button type="button" class="v55-insight v55-in-' + it.tone + '" onclick="' + it.js + '"><span class="v55-in-dot"></span><span>' + escapeHtml(it.text) + '</span><span class="v55-in-go">←</span></button>'
+    '<button type="button" class="v55-insight v55-in-' + it.tone + '" onclick="' + it.js + '"><span class="v55-in-dot"></span><span>' + escapeHtml(it.text) + '</span><span class="v55-in-go"></span></button>'
   ).join('');
 }
 
@@ -1010,7 +1010,7 @@ function renderLearnRules() {
   const box = document.getElementById('learnRulesList');
   if (!box) return;
   box.innerHTML = keys.length ? keys.map(k =>
-    '<div class="v55-rule"><span class="v55-rule-k">' + escapeHtml(k) + '</span><span class="v55-rule-arrow">←</span>' +
+    '<div class="v55-rule"><span class="v55-rule-k">' + escapeHtml(k) + '</span><span class="v55-rule-arrow">به</span>' +
     '<span class="v55-rule-c"><i class="v55-dot" style="background:' + v55CatColor(m[k]) + ';"></i>' + escapeHtml(m[k]) + '</span>' +
     '<button type="button" class="mini-btn" onclick="removeLearnRule(\'' + v55JsArg(k) + '\')">حذف</button></div>'
   ).join('') : '<div class="card empty-state" style="padding:16px;">هنوز قانونی ساخته نشده. وقتی دسته پیشنهادی یک خرج را عوض کنی، اینجا اضافه می‌شود.</div>';

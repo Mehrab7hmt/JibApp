@@ -1,48 +1,48 @@
-/* Jib v66 — سیستم طراحی Quiet Luxury، مینیمال و روان جیب */
+/* Jib v69 — دفتر حساب جیبی (برگرفته از رنگ سرمه‌ای و کبالتی لوگو) */
 :root {
-  /* تم تیره اصلی (Obsidian Slate) */
-  --bg: #0B0E14;
-  --topbar: rgba(11, 14, 20, 0.82);
-  --surface: #131822;
-  --surface-2: #1A2130;
-  --surface-3: #242E42;
-  --primary: #3B82F6;
-  --primary-strong: #2563EB;
-  --primary-soft: rgba(59, 130, 246, 0.13);
-  --text: #F5F7FA;
-  --muted: #8E9BAE;
-  --border: rgba(255, 255, 255, 0.075);
-  --danger: #F43F5E;
-  --danger-soft: rgba(244, 63, 94, 0.13);
-  --success: #22C55E;
-  --success-soft: rgba(34, 197, 94, 0.13);
-  --warn: #F59E0B;
-  --warn-soft: rgba(245, 158, 11, 0.13);
-  --c-inc: #22C55E;
-  --c-inc-soft: rgba(34, 197, 94, 0.13);
-  --c-exp: #F43F5E;
-  --c-exp-soft: rgba(244, 63, 94, 0.13);
-  --c-lock: #F59E0B;
-  --c-lock-soft: rgba(245, 158, 11, 0.13);
-  --c-co: #3B82F6;
-  --c-co-soft: rgba(59, 130, 246, 0.13);
-  --c-zero: #8E9BAE;
-  --c-zero-soft: rgba(142, 155, 174, 0.12);
-  --radius: 16px;
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 22px;
+  /* تم سرمه‌ای (پیش‌فرض) */
+  --bg: #0B1020;
+  --topbar: rgba(11, 16, 32, 0.88);
+  --surface: #121A30;
+  --surface-2: #18223D;
+  --surface-3: #222F52;
+  --primary: #3D63E6;
+  --primary-strong: #2E52D4;
+  --primary-soft: rgba(61, 99, 230, 0.14);
+  --text: #EEF1F8;
+  --muted: #8C96B0;
+  --border: rgba(238, 241, 248, 0.08);
+  --danger: #E5655E;
+  --danger-soft: rgba(229, 101, 94, 0.13);
+  --success: #3FB58A;
+  --success-soft: rgba(63, 181, 138, 0.13);
+  --warn: #E0A83A;
+  --warn-soft: rgba(224, 168, 58, 0.13);
+  --c-inc: #3FB58A;
+  --c-inc-soft: rgba(63, 181, 138, 0.13);
+  --c-exp: #E5655E;
+  --c-exp-soft: rgba(229, 101, 94, 0.13);
+  --c-lock: #E0A83A;
+  --c-lock-soft: rgba(224, 168, 58, 0.13);
+  --c-co: #3D63E6;
+  --c-co-soft: rgba(61, 99, 230, 0.14);
+  --c-zero: #8C96B0;
+  --c-zero-soft: rgba(140, 150, 176, 0.12);
+  --radius: 14px;
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 18px;
   --r-pill: 999px;
-  --shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --shadow: 0 2px 10px rgba(4, 8, 20, 0.28);
   --fs-display: 34px;
-  --fs-title: 17px;
+  --fs-title: 16.5px;
   --fs-body: 14px;
   --fs-meta: 12px;
   --fs-micro: 10.5px;
   --fs-xs: 11px;
   --fs-sm: 12.5px;
   --fs-md: 14px;
-  --fs-lg: 17px;
+  --fs-lg: 16.5px;
   --fs-xl: 32px;
   --sp-1: 4px;
   --sp-2: 8px;
@@ -55,57 +55,57 @@
 }
 
 body.amoled {
-  /* تم مشکی مطلق — صفر سایه و کنتراست خالص */
+  /* تم مشکی مطلق — بدون سایه و درخشش */
   --bg: #000000;
-  --topbar: rgba(0, 0, 0, 0.88);
-  --surface: #0C0C0E;
-  --surface-2: #151518;
-  --surface-3: #202025;
-  --primary: #3B82F6;
-  --primary-strong: #2563EB;
-  --primary-soft: rgba(59, 130, 246, 0.14);
-  --text: #F5F5F7;
-  --muted: #98989F;
-  --border: rgba(255, 255, 255, 0.08);
-  --danger: #F43F5E;
-  --danger-soft: rgba(244, 63, 94, 0.13);
-  --success: #22C55E;
-  --success-soft: rgba(34, 197, 94, 0.13);
-  --c-inc: #22C55E;
-  --c-exp: #F43F5E;
+  --topbar: rgba(0, 0, 0, 0.90);
+  --surface: #0A0A0C;
+  --surface-2: #141418;
+  --surface-3: #1F2026;
+  --primary: #3D63E6;
+  --primary-strong: #2E52D4;
+  --primary-soft: rgba(61, 99, 230, 0.15);
+  --text: #F2F4FA;
+  --muted: #848B9E;
+  --border: rgba(255, 255, 255, 0.085);
+  --danger: #E5655E;
+  --danger-soft: rgba(229, 101, 94, 0.13);
+  --success: #3FB58A;
+  --success-soft: rgba(63, 181, 138, 0.13);
+  --c-inc: #3FB58A;
+  --c-exp: #E5655E;
   --shadow: none;
 }
 
 body.light {
-  /* تم روشن (Alabaster Porcelain) */
-  --bg: #F5F6F8;
-  --topbar: rgba(245, 246, 248, 0.86);
+  /* تم روشن — سرمه‌ای و کبالتی لوگو روی زمینه روشن */
+  --bg: #F5F6FA;
+  --topbar: rgba(245, 246, 250, 0.90);
   --surface: #FFFFFF;
-  --surface-2: #F0F2F5;
-  --surface-3: #E4E7EC;
-  --primary: #2563EB;
-  --primary-strong: #1D4ED8;
-  --primary-soft: rgba(37, 99, 235, 0.09);
-  --text: #0F172A;
-  --muted: #64748B;
-  --border: rgba(15, 23, 42, 0.08);
-  --danger: #E11D48;
-  --danger-soft: rgba(225, 29, 72, 0.09);
-  --success: #16A34A;
-  --success-soft: rgba(22, 163, 74, 0.10);
-  --warn: #D97706;
-  --warn-soft: rgba(217, 119, 6, 0.10);
-  --c-inc: #16A34A;
-  --c-inc-soft: rgba(22, 163, 74, 0.10);
-  --c-exp: #E11D48;
-  --c-exp-soft: rgba(225, 29, 72, 0.09);
-  --c-lock: #D97706;
-  --c-lock-soft: rgba(217, 119, 6, 0.10);
-  --c-co: #2563EB;
-  --c-co-soft: rgba(37, 99, 235, 0.09);
-  --c-zero: #64748B;
-  --c-zero-soft: rgba(100, 116, 139, 0.10);
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --surface-2: #ECEEF5;
+  --surface-3: #DFE3EE;
+  --primary: #2848C0;
+  --primary-strong: #1E3AA3;
+  --primary-soft: rgba(40, 72, 192, 0.10);
+  --text: #0F1730;
+  --muted: #5B6580;
+  --border: rgba(15, 23, 48, 0.08);
+  --danger: #D04540;
+  --danger-soft: rgba(208, 69, 64, 0.10);
+  --success: #1E8A63;
+  --success-soft: rgba(30, 138, 99, 0.10);
+  --warn: #C2820A;
+  --warn-soft: rgba(194, 130, 10, 0.10);
+  --c-inc: #1E8A63;
+  --c-inc-soft: rgba(30, 138, 99, 0.10);
+  --c-exp: #D04540;
+  --c-exp-soft: rgba(208, 69, 64, 0.10);
+  --c-lock: #C2820A;
+  --c-lock-soft: rgba(194, 130, 10, 0.10);
+  --c-co: #2848C0;
+  --c-co-soft: rgba(40, 72, 192, 0.10);
+  --c-zero: #5B6580;
+  --c-zero-soft: rgba(91, 101, 128, 0.10);
+  --shadow: 0 1px 3px rgba(15, 23, 48, 0.05);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -538,11 +538,7 @@ body.light {
       padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; width: fit-content;
     }
     .draft-pill.show { display: inline-flex; align-items: center; gap: 5px; }
-    @keyframes micPulse {
-      0% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.65); }
-      70% { box-shadow: 0 0 0 18px rgba(248, 113, 113, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); }
-    }
+    
     .ai-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
     .ai-ex-chip {
       font-size: 11px; background: var(--surface-2); border: 1px solid var(--border);
@@ -2534,67 +2530,16 @@ body.light .sheet-box { box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.12); }
 .hero-arrow-dn { color: var(--danger); }
 .hero-today-go { background: var(--surface-2); color: var(--primary); border: 1px solid var(--border); }
 
+
 /* =========================================================
-   v67: Persian Editorial Ledger + True Apple Liquid Glass
-   Anti-AI-Slop Craft, Calm 3-Tier Type, Non-Scrolling 5-Tab Settings
+   v69: دفتر حساب جیبی — آرام، دقیق، بدون تزئین کلیشه‌ای
    ========================================================= */
 
-:root {
-  --bg: #0E0F12;
-  --surface: #17191E;
-  --surface-2: #1F2229;
-  --surface-3: #2A2E38;
-  --text: #F4F5F7;
-  --muted: #8E95A3;
-  --primary: #14B8A6;
-  --primary-soft: rgba(20, 184, 166, 0.14);
-  --success: #22C55E;
-  --danger: #F05252;
-  --warn: #E5A00D;
-  --border: rgba(255, 255, 255, 0.08);
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
-  --r-sm: 8px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-pill: 999px;
-}
-
-body.amoled {
-  --bg: #000000;
-  --surface: #0A0B0E;
-  --surface-2: #13151A;
-  --surface-3: #1E2129;
-  --text: #F7F8FA;
-  --muted: #868D9B;
-  --primary: #14B8A6;
-  --primary-soft: rgba(20, 184, 166, 0.15);
-  --border: rgba(255, 255, 255, 0.09);
-  --shadow: none;
-}
-
-body.light {
-  --bg: #F6F4EF;
-  --surface: #FFFFFF;
-  --surface-2: #EFECE5;
-  --surface-3: #E3DED4;
-  --text: #141518;
-  --muted: #64676E;
-  --primary: #0F766E;
-  --primary-soft: rgba(15, 118, 110, 0.11);
-  --success: #15803D;
-  --danger: #DC2626;
-  --warn: #B45309;
-  --border: rgba(20, 21, 24, 0.085);
-  --shadow: 0 1px 2px rgba(20, 21, 24, 0.04), 0 4px 14px rgba(20, 21, 24, 0.035);
-}
-
-/* --- Calm 3-Tier Typography & Pure Persian RTL Hygiene --- */
-body, button, input, select, textarea {
-  letter-spacing: 0;
-}
+/* --- تایپوگرافی آرام و RTL تمیز --- */
+body, button, input, select, textarea,
 .hero-label, .sec-title, .row-title, .row-sub, .btn, .mini-btn, .seg-btn,
 .nav-btn span, .sheet-title, .set-label, .set-sub, .set-group-title, .kpi-label, .fchip {
-  letter-spacing: 0 !important;
+  letter-spacing: 0;
 }
 .row-title, .set-label, .btn-soft, .mini-btn, .seg-btn, .fchip, .nav-btn span {
   font-weight: 500;
@@ -2602,263 +2547,235 @@ body, button, input, select, textarea {
 .btn-primary, .sheet-title, .sec-title, .set-group-title {
   font-weight: 600;
 }
-.hero-total, .hero-today-amt, .kpi-val, .bc-bal, .row-amt {
-  font-weight: 700;
+.hero-display-num, .hero-sec-val, .hero-total, .kpi-val, .bank-balance, .row-amt, .bc-last4 {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0 !important;
-}
-.fchip.active {
-  background: var(--primary-soft);
-  border-color: rgba(20, 184, 166, 0.34);
-  color: var(--primary);
-  font-weight: 600;
-}
-body.light .fchip.active {
-  border-color: rgba(15, 118, 110, 0.3);
-}
-.preset-pill {
-  border-color: rgba(20, 184, 166, 0.24);
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-weight: 500;
+  letter-spacing: 0;
 }
 
-/* --- Theme Preview Cards (Updated Palette Swatches) --- */
-.tp-mini-dark { background: #0E0F12; }
-.tp-mini-dark .tp-hero { background: #17191E; }
-.tp-mini-dark .tp-acc { background: #14B8A6; }
-.tp-mini-amoled { background: #000000; }
-.tp-mini-amoled .tp-hero { background: #0D0E12; }
-.tp-mini-amoled .tp-acc { background: #14B8A6; }
-.tp-mini-light { background: #F6F4EF; }
-.tp-mini-light .tp-hero { background: #FFFFFF; }
-.tp-mini-light .tp-acc { background: #0F766E; }
-.theme-prev-card.active {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-soft);
-}
+/* --- دکمه همگام‌سازی آرام در هدر (بدون نقطه سبز کنار لوگو) --- */
+.sync-icon-btn { color: var(--muted); }
+.sync-icon-btn.is-off { opacity: 0.65; }
+.sync-icon-btn.is-syncing { color: var(--primary); }
+.sync-icon-btn.is-syncing svg { animation: jibSpin 0.9s linear infinite; }
+@keyframes jibSpin { to { transform: rotate(360deg); } }
 
-/* --- Architectural Editorial Hero Card --- */
+/* --- هیرو صفحه خانه: یک عدد برجسته (قابل خرج امروز) + موجودی آرام‌تر زیرش --- */
 .hero-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: 20px 18px 16px;
+  margin-bottom: 16px;
   box-shadow: var(--shadow);
 }
-body.light .hero-card {
-  background: #FFFFFF;
-  border-color: rgba(20, 21, 24, 0.08);
-  box-shadow: 0 2px 14px rgba(20, 21, 24, 0.045);
+body.amoled .hero-card { box-shadow: none; }
+.hero-primary-zone {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0 0 14px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
 }
-.hero-safe-seg {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px;
-}
-.hero-safe-opt {
-  font-weight: 500;
-  border-radius: 999px;
-  transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
-}
-.hero-safe-opt.active {
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 600;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
-}
-body.light .hero-safe-opt.active {
-  background: #FFFFFF;
-  color: var(--primary);
-  box-shadow: 0 1px 4px rgba(20, 21, 24, 0.10);
-}
+.hero-primary-zone .hero-label { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.hero-display-num { font-size: 32px; font-weight: 700; line-height: 1.2; color: var(--text); }
+.hero-display-num.is-zero,
+.hero-primary-zone.over .hero-display-num { color: var(--danger); }
+.hero-primary-zone.tight .hero-display-num { color: var(--warn); }
+.hero-display-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.hero-rhythm { padding: 0 0 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.hero-rhythm-head { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 7px; }
+.hero-rhythm-track { position: relative; height: 4px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.hero-rhythm-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+.hero-rhythm-fill.warn { background: var(--danger); }
+.hero-secondary-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hero-sec-bal { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-sec-label { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.hero-sec-val { font-size: 16px; font-weight: 700; color: var(--text); }
+.hero-sec-val .hero-unit { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.hero-locked-sub { font-size: 11px; color: var(--warn); margin-top: 2px; }
+.hero-safe-seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px; flex-shrink: 0; }
+.hero-safe-opt { padding: 5px 10px; border-radius: 999px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 500; cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
+.hero-safe-opt.active { background: var(--surface); color: var(--text); font-weight: 600; }
+body.light .hero-safe-opt.active { background: #FFFFFF; color: var(--primary); box-shadow: 0 1px 3px rgba(15, 23, 48, 0.08); }
 
-/* --- Tactile Bank Cards (Micro-Specular Rim & Material Craft) --- */
+/* --- کارت‌های بانکی تخت و خلوت (بدون گرادیان، دایره، چیپ و NFC) --- */
 .bank-card {
-  border-radius: var(--r-lg) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 8px 22px rgba(0, 0, 0, 0.24) !important;
+  background: var(--card-bg);
+  color: var(--card-fg, #FFFFFF);
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: none;
   position: relative;
   overflow: hidden;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  padding: 15px 16px;
+  transition: transform 0.16s ease;
 }
-.bank-card:active {
-  transform: scale(0.985);
+.bank-card::before,
+.bank-card::after,
+body.is-manual-sync .bank-card::after { display: none; content: none; }
+.bank-card:active { transform: scale(0.985); }
+.bank-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.bank-id-row { display: flex; align-items: center; gap: 8px; }
+.bank-name { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+.bank-balance { font-size: 21px; font-weight: 700; margin-bottom: 14px; }
+.bank-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+.bank-card .lock-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.24);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.bank-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 14% 16%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 44%, transparent 72%);
-  pointer-events: none;
+.bank-card .lock-pill.def { background: rgba(229, 101, 94, 0.34); }
+.bank-card-num-line { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; opacity: 0.88; white-space: nowrap; flex-shrink: 0; }
+
+/* --- لیست‌های یکپارچه با خط جداکننده نازک (مثل تنظیمات آیفون) --- */
+.tx-group-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: none; overflow: hidden; }
+.list-stack, #recentTxList, #clientsList, #worksList, #remindersList, #walletTxList { gap: 0; }
+.list-stack > .row-card,
+#clientsList > .row-card,
+#worksList > .row-card,
+#remindersList > .row-card {
+  border-radius: 0;
+  border: none;
+  border-inline: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+  margin-bottom: 0;
 }
-body.light .bank-card {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 20px rgba(20, 21, 24, 0.14) !important;
+.list-stack > .row-card:first-child,
+#clientsList > .row-card:first-child,
+#worksList > .row-card:first-child,
+#remindersList > .row-card:first-child {
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  border-top: 1px solid var(--border);
 }
+.list-stack > .row-card:last-child,
+#clientsList > .row-card:last-child,
+#worksList > .row-card:last-child,
+#remindersList > .row-card:last-child {
+  border-radius: 0 0 var(--r-md) var(--r-md);
+}
+.list-stack > .row-card:only-child,
+#clientsList > .row-card:only-child,
+#worksList > .row-card:only-child,
+#remindersList > .row-card:only-child {
+  border-radius: var(--r-md);
+}
+
+/* --- پیش‌نمایش کارت‌های تم در تنظیمات (سرمه‌ای / مشکی مطلق / روشن) --- */
+.tp-mini-dark { background: #0B1020; }
+.tp-mini-dark .tp-hero { background: #121A30; }
+.tp-mini-dark .tp-acc { background: #3D63E6; }
+.tp-mini-amoled { background: #000000; }
+.tp-mini-amoled .tp-hero { background: #0A0A0C; }
+.tp-mini-amoled .tp-acc { background: #3D63E6; }
+.tp-mini-light { background: #F5F6FA; }
+.tp-mini-light .tp-hero { background: #FFFFFF; }
+.tp-mini-light .tp-acc { background: #2848C0; }
+.theme-prev-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+
+/* --- چیپ‌ها و بج‌ها با رنگ کبالتی برند --- */
+.fchip.active { background: var(--primary-soft); border-color: rgba(61, 99, 230, 0.34); color: var(--primary); font-weight: 600; }
+body.light .fchip.active { border-color: rgba(40, 72, 192, 0.30); }
+.preset-pill { border-color: rgba(61, 99, 230, 0.24); background: var(--primary-soft); color: var(--primary); font-weight: 500; }
 
 /* =========================================================
-   TRUE APPLE iOS 26 LIQUID GLASS — BOTTOM DOCK & SLIDING LENS
+   نوار ناوبری پایین — Apple Liquid Glass آرام و دقیق (بدون درخشش)
    ========================================================= */
 .bottom-nav {
-  background: linear-gradient(180deg, rgba(30, 33, 41, 0.72) 0%, rgba(18, 20, 26, 0.80) 100%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(210%) !important;
-  backdrop-filter: blur(30px) saturate(210%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.35),
-    0 12px 34px rgba(0, 0, 0, 0.48),
-    0 2px 8px rgba(0, 0, 0, 0.24) !important;
-  border-radius: 999px !important;
-  padding: 5px 6px !important;
-  overflow: visible !important;
+  background: linear-gradient(180deg, rgba(24, 34, 61, 0.78) 0%, rgba(11, 16, 32, 0.86) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(238, 241, 248, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 28px rgba(4, 8, 20, 0.44);
+  border-radius: 999px;
+  padding: 5px 6px;
 }
 body.amoled .bottom-nav {
-  background: linear-gradient(180deg, rgba(22, 24, 30, 0.78) 0%, rgba(10, 11, 14, 0.86) 100%) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(180deg, rgba(20, 20, 24, 0.84) 0%, rgba(8, 8, 10, 0.90) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
 }
 body.light .bottom-nav {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(246, 244, 239, 0.78) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1px rgba(20, 21, 24, 0.05),
-    0 12px 32px rgba(20, 21, 24, 0.12),
-    0 2px 6px rgba(20, 21, 24, 0.06) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(245, 246, 250, 0.84) 100%);
+  border: 1px solid rgba(15, 23, 48, 0.08);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 26px rgba(15, 23, 48, 0.10);
 }
 
-/* Refractive Sliding Liquid Glass Lens */
 #navGlassPill.nav-glass-pill {
-  position: absolute !important;
-  left: 0 !important;
-  right: auto !important;
-  top: 5px !important;
-  bottom: 5px !important;
-  height: auto !important;
-  border-radius: 999px !important;
-  pointer-events: none !important;
-  z-index: 1 !important;
+  position: absolute;
+  left: 0;
+  right: auto;
+  top: 5px;
+  bottom: 5px;
+  height: auto;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
   will-change: transform, width;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.23) 0%,
-    rgba(255, 255, 255, 0.09) 52%,
-    rgba(255, 255, 255, 0.14) 100%
-  ) !important;
-  border: 0.75px solid rgba(255, 255, 255, 0.25) !important;
-  box-shadow:
-    inset 0 1px 0.75px rgba(255, 255, 255, 0.44),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.28),
-    0 4px 14px rgba(0, 0, 0, 0.32) !important;
-  transition:
-    transform 0.44s cubic-bezier(0.28, 1.22, 0.42, 1),
-    width 0.36s cubic-bezier(0.28, 1.16, 0.42, 1),
-    opacity 0.2s ease,
-    filter 0.22s ease,
-    box-shadow 0.24s ease !important;
+  background: linear-gradient(180deg, rgba(61, 99, 230, 0.28) 0%, rgba(61, 99, 230, 0.14) 100%);
+  border: 0.75px solid rgba(140, 168, 255, 0.28);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.28), 0 3px 10px rgba(4, 8, 20, 0.28);
+  transition: transform 0.42s cubic-bezier(0.28, 1.20, 0.42, 1), width 0.34s cubic-bezier(0.28, 1.15, 0.42, 1), opacity 0.18s ease, filter 0.2s ease;
 }
 #navGlassPill.nav-glass-pill::after {
   content: '';
   position: absolute;
-  inset: 1px 10% auto 10%;
-  height: 44%;
+  inset: 1px 12% auto 12%;
+  height: 42%;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 100%);
   pointer-events: none;
-  opacity: 0.85;
-  transition: opacity 0.22s ease;
 }
-#navGlassPill.nav-glass-pill.gliding {
-  filter: brightness(1.14);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
-    inset 0 -1px 2px rgba(20, 184, 166, 0.22),
-    0 6px 18px rgba(0, 0, 0, 0.38) !important;
-}
-#navGlassPill.nav-glass-pill.no-anim {
-  transition: none !important;
-}
-
+#navGlassPill.nav-glass-pill.gliding { filter: brightness(1.12); }
+#navGlassPill.nav-glass-pill.no-anim { transition: none; }
+body.amoled #navGlassPill.nav-glass-pill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
 body.light #navGlassPill.nav-glass-pill {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(255, 255, 255, 0.66) 56%,
-    rgba(255, 255, 255, 0.82) 100%
-  ) !important;
-  border: 0.75px solid rgba(255, 255, 255, 0.96) !important;
-  box-shadow:
-    inset 0 1px 1px #FFFFFF,
-    inset 0 -1px 1.5px rgba(20, 21, 24, 0.06),
-    0 4px 12px rgba(20, 21, 24, 0.10),
-    0 1px 3px rgba(20, 21, 24, 0.06) !important;
-}
-body.light #navGlassPill.nav-glass-pill.gliding {
-  filter: brightness(1.03);
-  box-shadow:
-    inset 0 1.5px 1.5px #FFFFFF,
-    inset 0 -1px 2px rgba(15, 118, 110, 0.14),
-    0 6px 16px rgba(20, 21, 24, 0.13) !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.82) 100%);
+  border: 0.75px solid rgba(15, 23, 48, 0.08);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 3px 10px rgba(15, 23, 48, 0.09);
 }
 
-/* Nav buttons sit cleanly above the glass lens with zero competing box */
-.bottom-nav .nav-btn {
-  position: relative;
-  z-index: 2;
-  background: transparent !important;
-  box-shadow: none !important;
-  border: none !important;
-  color: var(--muted);
-  transition: color 0.24s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.bottom-nav .nav-btn:active {
-  transform: scale(0.93);
-}
-.bottom-nav .nav-btn svg {
-  transition: transform 0.34s cubic-bezier(0.32, 1.35, 0.45, 1), stroke-width 0.2s ease;
-}
-.bottom-nav .nav-btn.active {
-  color: #FFFFFF !important;
-}
-body.light .bottom-nav .nav-btn.active {
-  color: var(--primary) !important;
-}
-.bottom-nav .nav-btn.active svg {
-  transform: translateY(-1px) scale(1.07);
-  stroke-width: 2.25;
-}
-.bottom-nav .nav-btn.active span {
-  font-weight: 600;
-}
+.bottom-nav .nav-btn { position: relative; z-index: 2; background: transparent; box-shadow: none; border: none; color: var(--muted); transition: color 0.22s ease, transform 0.18s ease; }
+.bottom-nav .nav-btn:active { transform: scale(0.94); }
+.bottom-nav .nav-btn svg { transition: transform 0.32s cubic-bezier(0.32, 1.30, 0.45, 1); }
+.bottom-nav .nav-btn.active { color: #FFFFFF; }
+body.light .bottom-nav .nav-btn.active { color: var(--primary); }
+.bottom-nav .nav-btn.active svg { transform: translateY(-1px) scale(1.06); }
+.bottom-nav .nav-btn.active span { font-weight: 600; }
 
-/* Center + Button Integrated in Liquid Glass Dock */
+/* دکمه مرکزی + ساده و یکپارچه (بدون درخشش نئونی) */
 .bottom-nav .fab-center {
   position: relative;
   z-index: 3;
-  background: var(--primary) !important;
-  color: #FFFFFF !important;
-  border: 1px solid rgba(255, 255, 255, 0.26) !important;
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.38),
-    0 4px 14px rgba(15, 118, 110, 0.36) !important;
-  transition: transform 0.22s cubic-bezier(0.32, 1.35, 0.45, 1), filter 0.18s ease !important;
+  background: var(--primary);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  transition: transform 0.18s ease, background 0.18s ease;
 }
-.bottom-nav .fab-center:active {
-  transform: scale(0.91) !important;
-}
+.bottom-nav .fab-center:active { transform: scale(0.92); }
 
-/* =========================================================
-   LIQUID GLASS SLIDING INDICATOR FOR ALL .segmented BARS
-   ========================================================= */
-.segmented {
-  position: relative !important;
-  background: var(--surface-2) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 999px !important;
-  padding: 3px !important;
-  overflow: hidden;
-}
+/* --- نشانگر شیشه‌ای لغزنده برای تمام نوارهای .segmented --- */
+.segmented { position: relative; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px; overflow: hidden; }
 .seg-glass-pill {
   position: absolute;
   left: 0;
@@ -2869,105 +2786,29 @@ body.light .bottom-nav .nav-btn.active {
   z-index: 1;
   opacity: 0;
   will-change: transform, width;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
-  border: 0.75px solid rgba(255, 255, 255, 0.20);
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
-    0 2px 8px rgba(0, 0, 0, 0.24);
-  transition:
-    transform 0.38s cubic-bezier(0.28, 1.20, 0.42, 1),
-    width 0.32s cubic-bezier(0.28, 1.15, 0.42, 1),
-    opacity 0.18s ease;
+  background: var(--surface);
+  border: 0.75px solid rgba(238, 241, 248, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(4, 8, 20, 0.24);
+  transition: transform 0.36s cubic-bezier(0.28, 1.18, 0.42, 1), width 0.30s cubic-bezier(0.28, 1.14, 0.42, 1), opacity 0.16s ease;
 }
-body.light .seg-glass-pill {
-  background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.88) 100%);
-  border: 0.75px solid rgba(255, 255, 255, 0.96);
-  box-shadow:
-    inset 0 1px 0.5px #FFFFFF,
-    0 2px 8px rgba(20, 21, 24, 0.09),
-    0 1px 2px rgba(20, 21, 24, 0.05);
-}
-.segmented .seg-btn {
-  position: relative;
-  z-index: 2;
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 999px !important;
-  color: var(--muted);
-  transition: color 0.22s ease;
-}
-.segmented .seg-btn.active {
-  color: var(--text) !important;
-  font-weight: 600 !important;
-}
-body.light .segmented .seg-btn.active {
-  color: var(--primary) !important;
-}
+body.amoled .seg-glass-pill { box-shadow: none; }
+body.light .seg-glass-pill { background: #FFFFFF; border-color: rgba(15, 23, 48, 0.06); box-shadow: 0 2px 6px rgba(15, 23, 48, 0.08); }
+.segmented .seg-btn { position: relative; z-index: 2; background: transparent; box-shadow: none; border-radius: 999px; color: var(--muted); transition: color 0.2s ease; }
+.segmented .seg-btn.active { background: transparent; box-shadow: none; color: var(--text); font-weight: 600; }
+body.light .segmented .seg-btn.active { color: var(--primary); }
 
-/* =========================================================
-   SETTINGS 5-TAB NON-SCROLLING CAPSULE GRID (3 + 2 BALANCED)
-   ========================================================= */
-.settings-tab-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  padding: 5px;
-  margin-bottom: 16px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-.set-tab-pill {
-  grid-column: span 2;
-  min-height: 36px;
-  padding: 6px 8px;
-  border-radius: 11px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  text-align: center;
-  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
-}
-.set-tab-pill.span-half {
-  grid-column: span 3;
-}
-.set-tab-pill:active {
-  transform: scale(0.97);
-}
-.set-tab-pill.active {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 100%);
-  border-color: rgba(255, 255, 255, 0.20);
-  color: var(--text);
-  font-weight: 600;
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
-    0 2px 8px rgba(0, 0, 0, 0.24);
-}
-body.light .set-tab-pill.active {
-  background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.92) 100%);
-  border-color: rgba(20, 21, 24, 0.06);
-  color: var(--primary);
-  box-shadow:
-    inset 0 1px 0 #FFFFFF,
-    0 2px 8px rgba(20, 21, 24, 0.08),
-    0 1px 2px rgba(20, 21, 24, 0.04);
-}
-.set-ver-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 11.5px;
-  color: var(--muted);
-}
+/* --- تب‌های ۵گانه تنظیمات (شبکه دو ردیفه بدون اسکرول افقی) --- */
+.settings-tab-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 5px; margin-bottom: 16px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); }
+.set-tab-pill { grid-column: span 2; min-height: 36px; padding: 6px 8px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; text-align: center; transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease; }
+.set-tab-pill.span-half { grid-column: span 3; }
+.set-tab-pill:active { transform: scale(0.97); }
+.set-tab-pill.active { background: var(--surface); border-color: rgba(238, 241, 248, 0.12); color: var(--text); font-weight: 600; }
+body.light .set-tab-pill.active { background: #FFFFFF; border-color: rgba(15, 23, 48, 0.06); color: var(--primary); box-shadow: 0 1px 4px rgba(15, 23, 48, 0.08); }
+.set-ver-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  #navGlassPill.nav-glass-pill, .seg-glass-pill, .set-tab-pill, .bank-card { transition: none !important; }
+  #navGlassPill.nav-glass-pill, .seg-glass-pill, .set-tab-pill, .bank-card, .sync-icon-btn.is-syncing svg {
+    transition: none;
+    animation: none;
+  }
 }

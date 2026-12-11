@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0E14" />
+  <meta name="theme-color" content="#0B1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="جیب" />
@@ -52,19 +52,20 @@
         <img class="brand-logo-img" id="headerLogoImg" src="logo.png" alt="جیب" />
         <div class="brand-title-row">
           <h1 class="brand-title">جیب</h1>
-          <button type="button" class="sync-dot-btn" id="syncStatusBtn" onclick="onSyncDotClick()" title="وضعیت همگام‌سازی" aria-label="وضعیت همگام‌سازی">
-            <span class="sync-dot-mini" id="syncDot"></span>
-          </button>
           <span id="syncText" style="display:none;">آماده</span>
         </div>
       </div>
       <button type="button" class="header-date-btn" id="headerTodayDate" onclick="openMiniCalSheet()" title="مشاهده تقویم ماهانه"></button>
       <div class="topbar-capsule">
+        <button type="button" class="icon-btn sync-icon-btn" id="syncStatusBtn" onclick="onSyncDotClick()" title="همگام‌سازی" aria-label="همگام‌سازی">
+          <span class="sync-dot-mini" id="syncDot" aria-hidden="true" style="display:none;"></span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
         <button class="icon-btn" onclick="openGlobalSearchSheet()" title="جستجوی سراسری" aria-label="جستجوی سراسری">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
         <button class="icon-btn" id="privacyBtn" onclick="togglePrivacy()" title="مخفی‌سازی موجودی‌ها"></button>
-        <button class="icon-btn" onclick="openSettingsSheet('gen')" title="تنظیمات">
+        <button class="icon-btn" onclick="openSettingsSheet('look')" title="تنظیمات" aria-label="تنظیمات">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
         </button>
       </div>
@@ -371,21 +372,28 @@
         <div id="homeNewMonthBanner"></div>
         <div id="homeOnboardingCard" style="display:none;"></div>
         <div class="hero-card">
-          <div class="hero-top-row">
-            <div class="hero-label" id="heroBalLabel">جمع کل موجودی</div>
+          <button type="button" class="hero-primary-zone" id="heroDailyBudgetBar" onclick="openDailyBudgetSheet()">
+            <span class="hero-label">قابل خرج امروز</span>
+            <span class="hero-display-num" id="heroTodayAmt">۰ <span class="hero-unit">تومان</span></span>
+            <span class="hero-display-sub" id="heroTodaySub">برای محاسبه، اول کارت‌هایت را اضافه کن</span>
+          </button>
+          <span id="heroDailyBudgetVal" style="display:none;"></span>
+
+          <div class="hero-rhythm" id="heroRhythmBar"></div>
+
+          <div class="hero-secondary-row">
+            <div class="hero-sec-bal">
+              <span class="hero-sec-label" id="heroBalLabel">جمع کل موجودی</span>
+              <span class="hero-sec-val" id="heroTotal">۰ <span class="hero-unit">تومان</span></span>
+              <div class="hero-locked-sub" id="heroLockedSub" style="display:none;"></div>
+            </div>
             <div class="hero-safe-seg" id="btnSafeToggle" role="group" aria-label="حالت موجودی">
               <button type="button" class="hero-safe-opt active" id="safeOptAll" onclick="setSafeModeExplicit(false)">کل</button>
               <button type="button" class="hero-safe-opt" id="safeOptFree" onclick="setSafeModeExplicit(true)">قابل خرج</button>
             </div>
           </div>
-          <div class="hero-total" id="heroTotal">۰ <span class="hero-unit">تومان</span></div>
-          <div class="hero-locked-sub" id="heroLockedSub" style="display:none;"></div>
-          <div class="hero-rhythm" id="heroRhythmBar"></div>
-          <button type="button" class="hero-daily-bar" id="heroDailyBudgetBar" onclick="openDailyBudgetSheet()" style="display:none;">
-            <span class="hdb-label">سهمیه خرج امروز</span>
-            <span class="hdb-val" id="heroDailyBudgetVal">۰ تومان</span>
-          </button>
         </div>
+
 
         <div class="sec-head" style="margin-bottom:8px;">
           <h2 class="sec-title">کارت‌ها</h2>
@@ -585,12 +593,7 @@
       <div class="sec-head" style="margin-top:4px;"><h2 class="sec-title">گزارش</h2></div>
     </section>
   </main>
-
-  <button type="button" class="voice-fab" id="voiceFab" onclick="openAiVoiceSheet()" aria-label="دستیار صوتی" title="دستیار صوتی">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-  </button>
-
-  <nav class="bottom-nav" id="bottomNav">
+<nav class="bottom-nav" id="bottomNav">
     <span class="nav-glass-pill" id="navGlassPill" aria-hidden="true"></span>
     <button class="nav-btn active" data-view="home" onclick="switchView('home')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -1349,7 +1352,7 @@
                     <span class="tp-hero"></span>
                     <span class="tp-row"><i class="tp-acc"></i><i></i></span>
                   </div>
-                  <div class="tp-foot"><span>ابسیدین تیره</span><span class="tp-check" aria-hidden="true">✓</span></div>
+                  <div class="tp-foot"><span>سرمه‌ای</span><span class="tp-check" aria-hidden="true">✓</span></div>
                 </button>
                 <button type="button" class="theme-prev-card" id="segThemeAmoled" data-theme="amoled" onclick="applyTheme('amoled', true)">
                   <div class="tp-mini tp-mini-amoled">
@@ -1365,7 +1368,7 @@
                     <span class="tp-hero"></span>
                     <span class="tp-row"><i class="tp-acc"></i><i></i></span>
                   </div>
-                  <div class="tp-foot"><span>عاجی روشن</span><span class="tp-check" aria-hidden="true">✓</span></div>
+                  <div class="tp-foot"><span>روشن</span><span class="tp-check" aria-hidden="true">✓</span></div>
                 </button>
               </div>
             </div>
@@ -1375,13 +1378,6 @@
         <div class="set-group">
           <div class="set-group-title">دسترسی سریع و حریم خصوصی</div>
           <div class="set-group-box">
-            <div class="set-row">
-              <div>
-                <div class="set-label">دکمه شناور دستیار صوتی</div>
-                <div class="set-sub">نمایش دکمه میکروفون روی صفحه (خاموش = فقط با نگه داشتن +)</div>
-              </div>
-              <button type="button" class="toggle-switch" id="swVoiceFab" onclick="toggleVoiceFab()"></button>
-            </div>
             <div class="set-row">
               <div>
                 <div class="set-label">نمایش موجودی قابل خرج</div>
@@ -1591,7 +1587,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب • نسخه ۶۷</span>
+            <span>جیب نسخه ۶۹</span>
             <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
