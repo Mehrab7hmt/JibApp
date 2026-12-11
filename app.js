@@ -925,7 +925,7 @@
       document.documentElement.style.background = bgCol;
       updateThemeBtn();
       if (notify) {
-        const labels = { dark: 'تم سرمه‌ای تیره فعال شد', amoled: 'تم مشکی OLED فعال شد', light: 'تم روشن فعال شد' };
+        const labels = { dark: 'تم سرمه‌ای تیره فعال شد', amoled: 'تم مشکی مطلق فعال شد', light: 'تم روشن فعال شد' };
         showToast(labels[m]);
       }
     }
@@ -960,9 +960,22 @@
       const nav = document.getElementById('bottomNav');
       if (!pill || !nav) return;
       const activeBtn = nav.querySelector('.nav-btn.active');
-      if (!activeBtn || activeBtn.offsetWidth === 0) { pill.style.opacity = '0'; return; }
-      pill.style.width = activeBtn.offsetWidth + 'px';
-      pill.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+      if (!activeBtn) { pill.style.opacity = '0'; return; }
+      const navRect = nav.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      if (!btnRect.width || !navRect.width) {
+        if (activeBtn.offsetWidth > 0) {
+          pill.style.width = activeBtn.offsetWidth + 'px';
+          pill.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+          pill.style.opacity = '1';
+        } else {
+          pill.style.opacity = '0';
+        }
+        return;
+      }
+      const x = Math.round(btnRect.left - navRect.left);
+      pill.style.width = Math.round(btnRect.width) + 'px';
+      pill.style.transform = 'translateX(' + x + 'px)';
       pill.style.opacity = '1';
     }
     function onSyncDotClick() {
@@ -2647,6 +2660,15 @@
       if (typeof renderForecastCard === 'function') renderForecastCard();
       showToast('پایه حقوق ماهانه به ' + fmt(amt) + ' ت تغییر کرد');
     }
+    function adjustTxSalaryDelta(delta) {
+      const el = document.getElementById('txAmount');
+      if (!el) return;
+      const sc = getSalaryConfig();
+      const cur = parseNum(el.value) || (sc && sc.amount > 0 ? sc.amount : 0);
+      const next = Math.max(0, cur + Number(delta || 0));
+      setMoneyInput('txAmount', next);
+      updateSalaryOvertimeHint();
+    }
     function updateSalaryOvertimeHint() {
       const box = document.getElementById('txSalaryHint');
       if (!box) return;
@@ -2654,15 +2676,34 @@
       const cat = (document.getElementById('txCategory') || {}).value;
       const amt = parseNum((document.getElementById('txAmount') || {}).value);
       const sc = getSalaryConfig();
-      if (type === 'درآمد' && cat === 'حقوق ماهانه' && sc && sc.amount > 0 && amt > 0 && amt !== sc.amount) {
-        const diff = amt - sc.amount;
+      if (type === 'درآمد' && cat === 'حقوق ماهانه' && sc && sc.amount > 0) {
         box.style.display = 'block';
-        const txt = diff > 0
-          ? ('پایه حقوق: ' + fmt(sc.amount) + ' ت، اضافه‌کار این ماه: +' + fmt(diff) + ' ت (پایه حقوقت تغییر نمی‌کند)')
-          : ('پایه حقوق: ' + fmt(sc.amount) + ' ت، کسری این ماه: ' + fmt(Math.abs(diff)) + ' ت');
-        // v58: اگر افزایش (یا کاهش) دائمی حقوق است، با یک لمس پایه جدید ثبت می‌شود
-        box.innerHTML = escapeHtml(txt) +
-          '<div style="margin-top:5px;"><button type="button" class="mini-btn" onclick="setSalaryBaseFromTx()">این مبلغ پایه جدید حقوقم است</button></div>';
+        const chips =
+          '<div class="sal-quick-chips">' +
+            '<button type="button" class="sal-qchip" onclick="adjustTxSalaryDelta(1000000)">+۱ م اضافه‌کار</button>' +
+            '<button type="button" class="sal-qchip" onclick="adjustTxSalaryDelta(2000000)">+۲ م اضافه‌کار</button>' +
+            '<button type="button" class="sal-qchip" onclick="adjustTxSalaryDelta(5000000)">+۵ م پاداش</button>' +
+            '<button type="button" class="sal-qchip neg" onclick="adjustTxSalaryDelta(-1000000)">−۱ م کسری</button>' +
+          '</div>';
+        if (amt > 0 && amt !== sc.amount) {
+          const diff = amt - sc.amount;
+          const diffLbl = diff > 0
+            ? ('اضافه‌کار / پاداش این ماه: <strong>+' + fmt(diff) + ' ت</strong>')
+            : ('کسری این ماه: <strong style="color:var(--danger);">−' + fmt(Math.abs(diff)) + ' ت</strong>');
+          box.innerHTML =
+            '<div class="sal-hint-box">' +
+              '<div class="sal-hint-line">پایه حقوق ثابت: ' + fmt(sc.amount) + ' ت • ' + diffLbl + '</div>' +
+              '<div class="sal-hint-sub">پایه حقوق ثابتت تغییر نمی‌کند؛ فقط مبلغ این ماه با این رقم ثبت می‌شود.</div>' +
+              chips +
+              '<div style="margin-top:7px;"><button type="button" class="mini-btn" onclick="setSalaryBaseFromTx()">این مبلغ پایه جدید حقوقم بشه</button></div>' +
+            '</div>';
+        } else {
+          box.innerHTML =
+            '<div class="sal-hint-box">' +
+              '<div class="sal-hint-sub">اضافه‌کار، پاداش یا کسری داشتی؟ مبلغ را عوض کن یا از دکمه‌های زیر بزن (پایه حقوق ثابتت تغییر نمی‌کند):</div>' +
+              chips +
+            '</div>';
+        }
       } else {
         box.style.display = 'none';
         box.textContent = '';
@@ -2685,7 +2726,27 @@
       if (sw) sw.classList.toggle('on', next);
       showToast(next ? 'مخفی‌سازی خودکار هنگام ورود فعال شد' : 'مخفی‌سازی خودکار هنگام ورود غیرفعال شد');
     }
+    const VOICE_FAB_KEY = 'jib_voice_fab_v1';
+    function isVoiceFabEnabled() {
+      try { return localStorage.getItem(VOICE_FAB_KEY) !== '0'; } catch (e) { return true; }
+    }
+    function applyVoiceFabUI() {
+      const on = isVoiceFabEnabled();
+      if (document.body) document.body.classList.toggle('hide-voice-fab', !on);
+      const swV = document.getElementById('swVoiceFab');
+      if (swV) swV.classList.toggle('on', on);
+    }
+    function toggleVoiceFab() {
+      const next = !isVoiceFabEnabled();
+      try { localStorage.setItem(VOICE_FAB_KEY, next ? '1' : '0'); } catch (e) {}
+      applyVoiceFabUI();
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
+      showToast(next ? 'دکمه شناور دستیار صوتی فعال شد' : 'دکمه شناور مخفی شد (نگه داشتن + همچنان فعال است)');
+    }
     function populateGeneralSettingsUI() {
+      applyVoiceFabUI();
+      const swSafe = document.getElementById('swSafeMode');
+      if (swSafe) swSafe.classList.toggle('on', isSafeModeOn());
       const sw = document.getElementById('swStartPrivacy');
       if (sw) sw.classList.toggle('on', localStorage.getItem('cutkif_start_priv') === '1');
       const lt = document.getElementById('cfgLockTimeout');
@@ -3202,21 +3263,7 @@
       const hasCompanySubs = subs.some(s => !!s.companyCovered);
       const perLbl = subsCalcPeriod === 12 ? 'سالانه' : 'ماهانه';
       const fx = getFxRates();
-      const fxStatus = document.getElementById('fxStatusBar');
-      if (fxStatus) {
-        fxStatus.innerHTML = '<div class="fx-status-bar">' +
-          '<div>' +
-            (fx.usd > 0
-              ? '<strong>دلار:</strong> ' + fmt(fx.usd) + ' ت' + (fx.eur > 0 ? ' • <strong>یورو:</strong> ' + fmt(fx.eur) + ' ت' : '') +
-                '<div style="font-size:10.5px;margin-top:2px;">بروزرسانی: ' + escapeHtml(formatFxTimestampFa(fx.updatedAt)) + (fx.source ? ' (' + escapeHtml(fx.source) + ')' : '') + '</div>'
-              : '<span>نرخ دلار هنوز تنظیم نشده</span>') +
-          '</div>' +
-          '<div style="display:flex;gap:6px;flex-shrink:0;">' +
-            '<button type="button" class="mini-btn" onclick="refreshFxRates(true)">بروزرسانی</button>' +
-            '<button type="button" class="mini-btn" onclick="openManualFxPrompt()">نرخ دستی</button>' +
-          '</div>' +
-        '</div>';
-      }
+
       if (selAllBtn) {
         const allSel = subs.length > 0 && selectedSubs.length === subs.length;
         selAllBtn.textContent = allSel ? 'لغو همه' : 'انتخاب همه';
@@ -3229,11 +3276,17 @@
           (getCompanyReceivable() > 0 ? '<div class="kpi-card" style="grid-column:1/-1;"><div class="kpi-label">طلب از شرکت (پرداخت‌شده، هنوز برنگشته)</div><div class="kpi-val" style="color:var(--primary);">' + maskAmt(fmt(getCompanyReceivable())) + ' <span style="font-size:10px;">تومان</span></div></div>' : '');
       }
       if (fxBox) {
+        const fxMeta = fx.usd > 0
+          ? ('بروزرسانی: ' + escapeHtml(formatFxTimestampFa(fx.updatedAt)) + (fx.source ? ' • ' + escapeHtml(fx.source) : ''))
+          : 'برای محاسبه اشتراک‌های ارزی، نرخ روز را دریافت یا دستی وارد کن';
         fxBox.innerHTML =
           '<div class="fx-inline-row">' +
-            '<div class="fx-vals">' +
-              '<span>دلار: <strong>' + (fx.usd > 0 ? (fmt(fx.usd) + ' ت') : 'تنظیم‌نشده') + '</strong></span>' +
-              '<span>یورو: <strong>' + (fx.eur > 0 ? (fmt(fx.eur) + ' ت') : 'تنظیم‌نشده') + '</strong></span>' +
+            '<div class="fx-info-col">' +
+              '<div class="fx-vals">' +
+                '<span>دلار: <strong>' + (fx.usd > 0 ? (fmt(fx.usd) + ' ت') : 'تنظیم‌نشده') + '</strong></span>' +
+                '<span>یورو: <strong>' + (fx.eur > 0 ? (fmt(fx.eur) + ' ت') : 'تنظیم‌نشده') + '</strong></span>' +
+              '</div>' +
+              '<div class="fx-meta-line">' + fxMeta + '</div>' +
             '</div>' +
             '<div class="fx-icon-acts">' +
               '<button type="button" class="fx-ico-btn" onclick="refreshFxRates(true)" title="به‌روزرسانی نرخ روز" aria-label="به‌روزرسانی نرخ روز"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>' +
@@ -4583,18 +4636,25 @@
           const _cHex = getCardColorsMap()[a.name] || '';
           const _cCls = _cHex ? (isLightHexColor(_cHex) ? 'bank-dark-text' : 'bank-light-text') : cardThemeClass(a.name, a.cardNumber);
           const _cStyle = _cHex ? (' style="--card-bg:' + escapeHtml(_cHex) + ';"') : '';
+          const chipSvg = '<div class="bank-card-hardware" aria-hidden="true">' +
+            '<span class="bc-chip"></span>' +
+            '<svg class="bc-nfc" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a8.5 8.5 0 0 1 0 12"/><path d="M15.5 3.5a12 12 0 0 1 0 17"/></svg>' +
+          '</div>';
           return '<div class="bank-card ' + _cCls + '"' + _cStyle + ' onclick="openBankCardSheet(\'' + idJs + '\')">' +
             '<div class="bank-card-top">' +
               '<div class="bank-id-row">' + bankBadgeSvg(a.name, a.cardNumber) + '<div class="bank-name">' + escapeHtml(a.name) + '</div>' +
                 (a.type === 'باکس بلو' ? '<span class="bank-tag">باکس</span>' : '') + '</div>' +
+              chipSvg +
             '</div>' +
-            (numTxt
-              ? '<div class="bank-card-num-line"><span>' + numTxt + '</span>' +
-                  '<button type="button" class="bank-copy-btn" aria-label="کپی شماره کارت" title="کپی شماره کامل کارت" onclick="event.stopPropagation(); copyText(\'' + digits + '\', \'شماره کارت کپی شد\')">' + V54_COPY_SVG + '</button>' +
-                '</div>'
-              : '') +
-            '<div class="bank-balance' + (dispBal < 0 ? ' neg' : '') + '">' + maskAmt(fmtSigned(dispBal)) + ' <span style="font-size:11px;font-weight:500;">تومان</span></div>' +
-            pill +
+            '<div class="bank-balance' + (dispBal < 0 ? ' neg' : '') + '">' + maskAmt(fmtSigned(dispBal)) + ' <span class="bc-unit">تومان</span></div>' +
+            '<div class="bank-card-foot">' +
+              (pill || '<span></span>') +
+              (numTxt
+                ? '<div class="bank-card-num-line"><span>' + numTxt + '</span>' +
+                    '<button type="button" class="bank-copy-btn" aria-label="کپی شماره کارت" title="کپی شماره کامل کارت" onclick="event.stopPropagation(); copyText(\'' + digits + '\', \'شماره کارت کپی شد\')">' + V54_COPY_SVG + '</button>' +
+                  '</div>'
+                : '') +
+            '</div>' +
             (cardReorderMode
               ? '<div class="card-order-bar">' +
                   '<button type="button" class="card-order-btn" onclick="event.stopPropagation(); moveCardOrder(\'' + idJs + '\', -1)"' + (idx === 0 ? ' disabled' : '') + '>جلوتر</button>' +
@@ -4976,15 +5036,15 @@
         let accPct = 0;
         const rings = expEntries.map(([cat, amt]) => {
           const p = (amt / expTot) * 100;
-          const seg = '<circle cx="21" cy="21" r="15.915" fill="none" stroke="' + colOf[cat] + '" stroke-width="5.2" stroke-dasharray="' + p.toFixed(2) + ' ' + (100 - p).toFixed(2) + '" stroke-dashoffset="' + (-accPct).toFixed(2) + '"/>';
+          const seg = '<circle cx="21" cy="21" r="15.915" fill="none" stroke="' + colOf[cat] + '" stroke-width="3.6" stroke-dasharray="' + p.toFixed(2) + ' ' + (100 - p).toFixed(2) + '" stroke-dashoffset="' + (-accPct).toFixed(2) + '"/>';
           accPct += p;
           return seg;
         }).join('');
         const donutBox = document.getElementById('catDonutBox');
         if (donutBox) donutBox.innerHTML =
           '<div class="cat-donut-wrap">' +
-            '<div class="cat-donut"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" style="stroke:var(--surface-3);" stroke-width="5.2"/>' + rings + '</svg>' +
-              '<div class="cat-donut-center"><b>' + maskAmt(fmtCompact(expTot)) + '</b><span>کل خرج خالص</span></div></div>' +
+            '<div class="cat-donut"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" style="stroke:var(--surface-3);" stroke-width="3.6"/>' + rings + '</svg>' +
+              '<div class="cat-donut-center"><b>' + maskAmt(fmtCompact(expTot)) + '</b><span>کل خرج</span></div></div>' +
             '<div class="cat-legend">' + expEntries.slice(0, 5).map(([cat, amt]) =>
               '<div class="cat-legend-row" onclick="setTxFilterCategory(\'' + escJsAttr(cat) + '\')"><span class="cl-dot" style="background:' + colOf[cat] + ';"></span><span class="cl-name">' + escapeHtml(cat) + '</span><span class="cl-pct">' + toFa(Math.round((amt / expTot) * 100)) + '٪</span></div>'
             ).join('') + '</div>' +
@@ -7952,7 +8012,8 @@
         archivedWorks: Array.from(getArchivedWorkSet()),
         cardHolders: getCardHoldersMap(),
         cardColors: getCardColorsMap(),
-        clientWorkModels: getClientWorkModelsMap()
+        clientWorkModels: getClientWorkModelsMap(),
+        voiceFab: isVoiceFabEnabled()
       }, (typeof v55ExtrasObj === 'function' ? v55ExtrasObj() : {}));
     }
 
@@ -8072,6 +8133,7 @@
             if (Array.isArray(ae.archivedWorks)) localStorage.setItem(ARCHIVED_WORKS_KEY, JSON.stringify(ae.archivedWorks));
             if (ae.cardHolders && typeof ae.cardHolders === 'object') localStorage.setItem(CARD_HOLDERS_KEY, JSON.stringify(ae.cardHolders));
             if (ae.clientWorkModels && typeof ae.clientWorkModels === 'object') localStorage.setItem(CLIENT_WORK_MODELS_KEY, JSON.stringify(ae.clientWorkModels));
+            if (typeof ae.voiceFab === 'boolean') { localStorage.setItem(VOICE_FAB_KEY, ae.voiceFab ? '1' : '0'); applyVoiceFabUI(); }
             invalidateAllLsCaches();
             if (typeof v55ApplyExtras === 'function') v55ApplyExtras(ae);
           } catch (e) {}
@@ -9678,36 +9740,60 @@
       return false;
     }
 
-    // ==================== ۶ پریست شغلی ====================
+    // ==================== پریست‌های شغلی اختیاری (فیلترشده بر اساس مدل درآمدی) ====================
     const JOB_PRESETS_MAP = {
-      video:     { kind: 'project', org: 'کارفرما', item: 'ویدیو',  label: 'تدوین و محتوا' },
-      design:    { kind: 'project', org: 'مشتری',   item: 'پروژه',  label: 'طراحی و نویسندگی' },
-      session:   { kind: 'session', org: 'مجموعه',  item: 'جلسه',   label: 'جلسه‌ای و مربی‌گری' },
-      salary:    { kind: 'finance', org: 'کارفرما', item: 'کار',    label: 'کارمندی و حقوق ثابت' },
-      freelance: { kind: 'project', org: 'کارفرما', item: 'کار',    label: 'فریلنسر عمومی' },
-      personal:  { kind: 'finance', org: 'طرف حساب', item: 'مورد',  label: 'مدیریت شخصی' }
+      video:     { kind: 'project', org: 'کارفرما', item: 'ویدیو',  label: 'تدوین و محتوا',     sub: 'کارفرما / ویدیو' },
+      design:    { kind: 'project', org: 'مشتری',   item: 'پروژه',  label: 'طراحی و نویسندگی',  sub: 'مشتری / پروژه' },
+      freelance: { kind: 'project', org: 'کارفرما', item: 'کار',    label: 'فریلنسر عمومی',     sub: 'کارفرما / کار' },
+      coach:     { kind: 'session', org: 'باشگاه',  item: 'جلسه',   label: 'مربی‌گری و ورزش',   sub: 'باشگاه / جلسه' },
+      clinic:    { kind: 'session', org: 'کلینیک',  item: 'ویزیت',  label: 'کلینیک و درمان',    sub: 'کلینیک / ویزیت' },
+      tutor:     { kind: 'session', org: 'آموزشگاه', item: 'کلاس',  label: 'آموزش و کلاس خصوصی', sub: 'آموزشگاه / کلاس' },
+      salary:    { kind: 'finance', org: 'کارفرما', item: 'کار',    label: 'کارمندی و حقوق ثابت', sub: 'حقوق و بودجه ماهانه' },
+      personal:  { kind: 'finance', org: 'طرف حساب', item: 'مورد',  label: 'مدیریت مالی شخصی',  sub: 'کارت، قسط و پس‌انداز' }
     };
     const JOB_PRESET_KEY = 'jib_job_preset_v1';
+    function renderJobPresetsForModel(kind) {
+      const grid = document.getElementById('jobPresetsGrid');
+      if (!grid) return;
+      const k = kind || (typeof getIncomeModel === 'function' ? getIncomeModel().kind : 'project');
+      let cur = '';
+      try { cur = localStorage.getItem(JOB_PRESET_KEY) || ''; } catch (e) {}
+      const entries = Object.keys(JOB_PRESETS_MAP).filter(key => JOB_PRESETS_MAP[key].kind === k);
+      grid.innerHTML = entries.map(key => {
+        const p = JOB_PRESETS_MAP[key];
+        const act = cur === key ? ' active' : '';
+        return '<button type="button" class="job-preset-btn' + act + '" data-preset="' + key + '" onclick="applyJobPreset(\'' + key + '\')">' +
+          '<strong>' + escapeHtml(p.label) + '</strong>' +
+          '<span>' + escapeHtml(p.sub) + '</span>' +
+        '</button>';
+      }).join('');
+    }
     function applyJobPreset(key) {
       const p = JOB_PRESETS_MAP[key];
       if (!p) return;
+      let cur = '';
+      try { cur = localStorage.getItem(JOB_PRESET_KEY) || ''; } catch (e) {}
+      if (cur === key) {
+        try { localStorage.removeItem(JOB_PRESET_KEY); } catch (e) {}
+        renderJobPresetsForModel(p.kind);
+        showToast('انتخاب شغل برداشته شد');
+        return;
+      }
       try { localStorage.setItem(JOB_PRESET_KEY, key); } catch (e) {}
-      if (typeof setIncomeModelKind === 'function') setIncomeModelKind(p.kind);
+      const curKind = typeof getIncomeModel === 'function' ? getIncomeModel().kind : p.kind;
+      if (curKind !== p.kind && typeof setIncomeModelKind === 'function') setIncomeModelKind(p.kind);
       const orgEl = document.getElementById('cfgOrgName');
       const itemEl = document.getElementById('cfgItemName');
       if (orgEl) orgEl.value = p.org;
       if (itemEl) itemEl.value = p.item;
       if (typeof saveModelLabels === 'function') saveModelLabels();
-      updateJobPresetUI();
+      renderJobPresetsForModel(p.kind);
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateNavGlassPill);
-      showToast('چیدمان «' + p.label + '» فعال شد');
+      showToast('برچسب‌های «' + p.label + '» تنظیم شد');
     }
     function updateJobPresetUI() {
-      let cur = '';
-      try { cur = localStorage.getItem(JOB_PRESET_KEY) || ''; } catch (e) {}
-      document.querySelectorAll('#jobPresetsGrid .job-preset-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-preset') === cur);
-      });
+      const k = typeof getIncomeModel === 'function' ? getIncomeModel().kind : 'project';
+      renderJobPresetsForModel(k);
     }
 
     // ==================== شیت جزئیات «امروز چقدر می‌تونم خرج کنم» ====================
@@ -9854,6 +9940,7 @@
     }
 
     if (typeof window !== 'undefined') {
+      applyVoiceFabUI();
       window.addEventListener('resize', updateNavGlassPill);
-      setTimeout(() => { updateNavGlassPill(); maybeAutoRefreshFx(); }, 180);
+      setTimeout(() => { applyVoiceFabUI(); updateNavGlassPill(); maybeAutoRefreshFx(); }, 180);
     }

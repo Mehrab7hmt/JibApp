@@ -135,6 +135,11 @@ function saveIncomeModel(patch) {
 function setIncomeModelKind(kind) {
   if (!MODEL_PRESETS[kind]) return;
   saveIncomeModel({ kind: kind });
+  if (typeof renderJobPresetsForModel === 'function') renderJobPresetsForModel(kind);
+  if (typeof updateNavGlassPill === 'function') {
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateNavGlassPill);
+    else updateNavGlassPill();
+  }
   showToast('مدل درآمد: ' + ({ project: 'پروژه‌ای', session: 'جلسه‌ای با سهم', finance: 'فقط مالی' })[kind]);
 }
 function saveModelLabels() {
@@ -151,6 +156,7 @@ function v55SyncSettings() {
   const i = document.getElementById('cfgItemName'); if (i) { i.value = m.itemName; i.placeholder = MODEL_PRESETS[m.kind].item; }
   const c = document.getElementById('learnRulesCount');
   if (c) { const n = Object.keys(getLearnedCatMap()).length; c.textContent = n ? toFa(n) + ' قانون از اصلاح‌های تو ساخته شده' : 'هنوز قانونی یاد گرفته نشده'; }
+  if (typeof renderJobPresetsForModel === 'function') renderJobPresetsForModel(m.kind);
 }
 function openNewWorkByModel() {
   if (v55Kind() === 'session') openSessionSheet();
