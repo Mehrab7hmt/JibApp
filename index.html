@@ -240,24 +240,31 @@
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 class="sheet-title">ثبت قسط یا یادآور سررسید</h3>
+        <h3 class="sheet-title" id="remSheetTitle">ثبت یادآور</h3>
         <button type="button" class="mini-btn" onclick="closeSheet('reminderSheet')">بستن</button>
       </div>
       <form onsubmit="submitReminder(event)">
-        <div class="field">
+        <div class="field" style="margin-bottom:10px;">
+          <div class="pills" id="remKindPills">
+            <button type="button" class="pill active" data-val="cal" onclick="setRemKind('cal')">یادآوری تقویمی (متنی)</button>
+            <button type="button" class="pill" data-val="fin" onclick="setRemKind('fin')">یادآوری مالی / قسط</button>
+          </div>
+          <input type="hidden" id="remKind" value="cal" />
+        </div>
+        <div class="field" id="remLinkWrap" style="display:none;">
           <label>اتصال به قسط، قرض/دنگ یا کار موجود (اختیاری)</label>
           <select id="remLinkRef" onchange="onRemLinkRefChange()"></select>
         </div>
-        <div class="field"><label>عنوان (مثلاً قسط لنز، چک اجاره، تمدید اینترنت)</label><input type="text" class="input" id="remTitle" required /></div>
-        <div class="two-col">
-          <div class="field"><label>مبلغ (تومان — اختیاری)</label><input type="text" inputmode="numeric" class="input" id="remAmount" dir="ltr" placeholder="0" oninput="formatMoneyInput(this)" /></div>
-          <div class="field">
-            <label>تاریخ سررسید</label>
+        <div class="field"><label id="remTitleLbl">عنوان یادآوری</label><input type="text" class="input" id="remTitle" placeholder="مثلاً تولد مریم، وقت دندانپزشکی، تمدید بیمه" required /></div>
+        <div class="two-col" id="remDateAmtRow">
+          <div class="field" id="remAmtWrap" style="display:none;"><label>مبلغ (تومان — اختیاری)</label><input type="text" inputmode="numeric" class="input" id="remAmount" dir="ltr" placeholder="0" oninput="formatMoneyInput(this)" /></div>
+          <div class="field" id="remDateWrap">
+            <label>تاریخ</label>
             <div class="date-input-wrap"><input type="text" class="input" id="remDueDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('remDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
           </div>
         </div>
-        <div class="field"><label>کارت پرداخت پیش‌فرض (برای ثبت سریع هنگام پرداخت)</label><select id="remCard"></select></div>
-        <label class="check-row" style="margin-bottom:10px;"><input type="checkbox" id="remLocked" /> مبلغ این یادآور تا روز سررسید روی کارت قفل شود</label>
+        <div class="field" id="remCardWrap" style="display:none;"><label>کارت پرداخت پیش‌فرض (برای ثبت سریع هنگام پرداخت)</label><select id="remCard"></select></div>
+        <label class="check-row" id="remLockWrap" style="display:none;margin-bottom:10px;"><input type="checkbox" id="remLocked" /> مبلغ این یادآور تا روز سررسید روی کارت قفل شود</label>
         <button type="submit" class="btn btn-primary">ذخیره یادآور</button>
       </form>
     </div>
@@ -385,20 +392,11 @@
         <div id="homeNewMonthBanner" class="home-full-span"></div>
         <div id="homeOnboardingCard" class="home-full-span" style="display:none;"></div>
         <div class="home-col-primary">
-        <div class="hero-card">
-          <button type="button" class="hero-primary-zone" id="heroDailyBudgetBar" onclick="openDailyBudgetSheet()">
-            <span class="hero-label">قابل خرج امروز</span>
-            <span class="hero-display-num" id="heroTodayAmt">۰ <span class="hero-unit">تومان</span></span>
-            <span class="hero-display-sub" id="heroTodaySub">برای محاسبه، اول کارت‌هایت را اضافه کن</span>
-          </button>
-          <span id="heroDailyBudgetVal" style="display:none;"></span>
-
-          <div class="hero-rhythm" id="heroRhythmBar"></div>
-
-          <div class="hero-secondary-row">
-            <div class="hero-sec-bal">
+        <div class="hero-card hero-compact">
+          <div class="hero-top-row">
+            <div class="hero-bal-main">
               <span class="hero-sec-label" id="heroBalLabel">جمع کل موجودی</span>
-              <span class="hero-sec-val" id="heroTotal">۰ <span class="hero-unit">تومان</span></span>
+              <span class="hero-bal-val" id="heroTotal">۰ <span class="hero-unit">تومان</span></span>
               <div class="hero-locked-sub" id="heroLockedSub" style="display:none;"></div>
             </div>
             <div class="hero-safe-seg" id="btnSafeToggle" role="group" aria-label="حالت موجودی">
@@ -406,6 +404,16 @@
               <button type="button" class="hero-safe-opt" id="safeOptFree" onclick="setSafeModeExplicit(true)">قابل خرج</button>
             </div>
           </div>
+
+          <button type="button" class="hero-daily-strip" id="heroDailyBudgetBar" onclick="openDailyBudgetSheet()">
+            <div class="hero-daily-row">
+              <span class="hero-daily-lbl">تخمین روزانه</span>
+              <span class="hero-daily-amt" id="heroTodayAmt">۰ <span class="hero-unit">تومان</span></span>
+            </div>
+            <span class="hero-daily-sub" id="heroTodaySub">برای محاسبه، اول کارت‌هایت را اضافه کن</span>
+            <div class="hero-rhythm" id="heroRhythmBar"></div>
+          </button>
+          <span id="heroDailyBudgetVal" style="display:none;"></span>
         </div>
 
 
@@ -591,7 +599,7 @@
       <div id="walletPaneReport" style="display:none;">
         <div class="rep-top-bar">
           <span class="row-sub" style="font-weight:700;">خلاصه وضعیت ماه</span>
-          <button type="button" class="mini-btn" style="color:var(--primary);" onclick="exportMonthlySummaryCard()">ذخیره تصویر خلاصه ماه</button>
+
         </div>
         <div id="dailyAllowanceCard"></div>
         <div id="weeklySummaryCard"></div>
@@ -614,6 +622,12 @@
           <div id="catBreakdownBars"></div>
         </div>
         <div id="netWorthCard"></div>
+        <div class="report-export-footer">
+          <button type="button" class="btn btn-soft btn-sm report-export-btn" onclick="exportMonthlySummaryCard()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>ذخیره تصویر خلاصه ماه</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -828,6 +842,10 @@
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head"><h3 class="sheet-title">ثبت سریع</h3><button class="mini-btn" onclick="closeSheet('quickSheet')">بستن</button></div>
+      <button type="button" class="quick-search-bar" onclick="closeSheet('quickSheet'); openGlobalSearchSheet()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>جستجو در تراکنش‌ها، کارت‌ها، کارها...</span>
+      </button>
       <div class="quick-main" id="quickMain">
         <button type="button" class="quick-main-btn qm-sms" onclick="closeSheet('quickSheet'); openSmsImport('')">
           <span class="qm-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
@@ -852,10 +870,6 @@
       </div>
       <div class="quick-more-lbl">موارد دیگر</div>
       <div class="quick-grid">
-        <button type="button" class="quick-tile" onclick="closeSheet('quickSheet'); openGlobalSearchSheet()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan, var(--primary))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="qt-title">جستجو</span>
-        </button>
         <button class="quick-tile ms-hide mf-hide" onclick="openActionForm('batch')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
           <span class="qt-title">روز ضبط</span>
@@ -1144,7 +1158,6 @@
         <h3 class="sheet-title">تقویم مالی و کارها</h3>
         <div style="display:flex;gap:5px;align-items:center;">
           <button type="button" class="mini-btn" onclick="openReviewSheet('week')" title="مرور هفته و ماه">مرور</button>
-          <button type="button" class="mini-btn" onclick="exportCalendarIcs()" title="خروجی تقویم (.ics) برای گوگل و اپل">خروجی .ics</button>
           <button type="button" class="mini-btn" onclick="closeSheet('miniCalSheet')">بستن</button>
         </div>
       </div>
@@ -1400,7 +1413,7 @@
       <div class="settings-tab-grid" id="settingsTabGrid" role="tablist">
         <button type="button" class="set-tab-pill active" id="segSetLook" data-stab="look" onclick="setSettingsTab('look')">ظاهر</button>
         <button type="button" class="set-tab-pill" id="segSetModel" data-stab="model" onclick="setSettingsTab('model')">مدل کار</button>
-        <button type="button" class="set-tab-pill" id="segSetSalary" data-stab="salary" onclick="setSettingsTab('salary')">حقوق</button>
+        <button type="button" class="set-tab-pill" id="segSetSalary" data-stab="salary" onclick="setSettingsTab('salary')">بودجه</button>
         <button type="button" class="set-tab-pill" id="segSetPresets" data-stab="presets" onclick="setSettingsTab('presets')">تعرفه</button>
         <button type="button" class="set-tab-pill" id="segSetApi" data-stab="api" onclick="setSettingsTab('api')">اتصال</button>
       </div>
@@ -1531,10 +1544,10 @@
       <!-- تب ۳: حقوق ماهانه و فاکتور -->
       <div id="settingsSalaryPane" style="display:none;">
         <div class="set-group">
-          <div class="set-group-title">حقوق ماهانه و برند فاکتور</div>
+          <div class="set-group-title">بودجه ماهانه و درآمد ثابت (اختیاری)</div>
           <div class="set-group-box">
             <div class="set-block">
-              <div class="set-sub" style="margin-bottom:10px;">پایه حقوق ثابتت را یک‌بار ذخیره کن؛ اگر در ماهی اضافه‌کار، پاداش یا کسری داشتی، موقع ثبت حقوق همان ماه به‌راحتی مبلغش را تغییر بده بدون اینکه پایه عوض شود.</div>
+              <div class="set-sub" style="margin-bottom:10px;">سقف خرج و هدف پس‌انداز ماهانه‌ات را تنظیم کن. اگر حقوق ثابت هم داری، پایه آن را اینجا ذخیره کن تا موقع ثبت حقوق بتوانی به‌راحتی اضافه‌کار یا کسری اضافه کنی.</div>
               <div class="two-col" style="margin-bottom:10px;">
                 <div class="field" style="margin-bottom:0;">
                   <label>پایه حقوق ماهانه</label>
@@ -1654,9 +1667,6 @@
                   <button type="submit" class="btn btn-primary btn-sm">ذخیره و همگام‌سازی</button>
                   <button type="button" class="btn btn-soft btn-sm" style="color:var(--danger);" onclick="logoutFromThisDevice()">خروج از این دستگاه</button>
                 </div>
-                <div class="btn-row" style="margin-top:8px;">
-                  <button type="button" class="btn btn-soft btn-sm" onclick="exportCalendarIcs()">خروجی تقویم (.ics) — سررسیدها و مهلت‌ها</button>
-                </div>
               </div>
             </div>
           </div>
@@ -1703,7 +1713,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب نسخه ۷۷</span>
+            <span>جیب نسخه ۷۸</span>
             <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>

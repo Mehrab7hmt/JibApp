@@ -7044,15 +7044,6 @@ body:not(.amoled):not(.light) .hero-card .hero-safe-opt.active {
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease;
 }
-.topbar-date-pill::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent-cyan);
-  box-shadow: 0 0 8px rgba(45, 212, 191, 0.55);
-  flex-shrink: 0;
-}
 .topbar-date-pill:active {
   transform: scale(0.97);
 }
@@ -7198,4 +7189,250 @@ body:not(.amoled):not(.light) .bottom-nav {
     grid-template-columns: minmax(460px, 540px) minmax(0, 1fr);
     gap: 34px;
   }
+}
+
+/* ==================== v78: Refined Hierarchy, Compact Hero & Unified Polish ==================== */
+.topbar-cal-ico {
+  color: var(--accent-cyan, var(--primary));
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+/* Compact, Calmer Hero Card */
+#view-home .hero-card.hero-compact {
+  padding: 15px 16px 13px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+}
+.hero-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hero-bal-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.hero-bal-val {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+body:not(.amoled):not(.light) #view-home .hero-card .hero-bal-val {
+  color: #F4F6FA;
+}
+.hero-bal-val .hero-unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+#view-home .hero-card.hero-compact .hero-locked-sub {
+  margin: 4px 0 0;
+  align-self: flex-start;
+}
+
+/* Subtle secondary daily estimate strip */
+.hero-daily-strip {
+  width: 100%;
+  margin-top: 11px;
+  padding: 9px 11px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: start;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+body.light .hero-daily-strip {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: rgba(15, 23, 42, 0.07);
+}
+.hero-daily-strip:active {
+  transform: scale(0.99);
+}
+.hero-daily-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hero-daily-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.hero-daily-amt {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-cyan, var(--primary));
+  font-variant-numeric: tabular-nums;
+}
+.hero-daily-amt .hero-unit {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.hero-daily-strip.tight .hero-daily-amt {
+  color: var(--warn);
+}
+.hero-daily-strip.over .hero-daily-amt,
+.hero-daily-amt.is-zero {
+  color: var(--danger);
+}
+.hero-daily-sub {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+#view-home .hero-card.hero-compact .hero-rhythm {
+  padding: 4px 0 0;
+  margin-bottom: 0;
+}
+
+/* Full 16-digit card number formatting */
+.bc-full-num {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+/* Unified Icon-Only Lock Badge */
+.jib-lock-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--warn);
+  opacity: 0.92;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* Compact Search Bar under Quick Sheet Header */
+.quick-search-bar {
+  width: 100%;
+  height: 38px;
+  margin: 0 0 12px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: start;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.quick-search-bar svg {
+  color: var(--accent-cyan, var(--primary));
+  flex-shrink: 0;
+}
+.quick-search-bar:active {
+  background: var(--surface-3);
+}
+
+/* Report Footer Export Button */
+.report-export-footer {
+  margin: 14px 0 6px;
+  display: flex;
+  justify-content: center;
+}
+.report-export-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--primary);
+}
+
+/* Clean Monthly Salary + Overtime/Deduction Calculator */
+.sal-calc-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-top: 6px;
+}
+.sal-calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+.sal-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 460px) {
+  .sal-calc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.sal-calc-f label {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+.sal-calc-f .input {
+  height: 36px;
+  font-size: 12.5px;
+  padding: 0 9px;
+}
+.sal-calc-sum {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: start;
+}
+.sal-calc-sum strong {
+  color: var(--accent-cyan, var(--primary));
+}
+
+/* v78 Bank Card Lock Pill in Header + Breathing Room for 16-digit Number */
+.bank-card .lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.bank-card .lock-pill .jib-lock-ico {
+  color: currentColor;
+  opacity: 0.9;
+}
+.bank-card .bank-card-foot {
+  justify-content: flex-end;
+}
+.bank-card .bank-card-num-line {
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bank-card .bc-full-num {
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
 }
