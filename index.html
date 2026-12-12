@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0C0D10" />
+  <meta name="theme-color" content="#0A1028" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="جیب" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <title>جیب — مدیریت هوشمند پول و کار</title>
-  <style>html { background: #0B0E14; }</style>
+  <style>html { background: #0A1028; }</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -19,7 +19,7 @@
 <body>
   <div id="ptrIndicator">↻ بکش برای همگام‌سازی</div>
   <script>
-    try { const savedTheme = localStorage.getItem('cutkif_theme'); if (savedTheme === 'light' || savedTheme === 'amoled') document.body.classList.add(savedTheme); } catch (e) {}
+    try { const savedTheme = localStorage.getItem('cutkif_theme'); if (savedTheme === 'light' || savedTheme === 'amoled') { document.body.classList.add(savedTheme); document.documentElement.style.background = savedTheme === 'light' ? '#F6F6F4' : '#000000'; } } catch (e) {}
   </script>
 
   <!-- صفحه قفل رمز ۴ رقمی -->
@@ -48,22 +48,18 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand-wrap">
-        <img class="brand-logo-img" id="headerLogoImg" src="logo.png" alt="جیب" />
+      <button type="button" class="brand-wrap brand-sync-trigger" id="syncStatusBtn" onclick="onSyncDotClick()" title="وضعیت همگام‌سازی" aria-label="وضعیت همگام‌سازی">
+        <span class="brand-logo-box">
+          <img class="brand-logo-img" id="headerLogoImg" src="logo.png" alt="جیب" />
+          <span class="sync-dot-mini" id="syncDot" aria-hidden="true"></span>
+        </span>
         <div class="brand-title-row">
           <h1 class="brand-title">جیب</h1>
+          <span id="syncCountBadge" class="brand-sync-count" style="display:none;"></span>
           <span id="syncText" style="display:none;">آماده</span>
         </div>
-      </div>
-      <button type="button" class="header-date-btn" id="headerTodayDate" onclick="openMiniCalSheet()" title="مشاهده تقویم ماهانه"></button>
+      </button>
       <div class="topbar-capsule">
-        <button type="button" class="icon-btn sync-icon-btn" id="syncStatusBtn" onclick="onSyncDotClick()" title="همگام‌سازی" aria-label="همگام‌سازی">
-          <span class="sync-dot-mini" id="syncDot" aria-hidden="true" style="display:none;"></span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-        </button>
-        <button class="icon-btn" onclick="openGlobalSearchSheet()" title="جستجوی سراسری" aria-label="جستجوی سراسری">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
         <button class="icon-btn" id="privacyBtn" onclick="togglePrivacy()" title="مخفی‌سازی موجودی‌ها"></button>
         <button class="icon-btn" onclick="openSettingsSheet('look')" title="تنظیمات" aria-label="تنظیمات">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
@@ -143,7 +139,18 @@
           <div class="field" style="margin-bottom:0;display:none;" id="goalBoxSavedWrap"><label>موجودی فعلی باکس (تومان)</label><input type="text" inputmode="numeric" class="input" id="goalBoxSaved" dir="ltr" value="0" oninput="formatMoneyInput(this)" /></div>
         </div>
         <label class="check-row" id="goalLockRow" style="margin-bottom:10px;"><input type="checkbox" id="goalLocked" onchange="updateGoalLockAmtWrap()" /> بخشی از موجودی کارت برای این هدف قفل شود (از قابل خرج کم شود)</label>
-        <div class="field" id="goalLockAmtWrap" style="display:none;"><label>مبلغ قفل روی کارت (خالی = کل مبلغ هدف)</label><input type="text" inputmode="numeric" class="input" id="goalLockAmt" dir="ltr" placeholder="مثلاً 10,000,000" oninput="formatMoneyInput(this)" /></div>
+        <div class="field" id="goalLockAmtWrap" style="display:none;margin-bottom:8px;">
+          <label>مبنای مبلغ قفل برای هدف عادی</label>
+          <div class="pills" id="goalLockBasisPills" style="margin-bottom:8px;">
+            <button type="button" class="pill active" data-val="target" onclick="setGoalLockBasis('target')">کل مبلغ هدف</button>
+            <button type="button" class="pill" data-val="saved" onclick="setGoalLockBasis('saved')">مبلغ پس‌اندازشده / دلخواه</button>
+          </div>
+          <input type="hidden" id="goalLockBasis" value="target" />
+          <div id="goalLockCustomWrap" style="display:none;">
+            <label>مبلغ قفل دلخواه (تومان)</label>
+            <input type="text" inputmode="numeric" class="input" id="goalLockAmt" dir="ltr" placeholder="مثلاً 10,000,000" oninput="formatMoneyInput(this)" />
+          </div>
+        </div>
         <button type="submit" class="btn btn-primary btn-sm" id="goalSubmitBtn">+ افزودن هدف جدید</button>
       </form>
     </div>
@@ -260,8 +267,12 @@
     <div class="sheet-box" style="max-width:420px;">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 class="sheet-title">انتخاب تاریخ (تقویم شمسی)</h3>
+        <h3 class="sheet-title" id="dpSheetTitle">انتخاب تاریخ</h3>
         <button type="button" class="mini-btn" onclick="closeSheet('datePickerSheet')">بستن</button>
+      </div>
+      <div class="segmented dp-mode-seg" id="dpModeSeg" style="margin-bottom:10px;">
+        <button type="button" class="seg-btn active" id="dpModeJalali" onclick="setDatePickerMode('jalali')">شمسی</button>
+        <button type="button" class="seg-btn" id="dpModeGreg" onclick="setDatePickerMode('gregorian')">میلادی</button>
       </div>
       <div class="dp-nav">
         <div class="dp-nav-grp">
@@ -275,7 +286,8 @@
           <button type="button" class="dp-btn" onclick="dpStepYear(1)">+</button>
         </div>
       </div>
-      <div class="dp-weekdays">
+      <div class="dp-greg-range" id="dpGregRange" style="display:none;"></div>
+      <div class="dp-weekdays" id="dpWeekdays">
         <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
       </div>
       <div class="dp-grid" id="dpDaysGrid"></div>
@@ -369,9 +381,11 @@
         <div class="skel-block skel-tx-row"></div>
       </div>
       <div id="homeLiveContent">
-        <div id="homeNewMonthBanner"></div>
-        <div id="homeOnboardingCard" style="display:none;"></div>
+        <div id="homeNewMonthBanner" class="home-full-span"></div>
+        <div id="homeOnboardingCard" class="home-full-span" style="display:none;"></div>
+        <div class="home-col-primary">
         <div class="hero-card">
+          <button type="button" class="hero-date-pill" id="headerTodayDate" onclick="openMiniCalSheet()" title="مشاهده تقویم ماهانه"></button>
           <button type="button" class="hero-primary-zone" id="heroDailyBudgetBar" onclick="openDailyBudgetSheet()">
             <span class="hero-label">قابل خرج امروز</span>
             <span class="hero-display-num" id="heroTodayAmt">۰ <span class="hero-unit">تومان</span></span>
@@ -404,6 +418,9 @@
         </div>
         <div class="cards-carousel" id="bankCardsList" onscroll="updateCarouselDots()"></div>
         <div class="carousel-dots" id="bankCardsDots"></div>
+        </div>
+        <div class="home-col-secondary">
+        <div id="homeMorningBrief"></div>
         <div id="homeDueBanner"></div>
 
         <div id="homeInsights"></div>
@@ -414,11 +431,16 @@
           <button class="link-btn" onclick="switchView('wallet')">مشاهده همه</button>
         </div>
         <div id="homeRecentTx"></div>
+        </div>
       </div>
     </section>
 
     <!-- ==================== ۲. کارفرماها ==================== -->
     <section id="view-clients" class="view">
+            <button type="button" class="list-search-trigger" onclick="openGlobalSearchSheet()" aria-label="جستجو در تراکنش‌ها، کارها و کارفرماها">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>جستجو در تراکنش‌ها، کارها و کارفرماها…</span>
+      </button>
       <div class="sec-head" style="margin-top:2px;">
         <h2 class="sec-title" data-lbl="{orgsTitle}">کارفرماها و پروژه‌ها</h2>
         <div style="display:flex;align-items:center;gap:10px;">
@@ -432,6 +454,10 @@
 
     <!-- ==================== ۲.۵ کارها و تحویل‌ها (Tasks) ==================== -->
     <section id="view-tasks" class="view">
+            <button type="button" class="list-search-trigger" onclick="openGlobalSearchSheet()" aria-label="جستجو در تراکنش‌ها، کارها و کارفرماها">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>جستجو در تراکنش‌ها، کارها و کارفرماها…</span>
+      </button>
       <div class="sec-head" style="margin-top:2px;">
         <h2 class="sec-title" data-lbl="{tasksTitle}">کارها و یادآورها</h2>
         <div style="display:flex;gap:6px;">
@@ -467,6 +493,10 @@
 
     <!-- ==================== ۳. کیف پول ==================== -->
     <section id="view-wallet" class="view">
+            <button type="button" class="list-search-trigger" onclick="openGlobalSearchSheet()" aria-label="جستجو در تراکنش‌ها، کارها و کارفرماها">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>جستجو در تراکنش‌ها، کارها و کارفرماها…</span>
+      </button>
       <div class="sec-head" style="margin-top:2px;margin-bottom:10px;">
         <h2 class="sec-title">کیف پول</h2>
         <button class="link-btn" onclick="openMonthlySummary()">گزارش ماهانه</button>
@@ -612,6 +642,7 @@
     </button>
     <button class="fab-center" id="fabCenter" onclick="fabTap(event)" aria-label="ثبت سریع (نگه دار برای ضبط صدا)" title="ثبت سریع — نگه دار برای ضبط صدا">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span class="desktop-fab-label">ثبت سریع</span>
     </button>
     <button class="nav-btn" data-view="tasks" onclick="switchView('tasks')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -621,6 +652,22 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
       <span>کیف پول</span>
     </button>
+    <div class="desktop-sidebar-footer">
+      <button type="button" class="nav-btn desktop-only-btn" onclick="openAiVoiceSheet()" title="دستیار هوشمند (V)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span>دستیار هوشمند</span>
+        <kbd class="desk-kbd">V</kbd>
+      </button>
+      <button type="button" class="nav-btn desktop-only-btn" onclick="openGlobalSearchSheet()" title="جستجو (/)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>جستجو</span>
+        <kbd class="desk-kbd">/</kbd>
+      </button>
+      <button type="button" class="nav-btn desktop-only-btn" onclick="openSettingsSheet('look')" title="تنظیمات">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>تنظیمات</span>
+      </button>
+    </div>
   </nav>
 
   <!-- ==================== شیت پرونده اختصاصی کارفرما ==================== -->
@@ -802,6 +849,10 @@
       </div>
       <div class="quick-more-lbl">موارد دیگر</div>
       <div class="quick-grid">
+        <button type="button" class="quick-tile" onclick="closeSheet('quickSheet'); openGlobalSearchSheet()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan, var(--primary))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="qt-title">جستجو</span>
+        </button>
         <button class="quick-tile ms-hide mf-hide" onclick="openActionForm('batch')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
           <span class="qt-title">روز ضبط</span>
@@ -1063,7 +1114,7 @@
           <div class="field" style="margin-bottom:0;"><label>نام شخص</label><input type="text" class="input" id="debtPerson" placeholder="مثلاً: علی" required /></div>
           <div class="field" style="margin-bottom:0;"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="debtAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
         </div>
-        <div class="field">
+        <div class="field" id="debtCardModeWrap">
           <label>تاثیر روی موجودی کارت</label>
           <div class="pills" id="debtCardModePills">
             <button type="button" class="pill active" data-val="apply" onclick="setDebtCardMode('apply')">ثبت روی کارت (الان انجام شد)</button>
@@ -1088,7 +1139,11 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <h3 class="sheet-title">تقویم مالی و کارها</h3>
-        <button type="button" class="mini-btn" onclick="closeSheet('miniCalSheet')">بستن</button>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button type="button" class="mini-btn" onclick="openReviewSheet('week')" title="مرور هفته و ماه">مرور</button>
+          <button type="button" class="mini-btn" onclick="exportCalendarIcs()" title="خروجی تقویم (.ics) برای گوگل و اپل">خروجی .ics</button>
+          <button type="button" class="mini-btn" onclick="closeSheet('miniCalSheet')">بستن</button>
+        </div>
       </div>
       <div class="mcal-head">
         <button type="button" class="mini-btn" onclick="stepMiniCalMonth(-1)">‹ ماه قبل</button>
@@ -1101,6 +1156,7 @@
       <div class="mcal-grid" id="mcalGrid"></div>
       <div style="display:flex;gap:12px;font-size:10.5px;color:var(--muted);margin-bottom:10px;justify-content:center;">
         <span><span class="mcal-dot bill" style="display:inline-block;margin-left:4px;"></span>قسط / اشتراک</span>
+        <span><span class="mcal-dot hol" style="display:inline-block;margin-left:4px;"></span>تعطیل رسمی</span>
         <span><span class="mcal-dot task" style="display:inline-block;margin-left:4px;"></span>کار / یادآور</span>
         <span><span class="mcal-dot tx" style="display:inline-block;margin-left:4px;"></span>تراکنش</span>
       </div>
@@ -1230,6 +1286,7 @@
         </div>
         <div id="txSalaryHint" class="row-sub" style="display:none;margin:-4px 0 8px;color:var(--primary);font-weight:700;"></div>
         <div id="txFreqChips" class="freq-chips-row" style="display:none;"></div>
+        <div class="field mf-hide" id="txClientWrap" style="display:none;"><label>مربوط به <span data-lbl="{org}">کارفرما</span> / پروژه <span style="font-weight:500;color:var(--muted);font-size:11px;">(اختیاری — برای محاسبه سود خالص)</span></label><select id="txClient"><option value="">— هزینه شخصی (بدون پروژه) —</option></select></div>
         <div class="field"><label>یادداشت <span style="font-weight:500;color:var(--muted);font-size:11px;">(اختیاری — برای تشخیص راحت‌تر خرج)</span></label><input type="text" class="input" id="txNotes" placeholder="مثلاً: خرید دارو، ناهار، اسنپ..." oninput="autoSelectCatFromNote(this.value)" /></div>
         <button type="submit" class="btn btn-primary" id="txSubmitBtn">ثبت</button>
       </form>
@@ -1309,7 +1366,11 @@
         </div>
         <div class="field"><label>توضیحات</label><input type="text" class="input" id="accNotes" /></div>
         <div class="btn-row">
-          <button type="submit" class="btn btn-primary" id="accSubmitBtn">ذخیره</button>
+          <label class="check-row" id="accDailyWrap" style="margin-bottom:10px;">
+          <input type="checkbox" id="accIncludeDaily" checked />
+          <span>در محاسبه «قابل خرج امروز» حساب شود</span>
+        </label>
+        <button type="submit" class="btn btn-primary" id="accSubmitBtn">ذخیره</button>
           <button type="button" class="btn btn-danger-soft" id="accArchiveBtn" style="display:none;flex:0.55;" onclick="handleArchiveAccount()">بایگانی</button>
         </div>
       </form>
@@ -1335,10 +1396,10 @@
       <div class="sheet-head"><h3 class="sheet-title">تنظیمات جیب</h3><button class="mini-btn" onclick="closeSheet('settingsSheet')">بستن</button></div>
       <div class="settings-tab-grid" id="settingsTabGrid" role="tablist">
         <button type="button" class="set-tab-pill active" id="segSetLook" data-stab="look" onclick="setSettingsTab('look')">ظاهر</button>
-        <button type="button" class="set-tab-pill" id="segSetModel" data-stab="model" onclick="setSettingsTab('model')">مدل کاری</button>
-        <button type="button" class="set-tab-pill" id="segSetSalary" data-stab="salary" onclick="setSettingsTab('salary')">حقوق و فاکتور</button>
-        <button type="button" class="set-tab-pill span-half" id="segSetPresets" data-stab="presets" onclick="setSettingsTab('presets')">تعرفه و ثابت‌ها</button>
-        <button type="button" class="set-tab-pill span-half" id="segSetApi" data-stab="api" onclick="setSettingsTab('api')">اتصال و امنیت</button>
+        <button type="button" class="set-tab-pill" id="segSetModel" data-stab="model" onclick="setSettingsTab('model')">مدل کار</button>
+        <button type="button" class="set-tab-pill" id="segSetSalary" data-stab="salary" onclick="setSettingsTab('salary')">حقوق</button>
+        <button type="button" class="set-tab-pill" id="segSetPresets" data-stab="presets" onclick="setSettingsTab('presets')">تعرفه</button>
+        <button type="button" class="set-tab-pill" id="segSetApi" data-stab="api" onclick="setSettingsTab('api')">اتصال</button>
       </div>
 
       <!-- تب ۱: ظاهر و دسترسی سریع -->
@@ -1355,7 +1416,7 @@
                     <span class="tp-hero"></span>
                     <span class="tp-row"><i class="tp-acc"></i><i></i></span>
                   </div>
-                  <div class="tp-foot"><span>گرافیت تیره</span><span class="tp-check" aria-hidden="true">✓</span></div>
+                  <div class="tp-foot"><span>سرمه‌ای جیب</span><span class="tp-check" aria-hidden="true">✓</span></div>
                 </button>
                 <button type="button" class="theme-prev-card" id="segThemeAmoled" data-theme="amoled" onclick="applyTheme('amoled', true)">
                   <div class="tp-mini tp-mini-amoled">
@@ -1375,12 +1436,30 @@
                 </button>
               </div>
             </div>
+            <div class="set-block" style="border-top:1px solid var(--border);">
+              <div class="set-label" style="margin-bottom:8px;">رنگ تأکیدی دکمه‌ها و انتخاب‌ها</div>
+              <div class="accent-grid" id="accentColorGrid">
+                <button type="button" class="accent-chip" data-accent="navy" onclick="applyAccentColor('navy', true)"><span class="accent-sw" style="background:#5B7CFF;"></span>سرمه‌ای جیب</button>
+                <button type="button" class="accent-chip" data-accent="lapis" onclick="applyAccentColor('lapis', true)"><span class="accent-sw" style="background:#3B82F6;"></span>لاجورد</button>
+                <button type="button" class="accent-chip" data-accent="turquoise" onclick="applyAccentColor('turquoise', true)"><span class="accent-sw" style="background:#14B8A6;"></span>فیروزه</button>
+                <button type="button" class="accent-chip" data-accent="pistachio" onclick="applyAccentColor('pistachio', true)"><span class="accent-sw" style="background:#22C55E;"></span>پسته</button>
+                <button type="button" class="accent-chip" data-accent="saffron" onclick="applyAccentColor('saffron', true)"><span class="accent-sw" style="background:#F59E0B;"></span>زعفران</button>
+                <button type="button" class="accent-chip" data-accent="ruby" onclick="applyAccentColor('ruby', true)"><span class="accent-sw" style="background:#F43F5E;"></span>یاقوت</button>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="set-group">
           <div class="set-group-title">دسترسی سریع و حریم خصوصی</div>
           <div class="set-group-box">
+            <div class="set-row">
+              <div>
+                <div class="set-label">نمایش تاریخ میلادی</div>
+                <div class="set-sub">نمایش تاریخ میلادی کوچک در کنار شمسی داخل تقویم</div>
+              </div>
+              <button type="button" class="toggle-switch" id="swShowGregorian" onclick="toggleShowGregorian()"></button>
+            </div>
             <div class="set-row">
               <div>
                 <div class="set-label">دکمه شناور دستیار صوتی</div>
@@ -1473,6 +1552,24 @@
                   <input type="text" class="input" id="cfgBrandName" placeholder="مثلاً جیب یا نام برندت" />
                 </div>
               </div>
+              <div class="two-col" style="margin-bottom:10px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label>سقف خرج ماهانه (اختیاری)</label>
+                  <input type="text" inputmode="numeric" class="input" id="cfgMonthlySpendCap" dir="ltr" placeholder="مثلاً 18,000,000" oninput="formatMoneyInput(this)" />
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>هدف پس‌انداز ماهانه (اختیاری)</label>
+                  <input type="text" inputmode="numeric" class="input" id="cfgMonthlySavingsTarget" dir="ltr" placeholder="مثلاً 5,000,000" oninput="formatMoneyInput(this)" />
+                </div>
+              </div>
+              <div class="set-sub" style="margin-bottom:10px;">هدف پس‌انداز از «قابل خرج امروز» کنار گذاشته می‌شود و اگر سقف خرج بگذاری، سهمیه روزانه طوری تنظیم می‌شود که از سقف ماهانه عبور نکنی.</div>
+              <div class="field" style="margin-bottom:10px;">
+                <label>نام صاحب کارت پیش‌فرض (برای همه کارت‌ها و فاکتور)</label>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="text" class="input" id="cfgDefaultCardHolder" placeholder="مثلاً: علی محمدی" style="flex:1;" />
+                  <button type="button" class="mini-btn" style="white-space:nowrap;min-height:42px;padding:0 10px;" onclick="applyDefaultCardHolderToAll()">اعمال روی همه</button>
+                </div>
+              </div>
               <div class="btn-row" style="margin-bottom:8px;">
                 <button type="button" class="btn btn-primary btn-sm" onclick="saveSalaryConfig()">ذخیره تنظیمات</button>
                 <button type="button" class="btn btn-soft btn-sm" onclick="resetSalaryConfig()">بازگشت به پیش‌فرض</button>
@@ -1550,7 +1647,13 @@
                 </div>
                 <div class="row-sub" id="queueStatusInfo" style="margin-bottom:8px;"></div>
                 <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
-                <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary btn-sm">ذخیره و همگام‌سازی</button>
+                  <button type="button" class="btn btn-soft btn-sm" style="color:var(--danger);" onclick="logoutFromThisDevice()">خروج از این دستگاه</button>
+                </div>
+                <div class="btn-row" style="margin-top:8px;">
+                  <button type="button" class="btn btn-soft btn-sm" onclick="exportCalendarIcs()">خروجی تقویم (.ics) — سررسیدها و مهلت‌ها</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1597,7 +1700,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب نسخه ۶۹</span>
+            <span>جیب نسخه ۷۶</span>
             <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
@@ -1750,5 +1853,22 @@
   <script src="engine.js"></script>
   <script src="app.js"></script>
   <script src="features.js"></script>
+
+  <!-- ==================== v76: شیت مرور هفته و ماه ==================== -->
+  <div class="sheet-backdrop" id="reviewSheet" onclick="backdropClose(event, 'reviewSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title">مرور عملکرد و بودجه</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('reviewSheet')">بستن</button>
+      </div>
+      <div class="pills" id="reviewModePills" style="margin-bottom:12px;">
+        <button type="button" class="pill active" data-mode="week" onclick="setReviewMode('week')">مرور ۷ روز اخیر</button>
+        <button type="button" class="pill" data-mode="month" onclick="setReviewMode('month')">مرور این ماه</button>
+      </div>
+      <div id="reviewSheetBody"></div>
+    </div>
+  </div>
+
 </body>
 </html>

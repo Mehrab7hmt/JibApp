@@ -1,17 +1,19 @@
-/* Jib v69 — دفتر حساب جیبی (بهینه‌سازی‌شده، بدون قوانین تکراری) */
+/* Jib v76 — دفتر حساب جیبی (بهینه‌سازی‌شده، بدون قوانین تکراری) */
 
 :root {
-  --bg: #0C0D10;
-  --topbar: rgba(12, 13, 16, 0.84);
-  --surface: #15171C;
-  --surface-2: #1D2027;
-  --surface-3: #282C35;
-  --primary: #3B66F5;
+  --bg: #0A1028;
+  --topbar: rgba(10, 16, 40, 0.84);
+  --surface: #111A3A;
+  --surface-2: #18234A;
+  --surface-3: #223061;
+  --primary: #5B7CFF;
   --primary-strong: #2848C0;
-  --primary-soft: rgba(59, 102, 245, 0.14);
-  --text: #F4F5F7;
-  --muted: #8B909C;
-  --border: rgba(255, 255, 255, 0.08);
+  --primary-soft: rgba(91, 124, 255, 0.16);
+  --accent-cyan: #37C3D8;
+  --accent-cyan-soft: rgba(55, 195, 216, 0.15);
+  --text: #EEF2FF;
+  --muted: #93A0C8;
+  --border: rgba(130, 160, 255, 0.12);
   --danger: #E85D5A;
   --danger-soft: rgba(232, 93, 90, 0.13);
   --success: #34B77B;
@@ -24,10 +26,10 @@
   --c-exp-soft: rgba(232, 93, 90, 0.13);
   --c-lock: #E2A83B;
   --c-lock-soft: rgba(226, 168, 59, 0.13);
-  --c-co: #3B66F5;
-  --c-co-soft: rgba(59, 102, 245, 0.14);
-  --c-zero: #8B909C;
-  --c-zero-soft: rgba(139, 144, 156, 0.12);
+  --c-co: #5B7CFF;
+  --c-co-soft: rgba(91, 124, 255, 0.16);
+  --c-zero: #93A0C8;
+  --c-zero-soft: rgba(147, 160, 200, 0.14);
   --radius: 14px;
   --r-sm: 8px;
   --r-md: 14px;
@@ -56,6 +58,8 @@
 
 body.amoled {
   --bg: #000000;
+  --accent-cyan: #37C3D8;
+  --accent-cyan-soft: rgba(55, 195, 216, 0.14);
   --topbar: rgba(0, 0, 0, 0.88);
   --surface: #0A0B0D;
   --surface-2: #14161A;
@@ -77,6 +81,8 @@ body.amoled {
 
 body.light {
   --bg: #F6F6F4;
+  --accent-cyan: #0E8FA3;
+  --accent-cyan-soft: rgba(14, 143, 163, 0.12);
   --topbar: rgba(246, 246, 244, 0.88);
   --surface: #FFFFFF;
   --surface-2: #EEEEEB;
@@ -5895,15 +5901,17 @@ body.amoled .bank-card {
 }
 
 .tp-mini-dark {
-  background: #0C0D10;
+  background: #0A1028;
+  border-color: rgba(130, 160, 255, 0.22);
 }
 
 .tp-mini-dark .tp-hero {
-  background: #15171C;
+  background: linear-gradient(135deg, #102050 0%, #2848C0 100%);
+  border-color: rgba(130, 160, 255, 0.30);
 }
 
 .tp-mini-dark .tp-acc {
-  background: #3B66F5;
+  background: #37C3D8;
 }
 
 .tp-mini-light {
@@ -5920,7 +5928,18 @@ body.amoled .bank-card {
   background: #2848C0;
 }
 
-.bottom-nav, body.amoled .bottom-nav {
+.bottom-nav {
+  background: linear-gradient(180deg, rgba(24, 35, 74, 0.58) 0%, rgba(12, 18, 44, 0.72) 100%);
+  -webkit-backdrop-filter: blur(34px) saturate(220%);
+  backdrop-filter: blur(34px) saturate(220%);
+  border: 1px solid rgba(130, 160, 255, 0.22);
+  box-shadow: inset 0 1px 0.75px rgba(255, 255, 255, 0.24),
+    inset 0 -0.75px 1px rgba(130, 160, 255, 0.08),
+    0 14px 36px rgba(4, 8, 26, 0.52),
+    0 2px 8px rgba(4, 8, 26, 0.28);
+}
+
+body.amoled .bottom-nav {
   background: linear-gradient(180deg, rgba(36, 39, 46, 0.56) 0%, rgba(20, 22, 27, 0.68) 100%);
   -webkit-backdrop-filter: blur(34px) saturate(220%);
   backdrop-filter: blur(34px) saturate(220%);
@@ -6073,4 +6092,980 @@ body.sheet-open .voice-fab, body.hide-voice-fab .voice-fab {
 }
 .bottom-nav .nav-btn.active svg {
   stroke-width: 2.1;
+}
+
+/* === v70: B4 Gradient Rhythm Bar + B6 Voice FAB Safe Scroll Dim === */
+.container {
+  padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+}
+.voice-fab {
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.voice-fab.is-dimmed {
+  opacity: 0.36;
+  transform: scale(0.90);
+}
+.hero-rhythm-track.v70-grad {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(to left, rgba(52, 183, 123, 0.28) 0%, rgba(226, 168, 59, 0.30) 55%, rgba(232, 93, 90, 0.32) 100%);
+  overflow: visible;
+}
+.hero-rhythm-track.v70-grad .hero-rhythm-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  opacity: 0.55;
+  transform: translateX(50%);
+  pointer-events: none;
+}
+.hero-rhythm-dot {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  transform: translate(50%, -50%);
+  border: 2px solid var(--bg);
+  background: var(--success);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+  transition: right 0.3s ease, background 0.2s ease;
+}
+.hero-rhythm-dot.amber { background: var(--warn); }
+.hero-rhythm-dot.danger { background: var(--danger); }
+
+
+/* ==================== v71 Phase 2: سرمه‌ای جیب Hero & Bank Cards ==================== */
+.hero-display-num, .hero-sec-val, .bank-balance, .bank-card-num-line, .lock-pill {
+  font-variant-numeric: tabular-nums;
+}
+
+body:not(.amoled):not(.light) .hero-card {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(55, 195, 216, 0.22) 0%, transparent 48%),
+    linear-gradient(135deg, #102050 0%, #2848C0 100%);
+  border: 1px solid rgba(130, 160, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 32px rgba(6, 12, 40, 0.44);
+  color: #FFFFFF;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-label,
+body:not(.amoled):not(.light) .hero-card .hero-display-sub,
+body:not(.amoled):not(.light) .hero-card .hero-rhythm-head,
+body:not(.amoled):not(.light) .hero-card .hero-sec-label,
+body:not(.amoled):not(.light) .hero-card .hero-unit {
+  color: rgba(238, 242, 255, 0.80);
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-display-num {
+  color: #6FE7F5;
+  font-weight: 800;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-primary-zone.tight .hero-display-num {
+  color: #FFD166;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-primary-zone.over .hero-display-num,
+body:not(.amoled):not(.light) .hero-card .hero-display-num.is-zero {
+  color: #FF8A85;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-sec-val {
+  color: #FFFFFF;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-rhythm {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-rhythm-track.v70-grad {
+  background: linear-gradient(to left, rgba(82, 224, 158, 0.36) 0%, rgba(255, 209, 102, 0.38) 55%, rgba(255, 138, 133, 0.40) 100%);
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-rhythm-track.v70-grad .hero-rhythm-marker {
+  background: #FFFFFF;
+  opacity: 0.72;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-rhythm-dot {
+  border-color: #183078;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-safe-seg {
+  background: rgba(10, 16, 40, 0.30);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-safe-opt {
+  color: rgba(238, 242, 255, 0.76);
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-safe-opt.active {
+  background: rgba(255, 255, 255, 0.20);
+  color: #FFFFFF;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-locked-sub {
+  background: rgba(10, 16, 40, 0.32);
+  color: #FFD166;
+}
+
+/* Bank Cards v71 — 1.586 aspect ratio, two-layer sheen, 120px bank watermark, crisp hierarchy */
+.bank-card {
+  flex: 0 0 256px;
+  aspect-ratio: 1.586 / 1;
+  min-height: 158px;
+  padding: 15px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.20),
+    0 10px 24px rgba(4, 8, 24, 0.30);
+  background:
+    linear-gradient(225deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 44%, rgba(0, 0, 0, 0.15) 100%),
+    linear-gradient(150deg, var(--card-bg) 0%, var(--card-bg-2, var(--card-bg)) 100%);
+}
+
+.cards-carousel.single .bank-card {
+  flex-basis: 100%;
+  max-width: 340px;
+}
+
+.bank-card > *:not(.bank-wm) {
+  position: relative;
+  z-index: 1;
+}
+
+.bank-card .bank-wm {
+  position: absolute;
+  left: -18px;
+  bottom: -22px;
+  width: 120px;
+  height: 120px;
+  opacity: 0.07;
+  color: var(--card-fg, #FFFFFF);
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bank-card .bank-wm svg {
+  width: 120px;
+  height: 120px;
+}
+
+.bank-card.bank-dark-text .bank-wm {
+  color: #0F172A;
+  opacity: 0.08;
+}
+
+.bank-card .bank-name {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.bank-card .bank-balance {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 10px 0 8px;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+.bank-card .lock-pill {
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--card-fg, #FFFFFF);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.bank-card .lock-pill.def {
+  background: rgba(232, 93, 90, 0.28);
+  border-color: rgba(255, 160, 156, 0.42);
+}
+
+.bank-card.bank-dark-text .lock-pill {
+  background: rgba(15, 23, 42, 0.11);
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #0F172A;
+}
+
+.bank-card.bank-dark-text .lock-pill.def {
+  background: rgba(185, 28, 28, 0.14);
+  border-color: rgba(185, 28, 28, 0.28);
+  color: #991B1B;
+}
+
+
+/* ==================== v72 Phase 3: Clean Topbar, Inline Search & Unified Liquid Glass ==================== */
+.brand-sync-trigger {
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-align: start;
+}
+
+.brand-sync-trigger:active {
+  opacity: 0.82;
+  transform: scale(0.98);
+}
+
+.brand-logo-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-logo-box .sync-dot-mini {
+  position: absolute;
+  left: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--success);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.brand-logo-box .sync-dot-mini.syncing {
+  background: var(--warn);
+  animation: v72SyncPulse 1.1s ease-in-out infinite;
+}
+
+.brand-logo-box .sync-dot-mini.off,
+.brand-logo-box .sync-dot-mini.offline {
+  background: var(--muted);
+}
+
+.brand-logo-box .sync-dot-mini.error {
+  background: var(--danger);
+}
+
+@keyframes v72SyncPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.72; }
+}
+
+.brand-sync-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+}
+
+/* Date pill moved inside Home Hero Card */
+.hero-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 0 0 6px;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0.88;
+}
+
+.hero-date-pill:active {
+  opacity: 0.65;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-date-pill {
+  color: rgba(238, 242, 255, 0.78);
+}
+
+/* Inline search trigger bar above lists (Wallet, Tasks, Clients) */
+.list-search-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  margin: 0 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.list-search-trigger:active {
+  background: var(--surface-2);
+  border-color: var(--primary);
+}
+
+/* Non-scrolling 5-tab Settings bar with Liquid Glass sliding pill */
+.settings-tab-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.settings-tab-grid .set-tab-pill {
+  grid-column: auto;
+  position: relative;
+  z-index: 2;
+  min-height: 36px;
+  padding: 6px 2px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s ease;
+}
+
+.settings-tab-grid .set-tab-pill.active {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+  font-weight: 800;
+}
+
+body.light .settings-tab-grid .set-tab-pill.active {
+  color: var(--primary);
+}
+
+/* Hero safe toggle upgraded to Liquid Glass sliding pill */
+.hero-safe-seg {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-safe-seg .hero-safe-opt {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+}
+
+.hero-safe-seg .hero-safe-opt.active,
+body.light .hero-safe-seg .hero-safe-opt.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-safe-seg .seg-glass-pill {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(4, 8, 24, 0.22);
+}
+
+body:not(.amoled):not(.light) .hero-card .hero-safe-opt.active {
+  background: transparent;
+  color: #FFFFFF;
+}
+
+/* Liquid Glass droplet stretch & progressive @supports enhancement */
+.seg-glass-pill.is-moving {
+  filter: brightness(1.06);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .bottom-nav {
+    background: linear-gradient(180deg, rgba(24, 35, 74, 0.56) 0%, rgba(10, 16, 40, 0.64) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    backdrop-filter: blur(22px) saturate(190%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.20),
+      inset 0 -1px 0 rgba(130, 160, 255, 0.08),
+      0 14px 36px rgba(4, 8, 26, 0.48),
+      0 2px 8px rgba(4, 8, 26, 0.24);
+  }
+
+  .seg-glass-pill {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 2px 8px rgba(4, 8, 24, 0.22);
+  }
+
+  body.light .seg-glass-pill {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      inset 0 1px 0 #FFFFFF,
+      0 2px 8px rgba(15, 23, 48, 0.09);
+  }
+}
+
+
+/* ==================== v73 Phase 4: Gregorian Calendar Alongside Jalali ==================== */
+#mcalMonthTitle {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
+}
+
+.mcal-greg-range, .dp-greg-range {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  direction: ltr;
+  text-align: center;
+  margin-top: 1px;
+}
+
+.dp-greg-range {
+  margin: -4px 0 8px;
+}
+
+.mcal-cell {
+  position: relative;
+}
+
+.mcal-cell.has-greg {
+  padding-bottom: 12px;
+}
+
+.mcal-greg {
+  position: absolute;
+  left: 3px;
+  bottom: 2px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.52;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.mcal-cell.selected .mcal-greg {
+  opacity: 0.78;
+}
+
+.dp-weekdays.is-ltr, .dp-grid.is-ltr {
+  direction: ltr;
+}
+
+.dp-day {
+  position: relative;
+}
+
+.dp-day.has-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 10px;
+}
+
+.dp-sub-day {
+  position: absolute;
+  left: 4px;
+  bottom: 2px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.52;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.dp-day.selected .dp-sub-day {
+  opacity: 0.80;
+}
+
+.greg-date-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-cyan, var(--primary));
+  margin-top: 4px;
+  padding: 0 2px;
+}
+
+
+/* ==================== v75 Phase 6: Desktop PWA Layout (>= 1024px) & Hover ==================== */
+.home-col-primary, .home-col-secondary {
+  display: contents;
+}
+
+.desktop-sidebar-footer,
+.desktop-fab-label,
+.desktop-only-btn,
+.desk-kbd {
+  display: none;
+}
+
+@media (hover: hover) {
+  .row-card:hover,
+  .client-card:hover,
+  .list-search-trigger:hover,
+  .quick-tile:hover {
+    border-color: rgba(91, 124, 255, 0.34);
+    background: var(--surface-2);
+  }
+
+  .icon-btn:hover,
+  .mini-btn:hover,
+  .bottom-nav .nav-btn:not(.active):hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .bank-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Full-width calm desktop topbar */
+  .topbar {
+    z-index: 50;
+    height: 60px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+  }
+
+  .topbar-inner {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  /* Transform bottom-nav into fixed 240px right sidebar */
+  .bottom-nav,
+  body.amoled .bottom-nav,
+  body.light .bottom-nav {
+    position: fixed;
+    right: 0;
+    left: auto;
+    top: 60px;
+    bottom: 0;
+    width: 240px;
+    max-width: 240px;
+    height: auto;
+    transform: none;
+    margin: 0;
+    padding: 16px 12px 18px;
+    border-radius: 0;
+    border: none;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    z-index: 40;
+  }
+
+  #navGlassPill,
+  #voiceFab {
+    display: none !important;
+  }
+
+  .bottom-nav .nav-btn {
+    flex: 0 0 auto;
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 42px;
+  }
+
+  .bottom-nav .nav-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  .bottom-nav .fab-center {
+    order: -1;
+    width: 100%;
+    height: 44px;
+    margin: 0 0 12px;
+    border-radius: 13px;
+    transform: none;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(40, 72, 192, 0.30);
+  }
+
+  .desktop-fab-label {
+    display: inline;
+  }
+
+  .desktop-sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .desktop-only-btn {
+    display: flex;
+  }
+
+  .desk-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  /* Main content shifted left of 240px right sidebar */
+  .container {
+    margin-right: 240px;
+    margin-left: auto;
+    max-width: 1180px;
+    width: calc(100% - 240px);
+    padding: 22px 28px 44px;
+  }
+
+  /* Two-column Home dashboard */
+  #homeLiveContent {
+    display: grid;
+    grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .home-full-span {
+    grid-column: 1 / -1;
+  }
+
+  .home-col-primary,
+  .home-col-secondary {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Two-column Clients grid on desktop */
+  #clientsSubCards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+
+  /* Centered modal sheets on desktop */
+  .sheet-backdrop {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .sheet-backdrop .sheet-box {
+    max-width: 560px;
+    width: 100%;
+    max-height: 86vh;
+    border-radius: 20px;
+    padding: 20px 22px 22px;
+  }
+
+  .sheet-handle {
+    display: none;
+  }
+
+  /* Left slide-over drawer for detail sheets & settings */
+  #clientDetailSheet,
+  #bankCardDetailSheet,
+  #settingsSheet {
+    justify-content: flex-end;
+    align-items: stretch;
+    padding: 0;
+  }
+
+  #clientDetailSheet .sheet-box,
+  #bankCardDetailSheet .sheet-box,
+  #settingsSheet .sheet-box {
+    max-width: 480px;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0 20px 20px 0;
+    margin: 0;
+  }
+}
+
+
+/* ==================== v76 Phase 7: Radif-Inspired Features ==================== */
+.morning-brief-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.mb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.mb-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+.mb-date {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.mb-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mb-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.mb-pill.safe { background: rgba(52, 211, 153, 0.14); color: var(--success); border-color: rgba(52, 211, 153, 0.28); }
+.mb-pill.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.28); }
+.mb-pill.info { background: var(--primary-soft); color: var(--primary); border-color: rgba(91, 124, 255, 0.28); }
+.mb-pill.hol  { background: rgba(251, 113, 133, 0.14); color: var(--danger); border-color: rgba(251, 113, 133, 0.28); }
+
+/* Iranian Holidays in Monthly Calendar */
+.mcal-cell.is-holiday > span:first-child {
+  color: var(--danger);
+  font-weight: 800;
+}
+.mcal-cell.selected.is-holiday > span:first-child {
+  color: #FFFFFF;
+}
+.mcal-dot.hol {
+  background: var(--danger);
+}
+.mcal-hol-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(251, 113, 133, 0.14);
+  color: var(--danger);
+}
+.mcal-hol-warn {
+  font-size: 11.5px;
+  color: var(--warn);
+  background: rgba(251, 191, 36, 0.10);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+}
+
+/* Category Color Dot */
+.cat-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 6px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* Selectable Accent Colors Grid */
+.accent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.accent-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.accent-chip.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.accent-sw {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Unified AI Assistant Preview Badges & Strip */
+.ai-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.ai-kind-badge.exp  { background: rgba(251, 113, 133, 0.15); color: var(--danger); }
+.ai-kind-badge.inc  { background: rgba(52, 211, 153, 0.15); color: var(--success); }
+.ai-kind-badge.bill { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+.ai-kind-badge.work { background: var(--primary-soft); color: var(--primary); }
+.ai-preview-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-2);
+  border-radius: 9px;
+  padding: 5px 9px;
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.ai-preview-strip .ai-sep {
+  color: var(--muted);
+}
+
+/* Client / Project Net Profit Strip */
+.client-profit-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
+}
+.cp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cp-stats strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
+/* Weekly & Monthly Review Grid */
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.review-kpi {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.review-kpi span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.review-kpi strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }

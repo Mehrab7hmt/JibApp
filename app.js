@@ -157,7 +157,114 @@
       document.getElementById(inputId).value = jalaliFromOffset(offsetDays);
     }
 
+    const SHOW_GREG_KEY = 'jib_show_gregorian_v1';
+    const GREG_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const GREG_MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const PERSIAN_WEEKDAYS_SUN0 = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+    const GREG_MONTH_MAP = {
+      jan: 1, january: 1, 'ژانویه': 1, 'ژانويه': 1,
+      feb: 2, february: 2, 'فوریه': 2, 'فوريه': 2,
+      mar: 3, march: 3, 'مارس': 3,
+      apr: 4, april: 4, 'آوریل': 4, 'آوريل': 4, 'اپریل': 4, 'اپريل': 4,
+      may: 5, 'مه': 5, 'می': 5, 'مي': 5,
+      jun: 6, june: 6, 'ژوئن': 6, 'جون': 6,
+      jul: 7, july: 7, 'ژوئیه': 7, 'ژوئيه': 7, 'جولای': 7, 'جولاي': 7,
+      aug: 8, august: 8, 'اوت': 8, 'آگوست': 8, 'اگوست': 8,
+      sep: 9, sept: 9, september: 9, 'سپتامبر': 9,
+      oct: 10, october: 10, 'اکتبر': 10,
+      nov: 11, november: 11, 'نوامبر': 11,
+      dec: 12, december: 12, 'دسامبر': 12
+    };
+
+    function isShowGregorianEnabled() {
+      try { return localStorage.getItem(SHOW_GREG_KEY) === '1'; } catch (e) { return false; }
+    }
+    function setShowGregorianEnabled(on) {
+      try { localStorage.setItem(SHOW_GREG_KEY, on ? '1' : '0'); } catch (e) {}
+      const sw = document.getElementById('swShowGregorian');
+      if (sw) sw.classList.toggle('on', !!on);
+    }
+    function toggleShowGregorian() {
+      const next = !isShowGregorianEnabled();
+      setShowGregorianEnabled(next);
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
+      if (typeof renderMiniCal === 'function') renderMiniCal();
+      if (typeof renderDatePicker === 'function' && dpTargetId) renderDatePicker();
+      showToast(next ? 'نمایش تاریخ میلادی فعال شد' : 'نمایش تاریخ میلادی غیرفعال شد');
+    }
+    function isGregorianLeap(gy) {
+      return (gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0);
+    }
+    function gregorianMonthDays(gy, gm) {
+      if (gm === 2) return isGregorianLeap(gy) ? 29 : 28;
+      return (gm === 4 || gm === 6 || gm === 9 || gm === 11) ? 30 : 31;
+    }
+    function formatGregorianDayShort(gy, gm, gd) {
+      return gd + ' ' + (GREG_MONTHS_SHORT[gm - 1] || '') + ' ' + gy;
+    }
+    function gregorianRangeLabelForJalaliMonth(jy, jm) {
+      const [gy1, gm1] = jalaliToGregorian(jy, jm, 1);
+      const [gy2, gm2] = jalaliToGregorian(jy, jm, jalaliMonthDays(jy, jm));
+      const m1 = GREG_MONTHS_SHORT[gm1 - 1] || '';
+      const m2 = GREG_MONTHS_SHORT[gm2 - 1] || '';
+      if (gy1 === gy2 && gm1 === gm2) return m1 + ' ' + gy1;
+      if (gy1 === gy2) return m1 + ' – ' + m2 + ' ' + gy1;
+      return m1 + ' ' + gy1 + ' – ' + m2 + ' ' + gy2;
+    }
+    function jalaliWeekdayName(jy, jm, jd) {
+      const [gy, gm, gd] = jalaliToGregorian(jy, jm, jd);
+      return PERSIAN_WEEKDAYS_SUN0[new Date(gy, gm - 1, gd).getDay()] || '';
+    }
+    function parseGregorianToJalali(raw) {
+      const s = normFa(String(raw || '')).trim().replace(/,/g, ' ').replace(/\s+/g, ' ');
+      if (!s) return '';
+      let gy = 0, gm = 0, gd = 0;
+      // 1. YYYY-MM-DD or YYYY/MM/DD where year >= 1700
+      let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (m) {
+        gy = parseInt(m[1], 10); gm = parseInt(m[2], 10); gd = parseInt(m[3], 10);
+        if (gy < 1700 || gy > 2200) return '';
+      }
+      // 2. DD/MM/YYYY or DD-MM-YYYY where year >= 1700
+      if (!gy) {
+        m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (m) {
+          gd = parseInt(m[1], 10); gm = parseInt(m[2], 10); gy = parseInt(m[3], 10);
+          if (gy < 1700 || gy > 2200) return '';
+        }
+      }
+      // 3. Day + Month (+ optional Year), e.g. "20 Dec", "20 Dec 2026", "۲۰ دسامبر", "۲۹ فوریه ۲۰۲۴"
+      if (!gy) {
+        m = s.match(/^(\d{1,2})\s+([a-zA-Z؀-ۿ]+)(?:\s+(\d{4}))?$/);
+        if (m) {
+          const mk = GREG_MONTH_MAP[m[2].toLowerCase()];
+          if (mk) {
+            gd = parseInt(m[1], 10);
+            gm = mk;
+            gy = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
+          }
+        }
+      }
+      // 4. Month + Day (+ optional Year), e.g. "Dec 20", "Dec 20 2026"
+      if (!gy) {
+        m = s.match(/^([a-zA-Z؀-ۿ]+)\s+(\d{1,2})(?:\s+(\d{4}))?$/);
+        if (m) {
+          const mk = GREG_MONTH_MAP[m[1].toLowerCase()];
+          if (mk) {
+            gm = mk;
+            gd = parseInt(m[2], 10);
+            gy = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
+          }
+        }
+      }
+      if (!gy || gm < 1 || gm > 12 || gd < 1) return '';
+      if (gd > gregorianMonthDays(gy, gm)) return '';
+      return gregorianToJalali(gy, gm, gd);
+    }
+
     function normalizeDateStr(str, strict) {
+      const gConv = parseGregorianToJalali(str);
+      if (gConv) return gConv;
       const s = normFa(str);
       const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
       if (!m) return '';
@@ -252,7 +359,7 @@
       const bal = a.currentBalance || 0;
       const lk = getLockedForCard(a.name);
       const freeBal = Math.max(0, bal - lk);
-      const holder = getCardHoldersMap()[a.name] || '';
+      const holder = getEffectiveCardHolder(a.name);
       document.getElementById('bcdTitle').textContent = a.name;
       document.getElementById('bcdSummary').innerHTML =
         '<div class="bcd-hero">' +
@@ -342,6 +449,26 @@
       if (k === 'enbank') return '<span class="bank-badge" style="background:#6D28D9;" title="اقتصاد نوین"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="3.5" stroke="#fff" stroke-width="2.1"/><path d="M9 12h6M12 9v6" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg></span>';
       if (k === 'iranzamin') return '<span class="bank-badge" style="background:#7C3AED;" title="بانک ایران‌زمین"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#fff" stroke-width="2"/><path d="M4.5 12h15M12 4.5c2.2 2.2 2.2 12.8 0 15M12 4.5c-2.2 2.2-2.2 12.8 0 15" stroke="#fff" stroke-width="1.6"/></svg></span>';
       return '<span class="bank-badge" title="کارت بانکی"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="3"/><line x1="2.5" y1="10" x2="21.5" y2="10"/></svg></span>';
+    }
+    function bankWatermarkSvg(name, cardNum) {
+      const k = detectIranBankKey(name, cardNum);
+      let inner = '<rect x="2.5" y="5" width="19" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><line x1="2.5" y1="10" x2="21.5" y2="10" stroke="currentColor" stroke-width="1.8"/>';
+      if (k === 'blu') inner = '<path d="M7.5 4.5v15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="13.2" cy="14.2" r="4.3" stroke="currentColor" stroke-width="2.2"/><circle cx="17.8" cy="7.2" r="1.8" fill="currentColor"/>';
+      else if (k === 'mehr') inner = '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+      else if (k === 'maskan') inner = '<path d="M3.5 11.5L12 4.5l8.5 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 10.5v8.5h11v-8.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="13.5" width="4" height="5.5" fill="currentColor" rx="0.8"/>';
+      else if (k === 'refah') inner = '<circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2"/><path d="M8.5 13.5L12 8.5l3.5 5M10 15.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      else if (k === 'mellat') inner = '<path d="M12 4L19 12L12 20L5 12Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>';
+      else if (k === 'melli') inner = '<path d="M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M3.5 11L12 5.5 20.5 11z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+      else if (k === 'saderat') inner = '<circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2"/><path d="M8 12c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+      else if (k === 'saman') inner = '<path d="M15.5 7.5c-1.8-1.5-5.5-1.5-6.5 1-1 2.2 1.5 3.1 3.5 3.7 2 .6 4.2 1.5 3.3 3.8-1 2.3-4.8 2.5-6.8.8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>';
+      else if (k === 'pasargad') inner = '<rect x="5" y="15" width="14" height="3" rx="1" fill="currentColor"/><rect x="7" y="11" width="10" height="3" rx="1" fill="currentColor"/><rect x="9" y="7" width="6" height="3" rx="1" fill="currentColor"/>';
+      else if (k === 'parsian') inner = '<polygon points="12,4 19,9 16.5,18 7.5,18 5,9" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>';
+      else if (k === 'keshavarzi') inner = '<path d="M12 19V7M12 13c-3 0-5-2-5-5 3 0 5 2 5 5zM12 10c3 0 5-2 5-5-3 0-5 2-5 5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      else if (k === 'tejarat') inner = '<path d="M5 7h14M12 7v11M8 12h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+      else if (k === 'sepah') inner = '<path d="M12 4l6.5 3.5v5c0 4-2.8 6.5-6.5 7.5-3.7-1-6.5-3.5-6.5-7.5v-5L12 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
+      else if (k === 'enbank') inner = '<rect x="5" y="5" width="14" height="14" rx="3.5" stroke="currentColor" stroke-width="2"/><path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+      else if (k === 'iranzamin') inner = '<circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2"/><path d="M4.5 12h15M12 4.5c2.2 2.2 2.2 12.8 0 15M12 4.5c-2.2 2.2-2.2 12.8 0 15" stroke="currentColor" stroke-width="1.6"/>';
+      return '<span class="bank-wm" aria-hidden="true"><svg width="120" height="120" viewBox="0 0 24 24" fill="none">' + inner + '</svg></span>';
     }
 
     const CARD_COLORS_KEY = 'jib_card_colors_v1';
@@ -689,6 +816,16 @@
       if (_sbBtn) { _sbBtn.title = tip; _sbBtn.classList.toggle('is-syncing', effectiveMode === 'syncing'); _sbBtn.classList.toggle('is-off', effectiveMode === 'off'); }
       const _st = document.getElementById('syncText');
       if (_st) _st.textContent = text || '';
+      const _cnt = document.getElementById('syncCountBadge');
+      if (_cnt) {
+        const qLen = (typeof offlineQueue !== 'undefined' && Array.isArray(offlineQueue)) ? offlineQueue.length : 0;
+        if (connected && (effectiveMode === 'syncing' || qLen > 0)) {
+          _cnt.textContent = qLen > 0 ? toFa(qLen) : '…';
+          _cnt.style.display = 'inline-flex';
+        } else {
+          _cnt.style.display = 'none';
+        }
+      }
       const _bn = document.getElementById('setupBanner');
       if (_bn) _bn.style.display = 'none';
     }
@@ -918,14 +1055,14 @@
       document.body.classList.remove('light', 'amoled');
       if (m !== 'dark') document.body.classList.add(m);
       try { localStorage.setItem('cutkif_theme', m); } catch (e) {}
-      const bgCol = m === 'amoled' ? '#000000' : (m === 'light' ? '#F5F6F8' : '#0B0E14');
+      const bgCol = m === 'amoled' ? '#000000' : (m === 'light' ? '#F6F6F4' : '#0A1028');
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', bgCol);
       document.documentElement.setAttribute('data-theme', m);
       document.documentElement.style.background = bgCol;
       updateThemeBtn();
       if (notify) {
-        const labels = { dark: 'تم سرمه‌ای تیره فعال شد', amoled: 'تم مشکی مطلق فعال شد', light: 'تم روشن فعال شد' };
+        const labels = { dark: 'تم سرمه‌ای جیب فعال شد', amoled: 'تم مشکی مطلق فعال شد', light: 'تم روشن فعال شد' };
         showToast(labels[m]);
       }
     }
@@ -958,6 +1095,7 @@
     let _navGlassTimer = null;
     let _navGlassLastX = null;
     function updateNavGlassPill(animate) {
+      if (typeof window !== 'undefined' && window.innerWidth >= 1024) return;
       const pill = document.getElementById('navGlassPill');
       const nav = document.getElementById('bottomNav');
       if (!pill || !nav) return;
@@ -1000,7 +1138,7 @@
 
     function syncSegmentedGlass(seg) {
       if (!seg) return;
-      const active = seg.querySelector('.seg-btn.active');
+      const active = seg.querySelector('.seg-btn.active, .hero-safe-opt.active, .set-tab-pill.active');
       let lens = seg.querySelector(':scope > .seg-glass-pill');
       if (!active || !seg.offsetWidth) {
         if (lens) lens.style.opacity = '0';
@@ -1017,6 +1155,13 @@
       if (!btnRect.width || !segRect.width) return;
       const x = Math.round(btnRect.left - segRect.left);
       const w = Math.round(btnRect.width);
+      const prevX = lens.dataset && lens.dataset.gx ? Number(lens.dataset.gx) : null;
+      if (prevX !== null && Math.abs(prevX - x) > 4) {
+        lens.classList.add('is-moving');
+        clearTimeout(lens._mTimer);
+        lens._mTimer = setTimeout(() => lens.classList.remove('is-moving'), 240);
+      }
+      if (lens.dataset) lens.dataset.gx = String(x);
       lens.style.width = w + 'px';
       lens.style.transform = 'translate3d(' + x + 'px, 0, 0)';
       lens.style.opacity = '1';
@@ -1024,7 +1169,7 @@
 
     function syncAllSegmentedGlass(root) {
       const scope = root || document;
-      scope.querySelectorAll('.segmented').forEach(syncSegmentedGlass);
+      scope.querySelectorAll('.segmented, .hero-safe-seg, .settings-tab-grid').forEach(syncSegmentedGlass);
     }
 
     document.addEventListener('click', function(ev) {
@@ -1259,6 +1404,7 @@
       renderPresetsManage();
       renderFixedBillsManage();
       openSheet('settingsSheet');
+      requestAnimationFrame(() => requestAnimationFrame(() => syncSegmentedGlass(document.getElementById('settingsTabGrid'))));
     }
 
     function renderDeadLetterBox() {
@@ -1298,6 +1444,7 @@
         if (b) b.classList.toggle('active', tName === k);
         if (p) p.style.display = tName === k ? 'block' : 'none';
       });
+      requestAnimationFrame(() => syncSegmentedGlass(document.getElementById('settingsTabGrid')));
       if (tName === 'model' && typeof syncAllSegmentedGlass === 'function') {
         requestAnimationFrame(() => syncAllSegmentedGlass(document.getElementById('settingsModelPane')));
       }
@@ -1408,10 +1555,25 @@
 
     // ==================== v63.2: نام صاحب کارت + بایگانی کارها + فاکتور/تسویه انتخابی ====================
     const CARD_HOLDERS_KEY = 'jib_card_holders_v1';
+    const DEFAULT_HOLDER_KEY = 'jib_default_card_holder_v1';
+    const CARD_DAILY_KEY = 'jib_card_daily_v1';
     const INV_HOLDER_KEY = 'jib_inv_card_holder_v1';
     const ARCHIVED_WORKS_KEY = 'jib_archived_works_v1';
+    function getDefaultCardHolder() {
+      try { return (localStorage.getItem(DEFAULT_HOLDER_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+    function setDefaultCardHolder(name) {
+      const v = (name || '').trim();
+      try { if (v) localStorage.setItem(DEFAULT_HOLDER_KEY, v); else localStorage.removeItem(DEFAULT_HOLDER_KEY); } catch (e) {}
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
+    }
     function getCardHoldersMap() {
       try { const o = JSON.parse(localStorage.getItem(CARD_HOLDERS_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+    }
+    function getEffectiveCardHolder(cardName) {
+      const m = getCardHoldersMap();
+      if (cardName && m[cardName]) return m[cardName];
+      return getDefaultCardHolder();
     }
     function setCardHolderName(cardName, holder) {
       if (!cardName) return;
@@ -1419,6 +1581,46 @@
       if (holder) m[cardName] = holder; else delete m[cardName];
       try { localStorage.setItem(CARD_HOLDERS_KEY, JSON.stringify(m)); } catch (e) {}
       queueCloudExtrasSync('appExtras', getAppExtrasObj());
+    }
+    function applyDefaultCardHolderToAll() {
+      const inp = document.getElementById('cfgDefaultCardHolder');
+      const v = (inp ? inp.value : getDefaultCardHolder()).trim();
+      setDefaultCardHolder(v);
+      const m = getCardHoldersMap();
+      (state.accounts || []).filter(a => !a.archived).forEach(a => {
+        if (v) m[a.name] = v;
+        else delete m[a.name];
+      });
+      try { localStorage.setItem(CARD_HOLDERS_KEY, JSON.stringify(m)); } catch (e) {}
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
+      showToast(v ? ('نام صاحب کارت «' + v + '» برای همه کارت‌ها اعمال شد') : 'نام صاحب کارت پیش‌فرض پاک شد');
+    }
+    function getCardDailyMap() {
+      try { const o = JSON.parse(localStorage.getItem(CARD_DAILY_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+    }
+    function isCardSavingsLike(acc) {
+      if (!acc) return false;
+      const t = String(acc.type || '');
+      const n = String(acc.name || '');
+      return t.includes('پس‌انداز') || t.includes('پس انداز') || /پس[‌\s]*انداز|سرمایه|ارزی|طلا/.test(n);
+    }
+    function isCardIncludedInDaily(acc) {
+      if (!acc || acc.archived) return false;
+      const m = getCardDailyMap();
+      if (Object.prototype.hasOwnProperty.call(m, acc.name)) return !!m[acc.name];
+      return !isCardSavingsLike(acc);
+    }
+    function setCardIncludedInDaily(cardName, flag) {
+      if (!cardName) return;
+      const m = getCardDailyMap();
+      m[cardName] = !!flag;
+      try { localStorage.setItem(CARD_DAILY_KEY, JSON.stringify(m)); } catch (e) {}
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
+    }
+    function getSpendableBaseBalance() {
+      return (state.accounts || [])
+        .filter(a => !a.archived && isCardIncludedInDaily(a))
+        .reduce((s, a) => s + (Number(a.currentBalance) || 0), 0);
     }
     const CLIENT_WORK_MODELS_KEY = 'jib_client_work_models_v1';
     function getClientWorkModelsMap() {
@@ -1548,8 +1750,23 @@
         ? '<div class="row-sub" style="margin-bottom:8px;color:' + (monthVids > prof.monthlyPackageQuota ? 'var(--warn)' : 'var(--primary)') + ';font-weight:700;">پکیج این ماه: ' + toFa(monthVids) + ' از ' + toFa(prof.monthlyPackageQuota) + ' ' + workUnitWord(monthUnits) + (monthVids > prof.monthlyPackageQuota ? ' (بیش از سقف پکیج!)' : '') + '</div>'
         : '';
 
+      const clientPaidTotal = (state.payments || []).filter(p => p.client === c.name).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const clientExpTotal = (state.transactions || []).filter(t => t.type === 'هزینه' && t.client === c.name).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const clientNetProfit = clientPaidTotal - clientExpTotal;
+      const safeCName = escJsAttr(c.name);
+      const profitStrip =
+        '<div class="client-profit-strip">' +
+          '<div class="cp-stats">' +
+            '<span>دریافتی: <strong>' + maskAmt(fmtCompact(clientPaidTotal)) + '</strong></span>' +
+            '<span>هزینه پروژه: <strong style="color:var(--danger);">' + maskAmt(fmtCompact(clientExpTotal)) + '</strong></span>' +
+            '<span>سود خالص: <strong style="color:' + (clientNetProfit >= 0 ? 'var(--success)' : 'var(--danger)') + ';">' + maskAmt(fmtCompact(clientNetProfit)) + '</strong></span>' +
+          '</div>' +
+          '<button type="button" class="mini-btn" onclick="openClientProjectExpense(\'' + safeCName + '\')">+ هزینه پروژه</button>' +
+        '</div>';
+
       document.getElementById('cdSummary').innerHTML =
         pkgBadge +
+        profitStrip +
         '<div class="balance-strip">' +
           '<span style="font-size:12.5px;color:var(--muted);font-weight:700;">' + lbl + '</span>' +
           '<strong style="font-size:17px;color:' + col + ';">' + (c.balance === 0 ? 'تسویه کامل' : maskAmt(fmt(c.balance)) + ' تومان') + '</strong>' +
@@ -1753,7 +1970,7 @@
       const sv = (document.getElementById('invSavedCardSelect') || {}).value || '';
       const m = sv.match(/\(([^)]+)\)\s*$/);
       const cardName = m ? m[1] : '';
-      const savedHolder = cardName ? (getCardHoldersMap()[cardName] || '') : '';
+      const savedHolder = cardName ? getEffectiveCardHolder(cardName) : getDefaultCardHolder();
       const hInp = document.getElementById('invCardHolder');
       if (hInp) hInp.value = savedHolder;
     }
@@ -2190,27 +2407,69 @@
       if (!m) return null;
       return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
     }
+    let dpMode = 'jalali';
+    let dpGYear = new Date().getFullYear();
+    let dpGMonth = new Date().getMonth() + 1;
+
+    function setDatePickerMode(mode) {
+      const next = mode === 'gregorian' ? 'gregorian' : 'jalali';
+      if (next !== dpMode) {
+        if (next === 'gregorian') {
+          const [gy, gm] = jalaliToGregorian(dpYear, dpMonth, 15);
+          dpGYear = gy; dpGMonth = gm;
+        } else {
+          const jStr = gregorianToJalali(dpGYear, dpGMonth, 15);
+          const jp = parseJalaliParts(jStr) || [1405, 1, 1];
+          dpYear = jp[0]; dpMonth = jp[1];
+        }
+        dpMode = next;
+      }
+      const bJ = document.getElementById('dpModeJalali');
+      const bG = document.getElementById('dpModeGreg');
+      if (bJ) bJ.classList.toggle('active', dpMode === 'jalali');
+      if (bG) bG.classList.toggle('active', dpMode === 'gregorian');
+      renderDatePicker();
+      requestAnimationFrame(() => syncSegmentedGlass(document.getElementById('dpModeSeg')));
+    }
     function openDatePicker(inputId) {
       dpTargetId = inputId;
+      dpMode = 'jalali';
       const inp = document.getElementById(inputId);
-      const parsed = parseJalaliParts(inp ? inp.value : '') || parseJalaliParts(todayJalali()) || [1405, 9, 1];
+      const rawNorm = normalizeDateStr(inp ? inp.value : '') || todayJalali();
+      const parsed = parseJalaliParts(rawNorm) || [1405, 9, 1];
       dpYear = parsed[0];
       dpMonth = Math.min(12, Math.max(1, parsed[1]));
+      const [gy, gm] = jalaliToGregorian(dpYear, dpMonth, parsed[2] || 1);
+      dpGYear = gy; dpGMonth = gm;
+      const bJ = document.getElementById('dpModeJalali');
+      const bG = document.getElementById('dpModeGreg');
+      if (bJ) bJ.classList.add('active');
+      if (bG) bG.classList.remove('active');
       renderDatePicker();
       openSheet('datePickerSheet');
+      requestAnimationFrame(() => requestAnimationFrame(() => syncSegmentedGlass(document.getElementById('dpModeSeg'))));
     }
     function dpStepMonth(delta) {
-      dpMonth += delta;
-      if (dpMonth < 1) { dpMonth = 12; dpYear--; }
-      else if (dpMonth > 12) { dpMonth = 1; dpYear++; }
+      if (dpMode === 'gregorian') {
+        dpGMonth += delta;
+        if (dpGMonth < 1) { dpGMonth = 12; dpGYear--; }
+        else if (dpGMonth > 12) { dpGMonth = 1; dpGYear++; }
+      } else {
+        dpMonth += delta;
+        if (dpMonth < 1) { dpMonth = 12; dpYear--; }
+        else if (dpMonth > 12) { dpMonth = 1; dpYear++; }
+      }
       renderDatePicker();
     }
     function dpStepYear(delta) {
-      dpYear += delta;
+      if (dpMode === 'gregorian') dpGYear += delta;
+      else dpYear += delta;
       renderDatePicker();
     }
     function dpSelectDay(day) {
-      const formatted = dpYear + '/' + String(dpMonth).padStart(2, '0') + '/' + String(day).padStart(2, '0');
+      const formatted = dpMode === 'gregorian'
+        ? gregorianToJalali(dpGYear, dpGMonth, day)
+        : (dpYear + '/' + String(dpMonth).padStart(2, '0') + '/' + String(day).padStart(2, '0'));
       const inp = document.getElementById(dpTargetId);
       if (inp) { inp.value = formatted; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
       closeSheet('datePickerSheet');
@@ -2226,22 +2485,71 @@
       closeSheet('datePickerSheet');
     }
     function renderDatePicker() {
+      const showGreg = isShowGregorianEnabled();
+      const wkEl = document.getElementById('dpWeekdays');
+      const gridEl = document.getElementById('dpDaysGrid');
+      const rangeEl = document.getElementById('dpGregRange');
+      const todayStr = todayJalali();
+      const todayParts = parseJalaliParts(todayStr) || [0, 0, 0];
+      const selStr = normalizeDateStr((document.getElementById(dpTargetId) || {}).value || '');
+      const selParts = parseJalaliParts(selStr) || [0, 0, 0];
+
+      if (dpMode === 'gregorian') {
+        document.getElementById('dpMonthLabel').textContent = GREG_MONTHS_SHORT[dpGMonth - 1] || '';
+        document.getElementById('dpYearLabel').textContent = String(dpGYear);
+        if (wkEl) { wkEl.classList.add('is-ltr'); wkEl.innerHTML = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(w => '<span>' + w + '</span>').join(''); }
+        if (gridEl) gridEl.classList.add('is-ltr');
+        if (rangeEl) {
+          const j1 = parseJalaliParts(gregorianToJalali(dpGYear, dpGMonth, 1)) || [1405, 1, 1];
+          const j2 = parseJalaliParts(gregorianToJalali(dpGYear, dpGMonth, gregorianMonthDays(dpGYear, dpGMonth))) || j1;
+          rangeEl.textContent = (JALALI_MONTHS[j1[1] - 1] || '') + (j1[1] !== j2[1] ? (' – ' + (JALALI_MONTHS[j2[1] - 1] || '')) : '') + ' ' + toFa(j2[0]);
+          rangeEl.style.display = 'block';
+        }
+        const daysCount = gregorianMonthDays(dpGYear, dpGMonth);
+        const startOffset = new Date(dpGYear, dpGMonth - 1, 1).getDay();
+        let cells = '';
+        for (let i = 0; i < startOffset; i++) cells += '<span class="dp-day empty"></span>';
+        for (let d = 1; d <= daysCount; d++) {
+          const jStr = gregorianToJalali(dpGYear, dpGMonth, d);
+          const jp = parseJalaliParts(jStr) || [0, 0, 0];
+          const isToday = (jStr === todayStr);
+          const isSel = (jStr === selStr);
+          cells += '<button type="button" class="dp-day has-sub' + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '" onclick="dpSelectDay(' + d + ')"><span>' + d + '</span><span class="dp-sub-day">' + toFa(jp[2]) + '</span></button>';
+        }
+        if (gridEl) gridEl.innerHTML = cells;
+        return;
+      }
+
       document.getElementById('dpMonthLabel').textContent = JALALI_MONTHS[dpMonth - 1];
       document.getElementById('dpYearLabel').textContent = toFa(dpYear);
+      if (wkEl) { wkEl.classList.remove('is-ltr'); wkEl.innerHTML = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(w => '<span>' + w + '</span>').join(''); }
+      if (gridEl) gridEl.classList.remove('is-ltr');
+      if (rangeEl) {
+        if (showGreg) {
+          rangeEl.textContent = gregorianRangeLabelForJalaliMonth(dpYear, dpMonth);
+          rangeEl.style.display = 'block';
+        } else {
+          rangeEl.style.display = 'none';
+        }
+      }
       const daysCount = jalaliMonthDays(dpYear, dpMonth);
       const [gy, gm, gd] = jalaliToGregorian(dpYear, dpMonth, 1);
       const firstDow = new Date(gy, gm - 1, gd).getDay();
       const satOffset = (firstDow + 1) % 7;
-      const todayParts = parseJalaliParts(todayJalali()) || [0, 0, 0];
-      const selParts = parseJalaliParts((document.getElementById(dpTargetId) || {}).value || '') || [0, 0, 0];
       let cells = '';
       for (let i = 0; i < satOffset; i++) cells += '<span class="dp-day empty"></span>';
       for (let d = 1; d <= daysCount; d++) {
         const isToday = (dpYear === todayParts[0] && dpMonth === todayParts[1] && d === todayParts[2]);
         const isSel = (dpYear === selParts[0] && dpMonth === selParts[1] && d === selParts[2]);
-        cells += '<button type="button" class="dp-day' + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '" onclick="dpSelectDay(' + d + ')">' + toFa(d) + '</button>';
+        let subHtml = '';
+        if (showGreg) {
+          const [, ggm, ggd] = jalaliToGregorian(dpYear, dpMonth, d);
+          const lbl = ggd === 1 ? ('1 ' + (GREG_MONTHS_SHORT[ggm - 1] || '')) : String(ggd);
+          subHtml = '<span class="dp-sub-day">' + lbl + '</span>';
+        }
+        cells += '<button type="button" class="dp-day' + (showGreg ? ' has-sub' : '') + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '" onclick="dpSelectDay(' + d + ')"><span>' + toFa(d) + '</span>' + subHtml + '</button>';
       }
-      document.getElementById('dpDaysGrid').innerHTML = cells;
+      if (gridEl) gridEl.innerHTML = cells;
     }
 
     function quickBatchFor(clientId) { const c = state.clients.find(x => x.id === clientId); closeSheet('clientDetailSheet'); openActionForm('batch'); if (c) { document.getElementById('bClient').value = c.name; applyClientDefaultsToBatch(); } }
@@ -2311,6 +2619,7 @@
         document.getElementById('txDate').value = d;
         document.getElementById('txAmount').value = '';
         document.getElementById('txNotes').value = '';
+        if (typeof populateTxClientSelect === 'function') populateTxClientSelect('');
         setTxType('هزینه');
         renderFreqChips('txFreqChips', 'tx'); openSheet('txSheet');
       } else if (kind === 'transfer') {
@@ -2532,7 +2841,7 @@
             '<div class="tx-row-wrap" style="min-width:0;flex:1;align-items:center;">' +
               catIconHtml(catKeyFor(t.category, kind)) +
               '<div style="min-width:0;flex:1;">' +
-                '<p class="row-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + titleTxt + '</p>' +
+                '<p class="row-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span class="cat-dot" style="background:' + getCatColor(t.category || t.type) + ';"></span>' + titleTxt + '</p>' +
                 '<div class="row-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
                   (chips.length ? '<span class="tx-chips">' + chips.join('') + '</span>' : '') + subParts.join('، ') +
                 '</div>' +
@@ -2754,6 +3063,7 @@
         document.getElementById('txEditId').value = '';
         document.getElementById('txSheetTitle').textContent = 'تکرار تراکنش برای امروز';
         document.getElementById('txSubmitBtn').textContent = 'ثبت';
+        if (typeof populateTxClientSelect === 'function') populateTxClientSelect(t.client || '');
         setTxType(t.type, t.category);
         document.getElementById('txAccount').value = t.type === 'هزینه' ? t.fromAccount : t.toAccount;
         setMoneyInput('txAmount', t.amount);
@@ -2777,8 +3087,12 @@
       const dayRaw = parseInt(toEn(normFa((document.getElementById('cfgSalaryDay') || {}).value || '')), 10);
       const payDay = (dayRaw >= 1 && dayRaw <= 30) ? dayRaw : 0;
       const brand = ((document.getElementById('cfgBrandName') || {}).value || '').trim();
+      const defHolder = ((document.getElementById('cfgDefaultCardHolder') || {}).value || '').trim();
+      if (defHolder) localStorage.setItem(DEFAULT_HOLDER_KEY, defHolder); else localStorage.removeItem(DEFAULT_HOLDER_KEY);
+      const spendCap = parseNum((document.getElementById('cfgMonthlySpendCap') || {}).value || '');
+      const savingsTarget = parseNum((document.getElementById('cfgMonthlySavingsTarget') || {}).value || '');
       try {
-        localStorage.setItem('cutkif_salary_cfg', JSON.stringify({ amount: amt, account: acc, payDay: payDay, note: 'حقوق ماهانه' }));
+        localStorage.setItem('cutkif_salary_cfg', JSON.stringify({ amount: amt, account: acc, payDay: payDay, note: 'حقوق ماهانه', monthlySpendCap: spendCap, monthlySavingsTarget: savingsTarget }));
         if (brand) localStorage.setItem('cutkif_brand_name', brand);
         else localStorage.removeItem('cutkif_brand_name');
       } catch (e) {}
@@ -2897,6 +3211,8 @@
     }
     function populateGeneralSettingsUI() {
       applyVoiceFabUI();
+      const swGreg = document.getElementById('swShowGregorian');
+      if (swGreg) swGreg.classList.toggle('on', isShowGregorianEnabled());
       const swSafe = document.getElementById('swSafeMode');
       if (swSafe) swSafe.classList.toggle('on', isSafeModeOn());
       const sw = document.getElementById('swStartPrivacy');
@@ -2908,6 +3224,13 @@
       if (salAmt) { if (sc.amount) setMoneyInput('cfgSalaryAmt', sc.amount); else salAmt.value = ''; }
       const salDay = document.getElementById('cfgSalaryDay');
       if (salDay) salDay.value = sc.payDay ? String(sc.payDay) : '';
+      const capEl = document.getElementById('cfgMonthlySpendCap');
+      if (capEl) { if (sc.monthlySpendCap) setMoneyInput('cfgMonthlySpendCap', sc.monthlySpendCap); else capEl.value = ''; }
+      const savEl = document.getElementById('cfgMonthlySavingsTarget');
+      if (savEl) { if (sc.monthlySavingsTarget) setMoneyInput('cfgMonthlySavingsTarget', sc.monthlySavingsTarget); else savEl.value = ''; }
+      if (typeof syncAccentColorUI === 'function') syncAccentColorUI();
+      const dhEl = document.getElementById('cfgDefaultCardHolder');
+      if (dhEl) dhEl.value = getDefaultCardHolder();
       const brEl = document.getElementById('cfgBrandName');
       if (brEl) { try { brEl.value = localStorage.getItem('cutkif_brand_name') || ''; } catch (e) { brEl.value = ''; } }
       const salAcc = document.getElementById('cfgSalaryAcc');
@@ -2964,10 +3287,10 @@
     const SUBS_KEY = 'cutkif_subs_v1';
     const FX_KEY = 'cutkif_fx_rates_v1';
 
-    function getSubs() { return lsGetArrayCached(SUBS_KEY); }
+    function getSubs() { return getActiveSectionArray(SUBS_KEY); }
     function saveSubs(arr) {
-      lsSetArrayCached(SUBS_KEY, arr);
-      queueCloudExtrasSync('subscriptions', arr);
+      const full = saveMergedSectionArray(SUBS_KEY, arr);
+      queueCloudExtrasSync('subscriptions', full);
       if (typeof renderWalletSubsPane === 'function') renderWalletSubsPane();
       if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
     }
@@ -3535,22 +3858,128 @@
       }
     }
 
+    function getSpendableLockedTotal() {
+      let sum = 0;
+      (state.accounts || []).filter(a => !a.archived && isCardIncludedInDaily(a)).forEach(a => {
+        sum += getLockedForCard(a.name);
+      });
+      return sum;
+    }
+
+    function getUpcomingUnlockedUntil(targetDateStr) {
+      const today = todayJalali();
+      const tEnd = jalaliToApproxDays(targetDateStr) || 9999999;
+      let total = 0;
+      const curM = monthKeyFromDate(today);
+      // 1. اقساط پرداخت‌نشده و قفل‌نشده که تا روز هدف سررسید دارند
+      getLockedBills().forEach(b => {
+        if (b.locked !== false || billIsFinished(b)) return;
+        const inf = billDueInfo(b);
+        if (inf && !inf.paid && inf.dueDate) {
+          const dd = jalaliToApproxDays(inf.dueDate);
+          if (dd && dd <= tEnd) total += (Number(b.amount) || 0);
+        }
+      });
+      // 2. اشتراک‌های شخصی فعال و قفل‌نشده که این ماه پرداخت نشده‌اند و تا روز هدف سررسید دارند
+      const pToday = parseJalaliParts(today) || [1405, 1, 1];
+      getSubs().forEach(s => {
+        if (s.active === false || s.companyCovered || s.locked || subMonthEntry(s, curM)) return;
+        const rDay = Math.min(jalaliMonthDays(pToday[0], pToday[1]), Math.max(1, Number(s.renewDay) || 1));
+        const rDate = pToday[0] + '/' + String(pToday[1]).padStart(2, '0') + '/' + String(rDay).padStart(2, '0');
+        const dd = jalaliToApproxDays(rDate);
+        if (dd && dd <= tEnd) total += subAmountToToman(s);
+      });
+      // 3. یادآورهای مبلغ‌دار باز و قفل‌نشده تا روز هدف (غیرتکراری با اقساط)
+      getReminders().forEach(r => {
+        if (r.done || r.locked || !(Number(r.amount) > 0) || !r.dueDate || remMergedIntoBill(r)) return;
+        const dd = jalaliToApproxDays(r.dueDate);
+        if (dd && dd <= tEnd) total += (Number(r.amount) || 0);
+      });
+      return total;
+    }
+
     function computeDailyAllowance() {
-      const p = parseJalaliParts(todayJalali()) || [1405, 1, 1];
+      const today = todayJalali();
+      const p = parseJalaliParts(today) || [1405, 1, 1];
       const sc = getSalaryConfig();
       const payDay = sc && sc.payDay >= 1 && sc.payDay <= 30 ? Number(sc.payDay) : 0;
       const mDays = jalaliMonthDays(p[0], p[1]);
       let daysLeft = Math.max(1, mDays - p[2] + 1);
       let targetLbl = 'تا پایان ماه';
+      let cycleStart = p[0] + '/' + String(p[1]).padStart(2, '0') + '/01';
+      let cycleEnd = p[0] + '/' + String(p[1]).padStart(2, '0') + '/' + String(mDays).padStart(2, '0');
+      let cycleDaysTotal = mDays;
+      let cycleDaysPassed = p[2];
+
       if (payDay > 0) {
-        if (payDay > p[2]) daysLeft = payDay - p[2];
-        else daysLeft = Math.max(1, (mDays - p[2]) + payDay);
+        if (payDay > p[2]) {
+          const prevM = p[1] === 1 ? 12 : (p[1] - 1);
+          const prevY = p[1] === 1 ? (p[0] - 1) : p[0];
+          const prevDays = jalaliMonthDays(prevY, prevM);
+          const sDay = Math.min(prevDays, payDay);
+          cycleStart = prevY + '/' + String(prevM).padStart(2, '0') + '/' + String(sDay).padStart(2, '0');
+          cycleEnd = p[0] + '/' + String(p[1]).padStart(2, '0') + '/' + String(Math.min(mDays, payDay)).padStart(2, '0');
+          daysLeft = Math.max(1, payDay - p[2]);
+          cycleDaysPassed = Math.max(1, (prevDays - sDay) + p[2]);
+          cycleDaysTotal = Math.max(1, cycleDaysPassed + daysLeft);
+        } else {
+          const nextM = p[1] === 12 ? 1 : (p[1] + 1);
+          const nextY = p[1] === 12 ? (p[0] + 1) : p[0];
+          const nextDays = jalaliMonthDays(nextY, nextM);
+          const eDay = Math.min(nextDays, payDay);
+          cycleStart = p[0] + '/' + String(p[1]).padStart(2, '0') + '/' + String(Math.min(mDays, payDay)).padStart(2, '0');
+          cycleEnd = nextY + '/' + String(nextM).padStart(2, '0') + '/' + String(eDay).padStart(2, '0');
+          daysLeft = Math.max(1, (mDays - p[2]) + eDay);
+          cycleDaysPassed = Math.max(1, p[2] - payDay + 1);
+          cycleDaysTotal = Math.max(1, cycleDaysPassed + daysLeft - 1);
+        }
         targetLbl = 'تا حقوق بعدی (روز ' + toFa(payDay) + ')';
       }
-      const totalBal = getActiveTotalBalance();
-      const spendable = Math.max(0, totalBal - getTotalLockedThisMonth());
-      const daily = Math.floor(spendable / daysLeft);
-      return { daily: daily, daysLeft: daysLeft, spendable: spendable, targetLbl: targetLbl };
+
+      const baseBal = getSpendableBaseBalance();
+      const lockedOnSpendable = getSpendableLockedTotal();
+      const upcomingUnlocked = getUpcomingUnlockedUntil(cycleEnd);
+      const savingsTarget = Math.max(0, Number(sc && sc.monthlySavingsTarget) || 0);
+      const spendCap = Math.max(0, Number(sc && sc.monthlySpendCap) || 0);
+      const spendableAfterSavings = Math.max(0, baseBal - lockedOnSpendable - upcomingUnlocked - savingsTarget);
+
+      const dailyAccSet = new Set((state.accounts || []).filter(a => !a.archived && isCardIncludedInDaily(a)).map(a => a.name));
+      const isDailyTx = x => (x.type === 'هزینه' ? (!x.fromAccount || dailyAccSet.has(x.fromAccount)) : (!x.toAccount || dailyAccSet.has(x.toAccount)));
+      const todayTxs = (state.transactions || []).filter(x => x.date === today && isDailyTx(x));
+      const todaySpent = netExpenseOf(todayTxs);
+
+      const cycleTxs = (state.transactions || []).filter(x => {
+        const dt = normalizeDateStr(x.date);
+        return dt && dt >= cycleStart && dt <= today && isDailyTx(x);
+      });
+      const cycleSpent = netExpenseOf(cycleTxs);
+      const cycleSpentBeforeToday = Math.max(0, cycleSpent - todaySpent);
+      const capRemaining = spendCap > 0 ? Math.max(0, spendCap - cycleSpent) : 0;
+      const capRemainingStart = spendCap > 0 ? Math.max(0, spendCap - cycleSpentBeforeToday) : 0;
+      const spendable = spendCap > 0 ? Math.min(spendableAfterSavings, capRemaining) : spendableAfterSavings;
+      const poolStartOfDay = spendCap > 0
+        ? Math.min(spendableAfterSavings + todaySpent, capRemainingStart)
+        : (spendableAfterSavings + todaySpent);
+      const dailyQuota = Math.max(0, Math.floor(poolStartOfDay / daysLeft));
+      const todayRemaining = dailyQuota - todaySpent;
+
+      return {
+        daily: dailyQuota,
+        remaining: todayRemaining,
+        todaySpent: todaySpent,
+        daysLeft: daysLeft,
+        spendable: spendable,
+        upcomingUnlocked: upcomingUnlocked,
+        savingsTarget: savingsTarget,
+        spendCap: spendCap,
+        cycleSpent: cycleSpent,
+        capRemaining: capRemaining,
+        targetLbl: targetLbl,
+        cycleStart: cycleStart,
+        cycleEnd: cycleEnd,
+        cycleDaysTotal: cycleDaysTotal,
+        cycleDaysPassed: cycleDaysPassed
+      };
     }
     function renderMonthlyBillsReportCard() {
       const box = document.getElementById('monthlyBillsReportCard');
@@ -3606,10 +4035,10 @@
     const DEBTS_KEY = 'cutkif_debts_v1';
     let filterTxBucket = '';
 
-    function getDebts() { return lsGetArrayCached(DEBTS_KEY); }
+    function getDebts() { return getActiveSectionArray(DEBTS_KEY); }
     function saveDebts(arr) {
-      lsSetArrayCached(DEBTS_KEY, arr);
-      queueCloudExtrasSync('debts', arr);
+      const full = saveMergedSectionArray(DEBTS_KEY, arr);
+      queueCloudExtrasSync('debts', full);
       if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
     }
     function updateDebtCardWrap() {
@@ -3635,18 +4064,38 @@
       document.querySelectorAll('#debtCardModePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
       updateDebtCardWrap();
     }
-    function openDebtModal() {
+    function openDebtModal(editId) {
       const sel = document.getElementById('debtCard');
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
       if (sel) sel.innerHTML = accs.map(a => '<option value="' + escapeHtml(a.name) + '">' + escapeHtml(a.name) + '</option>').join('');
-      document.getElementById('debtEditId').value = '';
-      document.getElementById('debtPerson').value = '';
-      document.getElementById('debtAmount').value = '';
-      document.getElementById('debtNotes').value = '';
-      const dd = document.getElementById('debtDueDate'); if (dd) dd.value = '';
-      const dl = document.getElementById('debtLocked'); if (dl) dl.checked = false;
-      setDebtType('owed_to_me');
-      setDebtCardMode('apply');
+      const modeWrap = document.getElementById('debtCardModeWrap');
+      const titleEl = document.getElementById('debtSheetTitle');
+      const existing = editId ? getDebts().find(x => x.id === editId) : null;
+      if (existing) {
+        document.getElementById('debtEditId').value = existing.id;
+        document.getElementById('debtPerson').value = existing.person || '';
+        setMoneyInput('debtAmount', existing.amount || 0);
+        document.getElementById('debtNotes').value = existing.notes || '';
+        const dd = document.getElementById('debtDueDate'); if (dd) dd.value = existing.dueDate || '';
+        setDebtType(existing.type || 'owed_to_me');
+        const dl = document.getElementById('debtLocked'); if (dl) dl.checked = (existing.type === 'owed_by_me') && !!existing.locked;
+        if (sel && existing.card) sel.value = existing.card;
+        setDebtCardMode('existing');
+        if (modeWrap) modeWrap.style.display = 'none';
+        if (titleEl) titleEl.textContent = 'ویرایش قرض یا دنگ شخصی';
+        updateDebtCardWrap();
+      } else {
+        document.getElementById('debtEditId').value = '';
+        document.getElementById('debtPerson').value = '';
+        document.getElementById('debtAmount').value = '';
+        document.getElementById('debtNotes').value = '';
+        const dd = document.getElementById('debtDueDate'); if (dd) dd.value = '';
+        const dl = document.getElementById('debtLocked'); if (dl) dl.checked = false;
+        setDebtType('owed_to_me');
+        setDebtCardMode('apply');
+        if (modeWrap) modeWrap.style.display = '';
+        if (titleEl) titleEl.textContent = 'ثبت قرض یا دنگ شخصی';
+      }
       openSheet('debtSheet');
     }
     function toggleDebtLock(id) {
@@ -3662,19 +4111,33 @@
     }
     function submitDebt(e) {
       e.preventDefault();
+      const editId = (document.getElementById('debtEditId') || {}).value || '';
       const type = document.getElementById('debtType').value || 'owed_to_me';
       const person = document.getElementById('debtPerson').value.trim();
       const amount = parseNum(document.getElementById('debtAmount').value);
       const cardMode = document.getElementById('debtCardMode').value || 'apply';
       const locked = type === 'owed_by_me' && !!(document.getElementById('debtLocked') && document.getElementById('debtLocked').checked);
       const selectedCard = (document.getElementById('debtCard') || {}).value || '';
-      const card = (cardMode === 'apply' || locked) ? selectedCard : '';
+      const card = (cardMode === 'apply' || locked || editId) ? selectedCard : '';
       const dueRaw = (document.getElementById('debtDueDate') || {}).value || '';
       const dueDate = dueRaw.trim() ? normalizeDateStr(dueRaw, true) : '';
       if (dueRaw.trim() && !dueDate) return showToast('فرمت تاریخ سررسید معتبر نیست (YYYY/MM/DD)');
       const notes = document.getElementById('debtNotes').value.trim();
       if (!person || amount <= 0) return;
       const list = getDebts();
+      if (editId) {
+        const idx = list.findIndex(x => x.id === editId);
+        if (idx >= 0) {
+          list[idx] = Object.assign({}, list[idx], { type, person, amount, card: locked ? selectedCard : (list[idx].card || selectedCard), dueDate, locked, notes });
+          saveDebts(list);
+          closeSheet('debtSheet');
+          renderHome();
+          renderHomeDueBanner();
+          renderWalletPlanPane();
+          showToast('قرض / دنگ ویرایش شد');
+          return;
+        }
+      }
       const id = genId('db');
       list.unshift({ id, type, person, amount, card, dueDate, locked, date: todayJalali(), notes, settled: false });
       saveDebts(list);
@@ -3740,13 +4203,18 @@
       const m = mode === 'box' ? 'box' : 'card';
       const inp = document.getElementById('goalMode'); if (inp) inp.value = m;
       document.querySelectorAll('#goalModePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === m));
-      const cWrap = document.getElementById('goalCardWrap'); if (cWrap) cWrap.style.display = m === 'card' ? '' : 'none';
+      const cWrap = document.getElementById('goalCardWrap'); if (cWrap) cWrap.style.display = '';
       const bWrap = document.getElementById('goalBoxSavedWrap'); if (bWrap) bWrap.style.display = m === 'box' ? '' : 'none';
       const lRow = document.getElementById('goalLockRow');
-      const lChk = document.getElementById('goalLocked');
-      if (lRow) lRow.style.display = m === 'card' ? '' : 'none';
-      if (lChk && m === 'box') lChk.checked = false;
+      if (lRow) lRow.style.display = '';
       updateGoalLockAmtWrap();
+    }
+    function setGoalLockBasis(val) {
+      const b = val === 'saved' ? 'saved' : 'target';
+      const inp = document.getElementById('goalLockBasis'); if (inp) inp.value = b;
+      document.querySelectorAll('#goalLockBasisPills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === b));
+      const cw = document.getElementById('goalLockCustomWrap');
+      if (cw) cw.style.display = b === 'saved' ? '' : 'none';
     }
     function updateGoalLockAmtWrap() {
       const w = document.getElementById('goalLockAmtWrap');
@@ -3757,10 +4225,14 @@
     function toggleGoalLock(id) {
       const list = getGoals();
       const g = list.find(x => x.id === id);
-      if (!g || g.mode === 'box') return;
+      if (!g) return;
       g.locked = !g.locked;
+      if (g.locked && (!g.card || g.card === 'باکس بلوبانک' || !isCardActiveName(g.card))) {
+        g.card = resolveActiveCardName('');
+      }
       saveGoals(list);
       renderGoalsList();
+      renderWalletPlanPane();
       renderHome();
       showToast(g.locked ? ('هدف «' + g.title + '» روی کارت قفل شد') : ('قفل هدف «' + g.title + '» برداشته شد'));
     }
@@ -3961,6 +4433,7 @@
       const sw = document.getElementById('swSafeMode');
       if (sw) sw.classList.toggle('on', on);
       renderHome();
+      requestAnimationFrame(() => syncSegmentedGlass(document.getElementById('btnSafeToggle')));
     }
 
     function setWalletSubTab(tab) {
@@ -4101,8 +4574,8 @@
             const left = Math.max(0, target - alloc);
             return '<div class="goal-card">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-                '<div><div style="font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + escapeHtml(g.title) + (!isBox && g.locked ? '<span class="sub-partial-pill">قفل: ' + maskAmt(fmtCompact(goalLockWant(g))) + ' ت</span>' : '') + '</div><div style="font-size:11px;color:var(--muted);">' + (isBox ? 'باکس بلوبانک (مبلغ جداگانه)' : ('متصل به کارت ' + escapeHtml(g.card))) + '</div></div>' +
-                '<div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;font-weight:700;color:var(--primary);">' + toFa(pct) + '٪</span>' + (!isBox ? '<button type="button" class="mini-btn" onclick="toggleGoalLock(\'' + escJsAttr(g.id) + '\')">' + (g.locked ? 'باز کردن قفل' : 'قفل') + '</button>' : '') + '<button type="button" class="mini-btn" onclick="editGoal(\'' + escJsAttr(g.id) + '\')">ویرایش</button><button type="button" class="mini-btn" onclick="deleteGoal(\'' + escJsAttr(g.id) + '\')">حذف</button></div>' +
+                '<div><div style="font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + escapeHtml(g.title) + (g.locked ? '<span class="sub-partial-pill">قفل: ' + maskAmt(fmtCompact(goalLockWant(g))) + ' ت</span>' : '') + '</div><div style="font-size:11px;color:var(--muted);">' + (isBox ? 'باکس بلوبانک (مبلغ جداگانه)' : ('متصل به کارت ' + escapeHtml(g.card))) + '</div></div>' +
+                '<div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;font-weight:700;color:var(--primary);">' + toFa(pct) + '٪</span>' + '<button type="button" class="mini-btn" onclick="toggleGoalLock(\'' + escJsAttr(g.id) + '\')">' + (g.locked ? 'باز کردن قفل' : 'قفل') + '</button>' + '<button type="button" class="mini-btn" onclick="editGoal(\'' + escJsAttr(g.id) + '\')">ویرایش</button><button type="button" class="mini-btn" onclick="deleteGoal(\'' + escJsAttr(g.id) + '\')">حذف</button></div>' +
               '</div>' +
               '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pct + '%"></div></div>' +
               '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">' +
@@ -4170,7 +4643,7 @@
               '<div class="fintech-item-foot">' +
                 '<div class="fintech-item-acts">' +
                   '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="settleDebt(\'' + escJsAttr(d.id) + '\')">تسویه شد</button>' +
-                  (!isLend ? '<button type="button" class="mini-btn" onclick="toggleDebtLock(\'' + escJsAttr(d.id) + '\')">' + (d.locked ? 'برداشتن قفل' : 'قفل روی کارت') + '</button>' : '') +
+                  '<button type="button" class="mini-btn" onclick="openDebtModal(\'' + escJsAttr(d.id) + '\')">ویرایش</button>' +
                 '</div>' +
                 '<div class="fintech-item-acts">' +
                   '<button type="button" class="mini-btn del" onclick="deleteDebt(\'' + escJsAttr(d.id) + '\')">حذف</button>' +
@@ -4371,7 +4844,13 @@
       const gridEl = document.getElementById('mcalGrid');
       const detEl = document.getElementById('mcalDayDetails');
       if (!gridEl) return;
-      if (titleEl) titleEl.textContent = (JALALI_MONTHS[mcalMonth - 1] || '') + ' ' + toFa(mcalYear);
+      const showGreg = isShowGregorianEnabled();
+      if (titleEl) {
+        const jTit = (JALALI_MONTHS[mcalMonth - 1] || '') + ' ' + toFa(mcalYear);
+        titleEl.innerHTML = showGreg
+          ? ('<span>' + jTit + '</span><span class="mcal-greg-range">' + gregorianRangeLabelForJalaliMonth(mcalYear, mcalMonth) + '</span>')
+          : jTit;
+      }
 
       const todayP = parseJalaliParts(todayJalali()) || [0, 0, 0];
       const totalDays = jalaliMonthDays(mcalYear, mcalMonth);
@@ -4386,17 +4865,29 @@
         const ev = getMiniCalEventsForDay(mcalYear, mcalMonth, d);
         const isToday = (mcalYear === todayP[0] && mcalMonth === todayP[1] && d === todayP[2]);
         const isSel = (d === mcalSelectedDay);
+        const holName = typeof getIranHoliday === 'function' ? getIranHoliday(mcalYear, mcalMonth, d) : '';
+        const isHol = !!holName;
         const dots =
           (ev.bills.length ? '<span class="mcal-dot bill"></span>' : '') +
           (ev.tasks.length ? '<span class="mcal-dot task"></span>' : '') +
-          (ev.txs.length ? '<span class="mcal-dot tx"></span>' : '');
-        cells += '<button type="button" class="mcal-cell' + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '" onclick="selectMiniCalDay(' + d + ')"><span>' + toFa(d) + '</span><span class="mcal-dots">' + dots + '</span></button>';
+          (ev.txs.length ? '<span class="mcal-dot tx"></span>' : '') +
+          (isHol && holName !== 'جمعه' ? '<span class="mcal-dot hol"></span>' : '');
+        let gSub = '';
+        if (showGreg) {
+          const [, ggm, ggd] = jalaliToGregorian(mcalYear, mcalMonth, d);
+          const gLbl = ggd === 1 ? ('1 ' + (GREG_MONTHS_SHORT[ggm - 1] || '')) : String(ggd);
+          gSub = '<span class="mcal-greg">' + gLbl + '</span>';
+        }
+        cells += '<button type="button" class="mcal-cell' + (showGreg ? ' has-greg' : '') + (isHol ? ' is-holiday' : '') + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '" title="' + escapeHtml(holName || '') + '" onclick="selectMiniCalDay(' + d + ')"><span>' + toFa(d) + '</span><span class="mcal-dots">' + dots + '</span>' + gSub + '</button>';
       }
       gridEl.innerHTML = wkHeaders + cells;
 
       if (detEl) {
         const selEv = getMiniCalEventsForDay(mcalYear, mcalMonth, mcalSelectedDay);
-        const selTitle = toFa(mcalSelectedDay) + ' ' + (JALALI_MONTHS[mcalMonth - 1] || '') + ' ' + toFa(mcalYear);
+        const [sgy, sgm, sgd] = jalaliToGregorian(mcalYear, mcalMonth, mcalSelectedDay);
+        const selTitle = (showGreg ? (jalaliWeekdayName(mcalYear, mcalMonth, mcalSelectedDay) + ' ') : '') +
+          toFa(mcalSelectedDay) + ' ' + (JALALI_MONTHS[mcalMonth - 1] || '') + ' ' + toFa(mcalYear) +
+          (showGreg ? ('، ' + formatGregorianDayShort(sgy, sgm, sgd)) : '');
         const rows = [];
         const mcalRow = (badgeTxt, badgeCol, titleTxt, amtHtml) => (
           '<div class="row-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;">' +
@@ -4445,7 +4936,12 @@
           const sign = isReimbTx ? '↺ ' : (tx.type === 'درآمد' ? '+' : (tx.type === 'انتقال' ? '⇄ ' : '−'));
           rows.push(mcalRow(lbl, col, tx.notes || tx.category, '<strong style="font-size:12px;white-space:nowrap;color:' + col + ';">' + sign + maskAmt(fmt(tx.amount)) + ' ت</strong>'));
         });
-        detEl.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted);">رویدادهای ' + selTitle + '</div>' +
+        const selHol = typeof getIranHoliday === 'function' ? getIranHoliday(mcalYear, mcalMonth, mcalSelectedDay) : '';
+        const holBadge = selHol ? (' <span class="mcal-hol-pill">' + escapeHtml(selHol) + '</span>') : '';
+        const holBillWarn = (selHol && selEv.bills.some(b => !b.isPaid))
+          ? '<div class="mcal-hol-warn">سررسید قسط یا اشتراک در روز تعطیل رسمی افتاده است؛ بهتر است یک روز زودتر پرداخت کنی.</div>'
+          : '';
+        detEl.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>رویدادهای ' + selTitle + '</span>' + holBadge + '</div>' + holBillWarn +
           (rows.length ? '<div class="tx-group-box">' + rows.join('') + '</div>' : '<div class="card empty-state" style="padding:12px;font-size:12px;">موردی برای این روز ثبت نشده است.</div>');
       }
     }
@@ -4466,6 +4962,17 @@
       if (v >= 1e9) return sign + one(v / 1e9) + ' میلیارد';
       if (v >= 1e6) return sign + one(v / 1e6) + ' میلیون';
       if (v >= 1e4) return sign + toFa(Math.round(v / 1e3)) + ' هزار';
+      return sign + fmt(v);
+    }
+    function fmtShortToman(n) {
+      const num = Number(n) || 0, v = Math.abs(num), sign = num < 0 ? '−' : '';
+      const one = x => {
+        const r = Math.round(x * 10) / 10;
+        return toFa((r % 1 === 0 ? String(Math.round(r)) : String(r)).replace('.', '٫'));
+      };
+      if (v >= 1e9) return sign + one(v / 1e9) + ' م‌د';
+      if (v >= 1e6) return sign + one(v / 1e6) + ' م';
+      if (v >= 1e3) return sign + toFa(Math.round(v / 1e3)) + ' ه';
       return sign + fmt(v);
     }
     function cardDigits(num) { return toEn(String(num || '')).replace(/\D/g, ''); }
@@ -4683,6 +5190,7 @@
 
     function renderHome() {
       renderHeaderTodayDate();
+      if (typeof renderMorningBrief === 'function') renderMorningBrief();
       renderHomeDueBanner();
       const visibleAccs = state.accounts.filter(a => !a.archived);
       const cards = getOrderedCards(visibleAccs);
@@ -4723,40 +5231,59 @@
       const da = computeDailyAllowance();
       const rBar = document.getElementById('heroRhythmBar');
       if (rBar) {
-        const _tp = parseJalaliParts(todayJalali()) || [1405, 1, 15];
-        const _dayPct = Math.min(100, Math.max(4, Math.round(((_tp[2] || 15) / 30) * 100)));
-        const _basePool = mInc > 0 ? mInc : Math.max(0, da.spendable + mExp);
-        const _spendPct = _basePool > 0 ? Math.min(100, Math.round((mExp / _basePool) * 100)) : (mExp > 0 ? 100 : 0);
-        const _isWarn = da.spendable <= 0 || (_spendPct > _dayPct + 12 && mExp > 0);
+        const cStartD = jalaliToApproxDays(da.cycleStart) || 0;
+        const cEndD = jalaliToApproxDays(da.cycleEnd) || 9999999;
+        const cycTxs = (state.transactions || []).filter(x => {
+          const d = jalaliToApproxDays(x.date);
+          return d && d >= cStartD && d <= cEndD;
+        });
+        const cycInc = realIncomeOf(cycTxs);
+        const cycExp = netExpenseOf(cycTxs);
+        const timePct = Math.min(100, Math.max(2, Math.round((da.cycleDaysPassed / Math.max(1, da.cycleDaysTotal)) * 100)));
+        const basePool = cycInc > 0 ? cycInc : Math.max(0, da.spendable + cycExp);
+        const spendPct = basePool > 0 ? Math.min(100, Math.round((cycExp / basePool) * 100)) : (cycExp > 0 ? 100 : 0);
+        const dotCls = (da.spendable <= 0 || spendPct > timePct + 12) ? ' danger' : (spendPct > timePct ? ' amber' : '');
+        const rhythmCaption = (cycExp === 0)
+          ? ('شروع دوره — ' + toFa(timePct) + '٪ زمان گذشته')
+          : (spendPct <= timePct
+              ? ('طبق برنامه — ' + toFa(spendPct) + '٪ پول این دوره رفته، ' + toFa(timePct) + '٪ دوره گذشته')
+              : (toFa(spendPct) + '٪ پول این دوره رفته، ' + toFa(timePct) + '٪ دوره گذشته'));
         rBar.innerHTML =
-          '<div class="hero-rhythm-head">' +
-            '<span>ریتم مصرف ماه</span>' +
-            '<span>' + toFa(da.daysLeft) + ' روز مانده</span>' +
-          '</div>' +
-          '<div class="hero-rhythm-track" title="ریتم مصرف نسبت به گذر ماه">' +
-            '<div class="hero-rhythm-fill' + (_isWarn ? ' warn' : '') + '" style="width:' + _spendPct + '%;"></div>' +
-            '<div class="hero-rhythm-marker" style="right:' + _dayPct + '%;"></div>' +
+          '<div class="hero-rhythm-head"><span>' + rhythmCaption + '</span></div>' +
+          '<div class="hero-rhythm-track v70-grad" title="ریتم مصرف نسبت به گذر دوره">' +
+            '<div class="hero-rhythm-marker" style="right:' + timePct + '%;"></div>' +
+            '<div class="hero-rhythm-dot' + dotCls + '" style="right:' + spendPct + '%;"></div>' +
           '</div>';
       }
       const tAmt = document.getElementById('heroTodayAmt');
       if (tAmt) {
-        tAmt.innerHTML = maskAmt(fmt(da.daily)) + ' <span class="hero-unit">تومان</span>';
-        tAmt.classList.toggle('is-zero', da.daily <= 0);
+        const isOverToday = da.remaining < 0;
+        const showNum = isOverToday ? Math.abs(da.remaining) : da.remaining;
+        tAmt.innerHTML = maskAmt(fmt(showNum)) + ' <span class="hero-unit">تومان</span>';
+        tAmt.classList.toggle('is-zero', isOverToday || da.daily <= 0);
       }
       const dBar = document.getElementById('heroDailyBudgetBar');
       const dVal = document.getElementById('heroDailyBudgetVal');
       if (dBar && dVal) {
-        dVal.textContent = maskAmt(fmt(da.daily)) + ' تومان';
-        dBar.classList.toggle('over', cards.length > 0 && da.spendable <= 0);
-        dBar.classList.toggle('tight', cards.length > 0 && da.spendable > 0 && da.daily < 200000);
+        dVal.textContent = maskAmt(fmt(Math.max(0, da.remaining))) + ' تومان';
+        dBar.classList.toggle('over', cards.length > 0 && (da.spendable <= 0 || da.remaining < 0));
+        dBar.classList.toggle('tight', cards.length > 0 && da.spendable > 0 && da.remaining >= 0 && da.daily < 200000);
       }
       if (typeof renderHomeOnboarding === 'function') renderHomeOnboarding();
       const tSub = document.getElementById('heroTodaySub');
-      if (tSub) tSub.textContent = !cards.length
-        ? 'برای محاسبه، اول کارت‌هایت را اضافه کن'
-        : (da.spendable > 0
-          ? (toFa(da.daysLeft) + ' روز ' + (da.targetLbl || 'تا پایان ماه') + '، ' + maskAmt(fmtCompact(da.spendable)) + ' تومان قابل خرج')
-          : 'فعلاً موجودی آزاد نداری؛ قفل‌شده‌ها از موجودی بیشتر است');
+      if (tSub) {
+        if (!cards.length) {
+          tSub.textContent = 'برای محاسبه، اول کارت‌هایت را اضافه کن';
+        } else if (da.remaining < 0) {
+          tSub.textContent = maskAmt(fmt(Math.abs(da.remaining))) + ' تومان بیشتر از سهم ' + maskAmt(fmtCompact(da.daily)) + ' تومانی امروز';
+        } else if (da.todaySpent > 0) {
+          tSub.textContent = 'از سهم ' + maskAmt(fmt(da.daily)) + ' تومانی امروز';
+        } else if (da.spendable > 0) {
+          tSub.textContent = 'سهم امروز از ' + maskAmt(fmtCompact(da.spendable)) + ' تومان قابل خرج';
+        } else {
+          tSub.textContent = 'فعلاً موجودی آزاد نداری؛ قفل‌ها و سررسیدها از موجودی بیشتر است';
+        }
+      }
 
       const cardsBox = document.getElementById('bankCardsList');
       cardsBox.innerHTML = !cards.length
@@ -4774,13 +5301,14 @@
             : '';
           const pill = lk > 0
             ? (cDef > 0
-                ? '<div class="lock-pill def">کسری ' + maskAmt(fmt(cDef)) + '</div>'
-                : '<div class="lock-pill">قفل ' + maskAmt(fmt(lk)) + '</div>')
+                ? '<div class="lock-pill def">کسری ' + maskAmt(fmtShortToman(cDef)) + '</div>'
+                : '<div class="lock-pill">قفل ' + maskAmt(fmtShortToman(lk)) + '</div>')
             : '';
           const _cHex = getCardColorsMap()[a.name] || '';
           const _cCls = _cHex ? (isLightHexColor(_cHex) ? 'bank-dark-text' : 'bank-light-text') : cardThemeClass(a.name, a.cardNumber);
           const _cStyle = _cHex ? (' style="--card-bg:' + escapeHtml(_cHex) + ';"') : '';
           return '<div class="bank-card ' + _cCls + '"' + _cStyle + ' onclick="openBankCardSheet(\'' + idJs + '\')">' +
+            bankWatermarkSvg(a.name, a.cardNumber) +
             '<div class="bank-card-top">' +
               '<div class="bank-id-row">' + bankBadgeSvg(a.name, a.cardNumber) + '<div class="bank-name">' + escapeHtml(a.name) + '</div>' +
                 (a.type === 'باکس بلو' ? '<span class="bank-tag">باکس</span>' : '') + '</div>' +
@@ -5369,6 +5897,8 @@
       document.getElementById('txType').value = val;
       document.querySelectorAll('#txTypePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
       document.getElementById('txAccLbl').textContent = val === 'هزینه' ? 'برداشت از کارت' : 'واریز به کارت';
+      const cw = document.getElementById('txClientWrap');
+      if (cw) cw.style.display = (val === 'هزینه' && !document.body.classList.contains('model-finance') && (state.clients || []).length > 0) ? '' : 'none';
       const cats = (val === 'هزینه' ? getExpenseCats() : getIncomeCats()).slice();
       setTimeout(() => { if (typeof updateSalaryOvertimeHint === 'function') updateSalaryOvertimeHint(); }, 0);
       if (selectedCat && !cats.includes(selectedCat)) cats.push(selectedCat);
@@ -5626,7 +6156,7 @@
         id: editId || genId('tx'),
         date: date, type: type, category: document.getElementById('txCategory').value,
         fromAccount: type === 'هزینه' ? acc : '', toAccount: type === 'درآمد' ? acc : '',
-        client: existingTx ? (existingTx.client || '') : '', amount: amount, notes: txNotesVal
+        client: (type === 'هزینه' && document.getElementById('txClient')) ? (document.getElementById('txClient').value || '') : (existingTx ? (existingTx.client || '') : ''), amount: amount, notes: txNotesVal
       };
       if (type === 'هزینه' && payload.notes && (__txCatManualLock || (existingTx && existingTx.category !== payload.category))) learnVoiceCategory(payload.notes, payload.category);
       if (editId) {
@@ -5711,6 +6241,7 @@
         setMoneyInput('accInitial', editObj.initialBalance || 0);
         document.getElementById('accCardNum').value = editObj.cardNumber || '';
         const ah = document.getElementById('accHolder'); if (ah) ah.value = getCardHoldersMap()[editObj.name] || '';
+        const ad = document.getElementById('accIncludeDaily'); if (ad) ad.checked = isCardIncludedInDaily(editObj);
         selectAccountColor(getCardColorsMap()[editObj.name] || '');
         document.getElementById('accNotes').value = editObj.notes || '';
         setAccType(editObj.type || 'کارت بانکی', true);
@@ -5718,6 +6249,7 @@
         document.getElementById('accArchiveBtn').style.display = 'block';
       } else {
         document.getElementById('accEditId').value = '';
+        const _adNew = document.getElementById('accIncludeDaily'); if (_adNew) _adNew.checked = true;
         document.getElementById('accName').value = '';
         document.getElementById('accInitial').value = '0';
         document.getElementById('accCardNum').value = '';
@@ -5761,6 +6293,8 @@
         setCardCustomColor(oldAccName, '');
       }
       setCardHolderName(name, holderVal);
+      const _incDailyEl = document.getElementById('accIncludeDaily');
+      if (_incDailyEl) setCardIncludedInDaily(name, !!_incDailyEl.checked);
       setCardCustomColor(name, colorVal);
       closeSheet('accountSheet');
       enqueueOp(editId ? 'updateAccount' : 'addAccount', payload, editId ? 'حساب ویرایش شد' : 'حساب اضافه شد');
@@ -5781,7 +6315,13 @@
         lbs.forEach(b => { if (b.card === oldAccName) { b.card = name; lc = true; } });
         if (lc) saveLockedBills(lbs);
         const gls = getGoals(); let gc = false;
-        gls.forEach(g => { if (g.mode !== 'box' && g.card === oldAccName) { g.card = name; gc = true; } });
+        gls.forEach(g => { if (g.card === oldAccName) { g.card = name; gc = true; } });
+        const _cdm = getCardDailyMap();
+        if (Object.prototype.hasOwnProperty.call(_cdm, oldAccName)) {
+          _cdm[name] = _cdm[oldAccName];
+          delete _cdm[oldAccName];
+          try { localStorage.setItem(CARD_DAILY_KEY, JSON.stringify(_cdm)); } catch (e) {}
+        }
         if (gc) saveGoals(gls);
         const dbs = getDebts(); let dc = false;
         dbs.forEach(d => { if (d.card === oldAccName) { d.card = name; dc = true; } });
@@ -5909,7 +6449,7 @@
 
     // تایمر ۶۰ ثانیه‌ای برای ارسال خودکار صف آفلاین
     setInterval(() => {
-      if (offlineQueue.length && navigator.onLine && !isSyncing) scheduleFlush();
+      if (document.visibilityState === 'visible' && offlineQueue.length && navigator.onLine && !isSyncing) scheduleFlush();
     }, 60000);
 
 
@@ -6041,10 +6581,10 @@
 
     // ==================== ۴. اقساط و یادآورهای سررسید ====================
     const REM_KEY = 'cutkif_reminders_v1';
-    function getReminders() { return lsGetArrayCached(REM_KEY); }
+    function getReminders() { return getActiveSectionArray(REM_KEY); }
     function saveReminders(arr) {
-      lsSetArrayCached(REM_KEY, arr);
-      queueCloudExtrasSync('reminders', arr);
+      const full = saveMergedSectionArray(REM_KEY, arr);
+      queueCloudExtrasSync('reminders', full);
     }
     function daysUntilJalali(dateStr) {
       const p = parseJalaliParts(dateStr);
@@ -6275,14 +6815,14 @@
       });
       getLockedBills().forEach(b => {
         const inf = billDueInfo(b);
-        if (!inf.paid && inf.daysLeft <= 2) alerts.push({ d: inf.daysLeft, title: (inf.daysLeft < 0 ? 'عقب‌افتاده: ' : 'سررسید ') + b.title, amount: (b.amount || 0) * inf.overdueMonths, act: "switchView('wallet'); setWalletSubTab('plan');" });
+        if (!inf.paid && inf.daysLeft <= 2) alerts.push({ d: inf.daysLeft, title: b.title, amount: (b.amount || 0) * inf.overdueMonths, act: "switchView('wallet'); setWalletSubTab('plan');" });
       });
       getDebts().filter(d => !d.settled && d.dueDate && daysUntilJalali(d.dueDate) <= 2).forEach(d => {
         alerts.push({ d: daysUntilJalali(d.dueDate), title: (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + d.person, amount: d.amount || 0, act: "switchView('wallet'); setWalletSubTab('plan');" });
       });
       if (!alerts.length) { el.innerHTML = ''; return; }
       alerts.sort((a, b) => a.d - b.d);
-      const whenOf = d => d < 0 ? (toFa(Math.abs(d)) + ' روز گذشته') : (d === 0 ? 'امروز' : (d === 1 ? 'فردا' : (toFa(d) + ' روز دیگر')));
+      const whenOf = d => d < 0 ? (toFa(Math.abs(d)) + ' روز عقب') : (d === 0 ? 'امروز' : (d === 1 ? 'فردا' : (toFa(d) + ' روز دیگر')));
       el.innerHTML =
         '<div class="due-strip-head"><span>سررسیدهای نزدیک</span><span>' + toFa(alerts.length) + ' مورد</span></div>' +
         '<div class="due-strip">' + alerts.map(a =>
@@ -6537,6 +7077,9 @@
       document.getElementById('aiPreviewList').innerHTML = '';
       document.getElementById('aiMicStatus').textContent = 'روی میکروفون بزن یا دستور بنویس';
       openSheet('aiVoiceSheet');
+      if (window.innerWidth >= 1024) {
+        setTimeout(() => { const inp = document.getElementById('aiInputText'); if (inp) inp.focus(); }, 80);
+      }
     }
     function setAiExample(txt) {
       document.getElementById('aiInputText').value = txt;
@@ -7905,11 +8448,22 @@
             '</select>'
           : '<input type="text" class="ai-edit-inp" value="' + escapeHtml(it.notes || it.title || '') + '" placeholder="توضیح" oninput="updateAiItemField(' + idx + ',\'' + (it.kind === 'work' ? 'title' : 'notes') + '\',this.value)" />';
 
+        const aiBadgeCls = (it.kind === 'tx' && it.type === 'درآمد') || it.kind === 'payment' ? 'inc'
+          : (it.kind === 'tx' || it.kind === 'undoLastTx' ? 'exp'
+          : (it.kind === 'lockedBill' || it.kind === 'reminder' || it.kind === 'sub' || it.kind === 'customLock' ? 'bill'
+          : (it.kind === 'work' || it.kind === 'deliverClient' || it.kind === 'deliverWork' ? 'work' : 'info')));
+        const aiAmtPreview = Number(it.amount) > 0 ? ('<span>' + fmt(it.amount) + ' ت</span>') : '';
+        const aiAccPreview = (accField && it[accField]) ? ('<span>' + escapeHtml(it[accField]) + '</span>') : '';
+        const aiDatePreview = (it.date || it.dueDate) ? ('<span>' + toFa(it.date || it.dueDate) + '</span>') : '';
+        const previewStrip = (aiAmtPreview || aiAccPreview || aiDatePreview)
+          ? '<div class="ai-preview-strip">' + [aiAmtPreview, aiAccPreview, aiDatePreview].filter(Boolean).join('<span class="ai-sep">·</span>') + '</div>'
+          : '';
         return '<div class="ai-item-card">' +
           '<div class="row-head">' +
-            '<span class="row-title">' + escapeHtml(kLbl) + '</span>' +
+            '<span class="ai-kind-badge ' + aiBadgeCls + '">' + escapeHtml(kLbl) + '</span>' +
             '<button type="button" class="mini-btn del" onclick="removeAiParsedItem(' + idx + ')">حذف</button>' +
           '</div>' +
+          previewStrip +
           '<div class="row-sub">' + escapeHtml(desc) + '</div>' +
           '<div class="ai-edit-row">' +
             '<input type="text" inputmode="numeric" dir="ltr" class="ai-edit-inp" value="' + (it.amount ? fmt(it.amount) : '') + '" placeholder="مبلغ (تومان)" oninput="formatMoneyInput(this); updateAiItemField(' + idx + ',\'amount\',this.value)" />' +
@@ -8147,13 +8701,116 @@
         customCats: getCustomCats(),
         fxRates: getFxRates(),
         brandName: getInvoiceBrandName(),
-        customLocks: getCustomLocks(),
+        customLocks: lsGetArrayCached(CUSTOM_LOCKS_KEY),
         archivedWorks: Array.from(getArchivedWorkSet()),
         cardHolders: getCardHoldersMap(),
+        defaultCardHolder: getDefaultCardHolder(),
+        cardDaily: getCardDailyMap(),
+        showGregorian: isShowGregorianEnabled(),
+        accentColor: getAccentColor(),
         cardColors: getCardColorsMap(),
         clientWorkModels: getClientWorkModelsMap(),
         voiceFab: isVoiceFabEnabled()
       }, (typeof v55ExtrasObj === 'function' ? v55ExtrasObj() : {}));
+    }
+
+    // ==================== v74 (B9): ادغام آیتم‌به‌آیتم همگام‌سازی ابری ====================
+    const TOMBSTONE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+    function itemContentSignature(it) {
+      if (!it || typeof it !== 'object') return '';
+      const keys = Object.keys(it).filter(k => k !== 'updatedAt' && k !== 'deleted').sort();
+      const clean = {};
+      keys.forEach(k => { clean[k] = it[k]; });
+      try { return JSON.stringify(clean); } catch (e) { return ''; }
+    }
+    function getActiveSectionArray(key) {
+      return lsGetArrayCached(key).filter(x => x && !x.deleted);
+    }
+    function saveMergedSectionArray(key, nextActiveArr) {
+      const now = Date.now();
+      const prevRaw = lsGetArrayCached(key);
+      const prevById = new Map();
+      prevRaw.forEach(x => { if (x && x.id) prevById.set(x.id, x); });
+      const nextIds = new Set();
+      const out = [];
+
+      (Array.isArray(nextActiveArr) ? nextActiveArr : []).forEach(rawItem => {
+        if (!rawItem || typeof rawItem !== 'object') return;
+        const item = Object.assign({}, rawItem);
+        if (!item.id) item.id = genId('it');
+        nextIds.add(item.id);
+        delete item.deleted;
+        const old = prevById.get(item.id);
+        if (!old || old.deleted || itemContentSignature(old) !== itemContentSignature(item)) {
+          item.updatedAt = now;
+        } else {
+          item.updatedAt = Number(old.updatedAt) || now;
+        }
+        out.push(item);
+      });
+
+      prevRaw.forEach(old => {
+        if (!old || !old.id || nextIds.has(old.id)) return;
+        if (!old.deleted) {
+          out.push(Object.assign({}, old, { deleted: true, updatedAt: now }));
+        } else {
+          const ts = Number(old.updatedAt) || 0;
+          if (!ts || (now - ts) < TOMBSTONE_TTL_MS) out.push(old);
+        }
+      });
+
+      lsSetArrayCached(key, out);
+      return out;
+    }
+    function mergeCloudSectionArrays(localRaw, serverRaw) {
+      const now = Date.now();
+      const locArr = Array.isArray(localRaw) ? localRaw : [];
+      const srvArr = Array.isArray(serverRaw) ? serverRaw : [];
+      const locMap = new Map();
+      const srvMap = new Map();
+      const order = [];
+      const seen = new Set();
+
+      const addKey = (id) => { if (id && !seen.has(id)) { seen.add(id); order.push(id); } };
+      srvArr.forEach(x => { if (x && x.id) { srvMap.set(x.id, x); addKey(x.id); } });
+      locArr.forEach(x => { if (x && x.id) { locMap.set(x.id, x); addKey(x.id); } });
+
+      let needsUpload = false;
+      const merged = [];
+
+      order.forEach(id => {
+        const loc = locMap.get(id);
+        const srv = srvMap.get(id);
+        let winner = null;
+        if (loc && !srv) {
+          winner = loc;
+          needsUpload = true;
+        } else if (srv && !loc) {
+          winner = srv;
+        } else if (loc && srv) {
+          const locTs = Number(loc.updatedAt) || 0;
+          const srvTs = Number(srv.updatedAt) || 0;
+          if (locTs > srvTs) {
+            winner = loc;
+            needsUpload = true;
+          } else if (srvTs > locTs) {
+            winner = srv;
+          } else {
+            if (!!loc.deleted !== !!srv.deleted) {
+              winner = loc.deleted ? loc : srv;
+              if (loc.deleted && !srv.deleted) needsUpload = true;
+            } else {
+              winner = srv;
+            }
+          }
+        }
+        if (winner) {
+          if (winner.deleted && winner.updatedAt && (now - Number(winner.updatedAt)) >= TOMBSTONE_TTL_MS) return;
+          merged.push(winner);
+        }
+      });
+
+      return { merged, needsUpload };
     }
 
     function queueCloudExtrasSync(section, data) {
@@ -8183,55 +8840,26 @@
       invalidateAllLsCaches();
       try { migrated = localStorage.getItem(CLOUD_MIGRATED_KEY) === '1'; } catch (e) {}
 
-      // 1. یادآورها و اقساط
-      if (!hasPendingCloudSection('reminders') && Array.isArray(extras.reminders)) {
-        const localRem = getReminders();
-        if (extras.reminders.length > 0 || migrated) {
-          try { localStorage.setItem(REM_KEY, JSON.stringify(extras.reminders)); } catch (e) {}
-        } else if (localRem.length > 0) {
-          queueCloudExtrasSync('reminders', localRem);
+      // 1 تا 5: ادغام آیتم‌به‌آیتم (برنده = updatedAt جدیدتر، بدون پاک کردن تغییرات دستگاه دیگر)
+      const mergeSections = [
+        ['reminders', REM_KEY],
+        ['lockedBills', LOCKED_KEY],
+        ['goals', GOALS_KEY],
+        ['debts', DEBTS_KEY],
+        ['subscriptions', SUBS_KEY]
+      ];
+      mergeSections.forEach(([sec, lsKey]) => {
+        if (!Array.isArray(extras[sec])) return;
+        const localRaw = lsGetArrayCached(lsKey);
+        const srvRaw = extras[sec];
+        if (srvRaw.length === 0 && !migrated && localRaw.length > 0) {
+          queueCloudExtrasSync(sec, localRaw);
+          return;
         }
-      }
-
-      // 2. هزینه‌های قفل‌شده
-      if (!hasPendingCloudSection('lockedBills') && Array.isArray(extras.lockedBills)) {
-        const localLocked = getLockedBills();
-        if (extras.lockedBills.length > 0 || migrated) {
-          try { localStorage.setItem(LOCKED_KEY, JSON.stringify(extras.lockedBills)); } catch (e) {}
-        } else if (localLocked.length > 0) {
-          queueCloudExtrasSync('lockedBills', localLocked);
-        }
-      }
-
-      // 3. اهداف پس‌انداز
-      if (!hasPendingCloudSection('goals') && Array.isArray(extras.goals)) {
-        const localGoals = getGoals();
-        if (extras.goals.length > 0 || migrated) {
-          try { localStorage.setItem(GOALS_KEY, JSON.stringify(extras.goals)); } catch (e) {}
-        } else if (localGoals.length > 0) {
-          queueCloudExtrasSync('goals', localGoals);
-        }
-      }
-
-      // 3.6 قرض و دنگ شخصی
-      if (!hasPendingCloudSection('debts') && Array.isArray(extras.debts)) {
-        const localDebts = getDebts();
-        if (extras.debts.length > 0 || migrated) {
-          try { localStorage.setItem(DEBTS_KEY, JSON.stringify(extras.debts)); } catch (e) {}
-        } else if (localDebts.length > 0) {
-          queueCloudExtrasSync('debts', localDebts);
-        }
-      }
-
-      // 3.5 اشتراک‌های ماهانه
-      if (!hasPendingCloudSection('subscriptions') && Array.isArray(extras.subscriptions)) {
-        const localSubs = getSubs();
-        if (extras.subscriptions.length > 0 || migrated) {
-          try { localStorage.setItem(SUBS_KEY, JSON.stringify(extras.subscriptions)); } catch (e) {}
-        } else if (localSubs.length > 0) {
-          queueCloudExtrasSync('subscriptions', localSubs);
-        }
-      }
+        const res = mergeCloudSectionArrays(localRaw, srvRaw);
+        lsSetArrayCached(lsKey, res.merged);
+        if (res.needsUpload) queueCloudExtrasSync(sec, res.merged);
+      });
 
       // 4. یادداشت کارفرماها
       if (!hasPendingCloudSection('clientNotes') && extras.clientNotes && typeof extras.clientNotes === 'object') {
@@ -8242,6 +8870,13 @@
         } else if (Object.keys(locNotes).length > 0) {
           queueCloudExtrasSync('clientNotes', locNotes);
         }
+      }
+
+      // 4.5 قفل‌های دلخواه (ادغام آیتم‌به‌آیتم حتی در صورت وجود صف محلی)
+      if (extras.appExtras && typeof extras.appExtras === 'object' && Array.isArray(extras.appExtras.customLocks)) {
+        const clRes = mergeCloudSectionArrays(lsGetArrayCached(CUSTOM_LOCKS_KEY), extras.appExtras.customLocks);
+        lsSetArrayCached(CUSTOM_LOCKS_KEY, clRes.merged);
+        if (clRes.needsUpload) queueCloudExtrasSync('appExtras', getAppExtrasObj());
       }
 
       // 5. تنظیمات تکمیلی اپ (حقوق، چیدمان کارت، حالت قابل خرج، دیکشنری صوتی، کارت فاکتور)
@@ -8268,11 +8903,13 @@
             }
             if (ae.cardColors && typeof ae.cardColors === 'object') localStorage.setItem(CARD_COLORS_KEY, JSON.stringify(ae.cardColors));
             if (typeof ae.brandName === 'string' && ae.brandName.trim() && ae.brandName.trim().toLowerCase() !== 'cutkif') localStorage.setItem('cutkif_brand_name', ae.brandName.trim());
-            if (Array.isArray(ae.customLocks)) localStorage.setItem(CUSTOM_LOCKS_KEY, JSON.stringify(ae.customLocks));
             if (Array.isArray(ae.archivedWorks)) localStorage.setItem(ARCHIVED_WORKS_KEY, JSON.stringify(ae.archivedWorks));
             if (ae.cardHolders && typeof ae.cardHolders === 'object') localStorage.setItem(CARD_HOLDERS_KEY, JSON.stringify(ae.cardHolders));
             if (ae.clientWorkModels && typeof ae.clientWorkModels === 'object') localStorage.setItem(CLIENT_WORK_MODELS_KEY, JSON.stringify(ae.clientWorkModels));
             if (typeof ae.voiceFab === 'boolean') { localStorage.setItem(VOICE_FAB_KEY, ae.voiceFab ? '1' : '0'); applyVoiceFabUI(); }
+      if (typeof ae.defaultCardHolder === 'string') localStorage.setItem(DEFAULT_HOLDER_KEY, ae.defaultCardHolder);
+      if (typeof ae.accentColor === 'string' && ae.accentColor) applyAccentColor(ae.accentColor, false);
+      if (ae.cardDaily && typeof ae.cardDaily === 'object') localStorage.setItem(CARD_DAILY_KEY, JSON.stringify(ae.cardDaily));
             invalidateAllLsCaches();
             if (typeof v55ApplyExtras === 'function') v55ApplyExtras(ae);
           } catch (e) {}
@@ -8300,8 +8937,8 @@
       renderHome();
       showToast(next ? 'حالت موجودی قابل خرج (پس از کسر قفل‌شده‌ها) فعال شد' : 'نمایش موجودی واقعی کل کارت‌ها فعال شد');
     }
-    function getLockedBills() { return lsGetArrayCached(LOCKED_KEY); }
-    function saveLockedBills(arr) { lsSetArrayCached(LOCKED_KEY, arr); queueCloudExtrasSync('lockedBills', arr); if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane(); }
+    function getLockedBills() { return getActiveSectionArray(LOCKED_KEY); }
+    function saveLockedBills(arr) { const full = saveMergedSectionArray(LOCKED_KEY, arr); queueCloudExtrasSync('lockedBills', full); if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane(); }
     // ==================== v51: قسط ماهانه = یک منبع حقیقت (قفل + یادآور + پرداخت) ====================
     // b.paidMonths = { 'YYYY/MM': txId } (پرداخت هر ماه جداگانه؛ پرداخت دیرهنگام به ماه خودش ثبت می‌شود)
     // 'ext:' جلوی txId یعنی تراکنش از جای دیگری (مثلاً پیامک بانک) آمده و با لغو پرداخت حذف نمی‌شود
@@ -8438,9 +9075,9 @@
     // ==================== v59: قفل‌ها (جدا از اقساط) ====================
     // قفل دلخواه: مبلغی که کاربر روی کارت رزرو می‌کند (بدون تاریخ و بدون تکرار ماهانه)
     const CUSTOM_LOCKS_KEY = 'cutkif_custom_locks_v1';
-    function getCustomLocks() { return lsGetArrayCached(CUSTOM_LOCKS_KEY); }
+    function getCustomLocks() { return getActiveSectionArray(CUSTOM_LOCKS_KEY); }
     function saveCustomLocks(arr) {
-      lsSetArrayCached(CUSTOM_LOCKS_KEY, arr);
+      saveMergedSectionArray(CUSTOM_LOCKS_KEY, arr);
       queueCloudExtrasSync('appExtras', getAppExtrasObj());
       if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
     }
@@ -8477,7 +9114,7 @@
       getDebts().filter(d => !d.settled && d.type === 'owed_by_me' && !!d.locked && (Number(d.amount) || 0) > 0 && isCardActiveName(d.card)).forEach(d => {
         items.push({ kind: 'debt', tag: 'بدهی', title: 'بدهی به ' + d.person, amount: Number(d.amount) || 0, card: d.card, sub: d.dueDate ? ('سررسید ' + toFa(d.dueDate)) : '', unlock: "toggleDebtLock('" + escJsAttr(d.id) + "')" });
       });
-      getGoals().filter(g => g.mode !== 'box' && !!g.locked && g.card && isCardActiveName(g.card)).forEach(g => {
+      getGoals().filter(g => !!g.locked && g.card && isCardActiveName(g.card) && goalLockWant(g) > 0).forEach(g => {
         items.push({ kind: 'goal', tag: 'هدف', title: g.title, amount: goalLockWant(g), card: g.card, sub: 'حداکثر تا موجودی آزاد کارت', unlock: "toggleGoalLock('" + escJsAttr(g.id) + "')" });
       });
       const _curMSub = monthKeyFromDate(todayJalali());
@@ -8509,7 +9146,7 @@
       if (!box) return;
       const curM = monthKeyFromDate(todayJalali());
       const bills = getLockedBills().filter(b => b.locked === false && !billIsFinished(b));
-      const goals = getGoals().filter(g => g.mode !== 'box' && !g.locked && g.card && isCardActiveName(g.card));
+      const goals = getGoals().filter(g => !g.locked && (g.card && isCardActiveName(g.card) || g.mode === 'box'));
       const debts = getDebts().filter(d => !d.settled && d.type === 'owed_by_me' && !d.locked && (Number(d.amount) || 0) > 0);
       const subs = getSubs().filter(s => s.active !== false && !s.locked && !subMonthEntry(s, curM));
       const totalAvail = bills.length + goals.length + debts.length + subs.length;
@@ -8572,15 +9209,21 @@
     }
     // مبلغی که کاربر برای قفل هدف انتخاب کرده (خالی = کل مبلغ هدف)؛ هرگز بیشتر از خود هدف نیست
     function goalLockWant(g) {
+      if (!g) return 0;
       const t = Math.max(0, Number(g.target) || 0);
+      if (g.mode === 'box') return Math.max(0, Number(g.savedAmount) || 0);
       const la = Math.max(0, Number(g.lockAmount) || 0);
+      if (g.lockBasis === 'saved') {
+        const sv = la > 0 ? la : Math.max(0, Number(g.savedAmount) || 0);
+        return Math.min(sv, t || sv);
+      }
       return la > 0 ? Math.min(la, t) : t;
     }
     function getLockedGoalsForCard(cardName) {
       if (!isCardActiveName(cardName)) return 0;
       const acc = (state.accounts || []).find(a => !a.archived && a.name === cardName);
       const avail = Math.max(0, (acc ? (acc.currentBalance || 0) : 0) - getBaseLockedForCard(cardName));
-      const want = getGoals().filter(g => g.mode !== 'box' && !!g.locked && g.card === cardName)
+      const want = getGoals().filter(g => !!g.locked && g.card === cardName)
         .reduce((s, g) => s + goalLockWant(g), 0);
       return Math.min(avail, want);
     }
@@ -8592,7 +9235,7 @@
       const mSum = getLockedBills().reduce((s, b) => s + billLockedAmount(b), 0);
       const rSum = getLockedReminders().filter(r => isCardActiveName(r.card)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
       const dSum = getDebts().filter(d => !d.settled && d.type === 'owed_by_me' && !!d.locked && isCardActiveName(d.card)).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const gCards = new Set(getGoals().filter(g => g.mode !== 'box' && !!g.locked && g.card && isCardActiveName(g.card)).map(g => g.card));
+      const gCards = new Set(getGoals().filter(g => !!g.locked && g.card && isCardActiveName(g.card) && goalLockWant(g) > 0).map(g => g.card));
       let gSum = 0;
       gCards.forEach(cn => { gSum += getLockedGoalsForCard(cn); });
       const curM = monthKeyFromDate(todayJalali());
@@ -8895,8 +9538,8 @@
       showToast('قسط ماهانه حذف شد');
     }
 
-    function getGoals() { return lsGetArrayCached(GOALS_KEY); }
-    function saveGoals(arr) { lsSetArrayCached(GOALS_KEY, arr); queueCloudExtrasSync('goals', arr); if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane(); }
+    function getGoals() { return getActiveSectionArray(GOALS_KEY); }
+    function saveGoals(arr) { const full = saveMergedSectionArray(GOALS_KEY, arr); queueCloudExtrasSync('goals', full); if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane(); }
     function openGoalsSheet(isEdit) {
       if (!isEdit) {
         const gid = document.getElementById('goalEditId'); if (gid) gid.value = '';
@@ -8907,6 +9550,7 @@
         const bs = document.getElementById('goalBoxSaved'); if (bs) bs.value = '0';
         const glk = document.getElementById('goalLocked'); if (glk) glk.checked = false;
         const gla = document.getElementById('goalLockAmt'); if (gla) gla.value = '';
+        if (typeof setGoalLockBasis === 'function') setGoalLockBasis('target');
         updateGoalLockAmtWrap();
       }
       const sel = document.getElementById('goalCard');
@@ -8940,7 +9584,7 @@
         const pct = g.target > 0 ? Math.min(100, Math.round((allocated / g.target) * 100)) : 0;
         const left = Math.max(0, g.target - allocated);
         return '<div class="goal-card">' +
-          '<div class="row-head"><span class="row-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + escapeHtml(g.title) + (!isBox && g.locked ? '<span class="sub-partial-pill">قفل: ' + maskAmt(fmtCompact(goalLockWant(g))) + ' ت</span>' : '') + '</span><strong style="color:var(--primary);">' + toFa(pct) + '٪</strong></div>' +
+          '<div class="row-head"><span class="row-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + escapeHtml(g.title) + (g.locked ? '<span class="sub-partial-pill">قفل: ' + maskAmt(fmtCompact(goalLockWant(g))) + ' ت</span>' : '') + '</span><strong style="color:var(--primary);">' + toFa(pct) + '٪</strong></div>' +
           '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pct + '%;"></div></div>' +
           '<div class="row-head" style="font-size:11.5px;color:var(--muted);">' +
             '<span>جمع‌شده: ' + maskAmt(fmt(allocated)) + ' از ' + maskAmt(fmt(g.target)) + '</span>' +
@@ -8949,7 +9593,7 @@
           '<div class="row-head" style="margin-top:6px;">' +
             '<span class="row-sub">' + (left === 0 ? 'هدف تکمیل شد' : ('مانده تا هدف: ' + maskAmt(fmt(left)) + ' تومان')) + '</span>' +
             '<div style="display:flex;gap:4px;">' +
-              (isBox ? '<button type="button" class="mini-btn" style="color:var(--success);" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', 1)">+ واریز</button><button type="button" class="mini-btn" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', -1)">− برداشت</button>' : '<button type="button" class="mini-btn" onclick="toggleGoalLock(\'' + escJsAttr(g.id) + '\')">' + (g.locked ? 'باز کردن قفل' : 'قفل') + '</button>') +
+              (isBox ? '<button type="button" class="mini-btn" style="color:var(--success);" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', 1)">+ واریز</button><button type="button" class="mini-btn" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', -1)">− برداشت</button>' : '') + '<button type="button" class="mini-btn" onclick="toggleGoalLock(\'' + escJsAttr(g.id) + '\')">' + (g.locked ? 'باز کردن قفل' : 'قفل') + '</button>' +
               '<button type="button" class="mini-btn del" onclick="deleteGoal(\'' + escJsAttr(g.id) + '\')">حذف</button>' +
             '</div>' +
           '</div>' +
@@ -8966,7 +9610,8 @@
       setGoalMode(g.mode || 'card');
       if (g.card) document.getElementById('goalCard').value = g.card;
       setMoneyInput('goalBoxSaved', g.savedAmount || 0);
-      const glk = document.getElementById('goalLocked'); if (glk) glk.checked = (g.mode !== 'box') && !!g.locked;
+      const glk = document.getElementById('goalLocked'); if (glk) glk.checked = !!g.locked;
+      setGoalLockBasis(g.lockBasis || (Number(g.lockAmount) > 0 ? 'saved' : 'target'));
       const gla = document.getElementById('goalLockAmt'); if (gla) { if (Number(g.lockAmount) > 0) setMoneyInput('goalLockAmt', g.lockAmount); else gla.value = ''; }
       updateGoalLockAmtWrap();
       const gb = document.getElementById('goalSubmitBtn'); if (gb) gb.textContent = 'ذخیره تغییرات هدف';
@@ -8977,13 +9622,14 @@
       const title = document.getElementById('goalTitle').value.trim();
       const target = parseNum(document.getElementById('goalTarget').value);
       const mode = (document.getElementById('goalMode') || {}).value || 'card';
-      const card = mode === 'box' ? 'باکس بلوبانک' : document.getElementById('goalCard').value;
+      const card = (document.getElementById('goalCard') || {}).value || (mode === 'box' ? resolveActiveCardName('') : '');
       const savedAmount = mode === 'box' ? parseNum((document.getElementById('goalBoxSaved') || {}).value || '0') : 0;
-      const locked = mode !== 'box' && !!(document.getElementById('goalLocked') && document.getElementById('goalLocked').checked);
-      const lockAmount = locked ? Math.min(target, parseNum((document.getElementById('goalLockAmt') || {}).value || '0')) : 0;
+      const locked = !!(document.getElementById('goalLocked') && document.getElementById('goalLocked').checked);
+      const lockBasis = mode === 'box' ? 'saved' : ((document.getElementById('goalLockBasis') || {}).value || 'target');
+      const lockAmount = (locked && mode !== 'box' && lockBasis === 'saved') ? Math.min(target, parseNum((document.getElementById('goalLockAmt') || {}).value || '0')) : 0;
       if (!title || target <= 0) return;
       const list = getGoals();
-      const obj = { id: editId || genId('gl'), title, target, card, mode, savedAmount, locked, lockAmount };
+      const obj = { id: editId || genId('gl'), title, target, card, mode, savedAmount, locked, lockBasis, lockAmount };
       if (editId) {
         const idx = list.findIndex(x => x.id === editId);
         if (idx >= 0) list[idx] = obj;
@@ -9569,6 +10215,403 @@
     }
     applyModelUI();
 
+    // ==================== v76 Phase 7: قابلیت‌های منتخب (تعطیلات، .ics، خلاصه صبح، مرور، رنگ دسته و تأکید) ====================
+    const ACCENT_KEY = 'cutkif_accent_v1';
+    const MORNING_DISMISS_KEY = 'cutkif_morning_dismissed_v1';
+    const ACCENT_PRESETS = {
+      navy:      { label: 'سرمه‌ای جیب', primary: '',        soft: '',                        glow: '' },
+      lapis:     { label: 'لاجورد',       primary: '#3B82F6', soft: 'rgba(59, 130, 246, 0.16)', glow: 'rgba(59, 130, 246, 0.34)' },
+      turquoise: { label: 'فیروزه',       primary: '#14B8A6', soft: 'rgba(20, 184, 166, 0.16)', glow: 'rgba(20, 184, 166, 0.34)' },
+      pistachio: { label: 'پسته',         primary: '#22C55E', soft: 'rgba(34, 197, 94, 0.16)',  glow: 'rgba(34, 197, 94, 0.34)' },
+      saffron:   { label: 'زعفران',       primary: '#F59E0B', soft: 'rgba(245, 158, 11, 0.16)', glow: 'rgba(245, 158, 11, 0.34)' },
+      ruby:      { label: 'یاقوت',        primary: '#F43F5E', soft: 'rgba(244, 63, 94, 0.16)',  glow: 'rgba(244, 63, 94, 0.34)' }
+    };
+    function getAccentColor() {
+      try {
+        const k = localStorage.getItem(ACCENT_KEY) || 'navy';
+        return ACCENT_PRESETS[k] ? k : 'navy';
+      } catch (e) { return 'navy'; }
+    }
+    function syncAccentColorUI() {
+      const cur = getAccentColor();
+      document.querySelectorAll('#accentColorGrid .accent-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.accent === cur);
+      });
+    }
+    function applyAccentColor(key, notify) {
+      const k = ACCENT_PRESETS[key] ? key : 'navy';
+      const p = ACCENT_PRESETS[k];
+      try { localStorage.setItem(ACCENT_KEY, k); } catch (e) {}
+      const root = document.documentElement;
+      if (k === 'navy') {
+        root.style.removeProperty('--primary');
+        root.style.removeProperty('--primary-soft');
+        root.style.removeProperty('--primary-glow');
+      } else {
+        root.style.setProperty('--primary', p.primary);
+        root.style.setProperty('--primary-soft', p.soft);
+        root.style.setProperty('--primary-glow', p.glow);
+      }
+      syncAccentColorUI();
+      if (notify) {
+        queueCloudExtrasSync('appExtras', getAppExtrasObj());
+        showToast('رنگ تأکیدی «' + p.label + '» اعمال شد');
+      }
+    }
+    if (typeof document !== 'undefined') applyAccentColor(getAccentColor(), false);
+
+    // رنگ اختصاصی هر دسته‌بندی
+    const DEFAULT_CAT_COLORS = {
+      'خوراک': '#F59E0B',
+      'خوراک و کافه': '#F59E0B',
+      'حمل‌ونقل': '#38BDF8',
+      'تجهیزات و کار': '#5B7CFF',
+      'اجاره و قبض': '#FB7185',
+      'قسط و قبض': '#F43F5E',
+      'خرید و پوشاک': '#A78BFA',
+      'سلامت': '#34D399',
+      'درمان و دارو': '#34D399',
+      'تفریح': '#F472B6',
+      'آموزش': '#60A5FA',
+      'قرض و دنگ': '#FB923C',
+      'حقوق ماهانه': '#22C55E',
+      'درآمد کارفرما': '#37C3D8',
+      'پروژه': '#37C3D8',
+      'سایر': '#94A3B8'
+    };
+    const CAT_FALLBACK_PALETTE = ['#5B7CFF', '#37C3D8', '#F59E0B', '#34D399', '#A78BFA', '#FB7185', '#38BDF8', '#FB923C'];
+    function getCatColor(cat) {
+      const c = String(cat || '').trim();
+      if (!c) return '#94A3B8';
+      if (DEFAULT_CAT_COLORS[c]) return DEFAULT_CAT_COLORS[c];
+      let h = 0;
+      for (let i = 0; i < c.length; i++) h = ((h * 31) + c.charCodeAt(i)) >>> 0;
+      return CAT_FALLBACK_PALETTE[h % CAT_FALLBACK_PALETTE.length];
+    }
+
+    // انتخاب کارفرما در فرم هزینه (سود خالص پروژه)
+    function populateTxClientSelect(selectedName) {
+      const sel = document.getElementById('txClient');
+      if (!sel) return;
+      const clients = (state.clients || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'fa'));
+      sel.innerHTML = '<option value="">— هزینه شخصی (بدون پروژه) —</option>' +
+        clients.map(c => '<option value="' + escapeHtml(c.name) + '"' + (c.name === selectedName ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>').join('');
+      if (selectedName) sel.value = selectedName;
+    }
+    function openClientProjectExpense(clientName) {
+      closeSheet('clientDetailSheet');
+      openActionForm('tx');
+      setTxType('هزینه');
+      populateTxClientSelect(clientName);
+      const cw = document.getElementById('txClientWrap');
+      if (cw) cw.style.display = '';
+      const catEl = document.getElementById('txCategory');
+      if (catEl && getExpenseCats().includes('تجهیزات و کار')) setTxType('هزینه', 'تجهیزات و کار');
+    }
+
+    // تقویم تعطیلات رسمی ایران (شمسی ثابت + قمری ۱۴۰۴ تا ۱۴۰۶ + جمعه‌ها)
+    const IRAN_SOLAR_HOLIDAYS = {
+      '01/01': 'عید نوروز', '01/02': 'عید نوروز', '01/03': 'عید نوروز', '01/04': 'عید نوروز',
+      '01/12': 'روز جمهوری اسلامی', '01/13': 'روز طبیعت',
+      '03/14': 'رحلت امام خمینی', '03/15': 'قیام ۱۵ خرداد',
+      '11/22': 'پیروزی انقلاب اسلامی', '12/29': 'ملی شدن صنعت نفت'
+    };
+    const IRAN_LUNAR_HOLIDAYS = {
+      '1404/01/11': 'عید فطر', '1404/01/12': 'تعطیل عید فطر', '1404/02/04': 'شهادت امام صادق',
+      '1404/03/16': 'عید قربان', '1404/03/24': 'عید غدیر', '1404/04/14': 'تاسوعا',
+      '1404/04/15': 'عاشورا', '1404/05/23': 'اربعین', '1404/05/31': 'رحلت پیامبر',
+      '1404/06/02': 'شهادت امام رضا', '1404/06/10': 'شهادت امام حسن عسکری', '1404/06/19': 'ولادت پیامبر و امام صادق',
+      '1404/09/03': 'شهادت حضرت زهرا', '1404/10/13': 'ولادت امام علی', '1404/10/27': 'مبعث پیامبر',
+      '1404/11/15': 'نیمه شعبان', '1404/12/20': 'شهادت امام علی',
+      '1405/01/01': 'عید فطر و نوروز', '1405/01/24': 'شهادت امام صادق',
+      '1405/03/06': 'عید قربان', '1405/03/14': 'عید غدیر و رحلت امام', '1405/04/04': 'تاسوعا',
+      '1405/04/05': 'عاشورا', '1405/05/13': 'اربعین', '1405/05/21': 'رحلت پیامبر',
+      '1405/05/22': 'شهادت امام رضا', '1405/05/30': 'شهادت امام حسن عسکری', '1405/06/08': 'ولادت پیامبر و امام صادق',
+      '1405/08/22': 'شهادت حضرت زهرا', '1405/10/02': 'ولادت امام علی', '1405/10/16': 'مبعث پیامبر',
+      '1405/11/04': 'نیمه شعبان', '1405/12/09': 'شهادت امام علی', '1405/12/19': 'عید فطر', '1405/12/20': 'تعطیل عید فطر',
+      '1406/01/13': 'شهادت امام صادق و روز طبیعت', '1406/02/26': 'عید قربان', '1406/03/04': 'عید غدیر',
+      '1406/03/24': 'تاسوعا', '1406/03/25': 'عاشورا', '1406/05/02': 'اربعین',
+      '1406/05/10': 'رحلت پیامبر', '1406/05/12': 'شهادت امام رضا', '1406/05/28': 'ولادت پیامبر و امام صادق',
+      '1406/08/12': 'شهادت حضرت زهرا', '1406/09/22': 'ولادت امام علی', '1406/10/06': 'مبعث پیامبر',
+      '1406/10/24': 'نیمه شعبان', '1406/11/28': 'شهادت امام علی', '1406/12/08': 'عید فطر', '1406/12/09': 'تعطیل عید فطر'
+    };
+    function getIranHoliday(jy, jm, jd) {
+      const mm = String(jm).padStart(2, '0');
+      const dd = String(jd).padStart(2, '0');
+      const full = String(jy) + '/' + mm + '/' + dd;
+      if (IRAN_LUNAR_HOLIDAYS[full]) return IRAN_LUNAR_HOLIDAYS[full];
+      const md = mm + '/' + dd;
+      if (IRAN_SOLAR_HOLIDAYS[md]) return IRAN_SOLAR_HOLIDAYS[md];
+      const g = jalaliToGregorian(jy, jm, jd);
+      if (g && new Date(g[0], g[1] - 1, g[2]).getDay() === 5) return 'جمعه';
+      return '';
+    }
+    function isIranHoliday(jalaliStr) {
+      const p = parseJalaliParts(jalaliStr);
+      if (!p) return false;
+      return !!getIranHoliday(p[0], p[1], p[2]);
+    }
+
+    // خروجی تقویم RFC 5545 (.ics)
+    function icsEscape(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
+    }
+    function jalaliToIcsRange(jalaliStr) {
+      const p = parseJalaliParts(jalaliStr);
+      if (!p) return null;
+      const g = jalaliToGregorian(p[0], p[1], p[2]);
+      if (!g) return null;
+      const dt1 = new Date(Date.UTC(g[0], g[1] - 1, g[2]));
+      const dt2 = new Date(Date.UTC(g[0], g[1] - 1, g[2] + 1));
+      const f = d => d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
+      return { start: f(dt1), end: f(dt2) };
+    }
+    function buildJibIcsContent() {
+      const today = todayJalali();
+      const tp = parseJalaliParts(today) || [1405, 1, 1];
+      const curYM = tp[0] + '/' + String(tp[1]).padStart(2, '0');
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+      const events = [];
+      const pushEv = (uid, jDate, summary, desc) => {
+        const rng = jalaliToIcsRange(jDate);
+        if (!rng) return;
+        events.push([
+          'BEGIN:VEVENT',
+          'UID:' + uid + '@jib-pwa',
+          'DTSTAMP:' + stamp,
+          'DTSTART;VALUE=DATE:' + rng.start,
+          'DTEND;VALUE=DATE:' + rng.end,
+          'SUMMARY:' + icsEscape(summary),
+          desc ? ('DESCRIPTION:' + icsEscape(desc)) : '',
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          'DESCRIPTION:' + icsEscape(summary),
+          'TRIGGER:-P1D',
+          'END:VALARM',
+          'END:VEVENT'
+        ].filter(Boolean).join('\r\n'));
+      };
+
+      // 1. اقساط و هزینه‌های قفل‌شده پرداخت‌نشده این ماه
+      getLockedBills().forEach(b => {
+        if (!b || b.deleted) return;
+        const alreadyPaid = typeof isBillPaid === 'function'
+          ? isBillPaid(b, curYM)
+          : (b.paidMonths && typeof b.paidMonths === 'object' ? (Array.isArray(b.paidMonths) ? b.paidMonths.includes(curYM) : !!b.paidMonths[curYM]) : false);
+        if (alreadyPaid) return;
+        const day = Math.min(jalaliMonthDays(tp[0], tp[1]), Math.max(1, Number(b.payDay) || 1));
+        const jDate = curYM + '/' + String(day).padStart(2, '0');
+        pushEv('bill-' + (b.id || day), jDate, 'قسط / هزینه: ' + (b.title || 'بدون عنوان'), 'مبلغ: ' + fmt(b.amount || 0) + ' تومان' + (b.card ? (' — کارت ' + b.card) : ''));
+      });
+
+      // 2. مهلت کارهای باز
+      (state.workItems || []).forEach(w => {
+        if (!w || isWorkDone(w) || isWorkCanceled(w) || !w.dueDate) return;
+        const jDate = normalizeDateStr(w.dueDate);
+        if (!jDate) return;
+        pushEv('work-' + (w.id || jDate), jDate, 'مهلت تحویل: ' + (w.title || w.type || 'کار') + (w.client ? (' (' + w.client + ')') : ''), 'وضعیت: ' + (w.status || 'در جریان'));
+      });
+
+      // 3. تمدید اشتراک‌های فعال
+      getSubs().forEach(s => {
+        if (!s || s.deleted || s.paused) return;
+        const day = Math.min(jalaliMonthDays(tp[0], tp[1]), Math.max(1, Number(s.renewDay) || 1));
+        const jDate = curYM + '/' + String(day).padStart(2, '0');
+        pushEv('sub-' + (s.id || day), jDate, 'تمدید اشتراک: ' + (s.title || 'اشتراک'), 'کارت: ' + (s.card || 'نامشخص'));
+      });
+
+      // 4. یادآوری‌های باز
+      getReminders().forEach(r => {
+        if (!r || r.deleted || r.done || !r.dueDate) return;
+        const jDate = normalizeDateStr(r.dueDate);
+        if (!jDate) return;
+        pushEv('rem-' + (r.id || jDate), jDate, 'یادآوری: ' + (r.title || 'یادآوری'), r.amount ? ('مبلغ: ' + fmt(r.amount) + ' تومان') : '');
+      });
+
+      return [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Jib PWA v76//FA',
+        'CALSCALE:GREGORIAN',
+        'X-WR-CALNAME:جیب — سررسیدها و مهلت‌ها',
+        events.join('\r\n'),
+        'END:VCALENDAR',
+        ''
+      ].filter(x => x !== '').join('\r\n');
+    }
+    function exportCalendarIcs() {
+      const content = buildJibIcsContent();
+      const count = (content.match(/BEGIN:VEVENT/g) || []).length;
+      if (!count) {
+        showToast('رویداد، قسط یا مهلتی برای خروجی تقویم وجود ندارد');
+        return;
+      }
+      const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'jib-calendar-' + new Date().toISOString().slice(0, 10) + '.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('فایل تقویم با ' + toFa(count) + ' رویداد ذخیره شد');
+    }
+
+    // خلاصه صبح (یک‌بار در روز بالای خانه)
+    function dismissMorningBrief() {
+      try { localStorage.setItem(MORNING_DISMISS_KEY, todayJalali()); } catch (e) {}
+      const box = document.getElementById('homeMorningBrief');
+      if (box) box.innerHTML = '';
+    }
+    function renderMorningBrief() {
+      const box = document.getElementById('homeMorningBrief');
+      if (!box) return;
+      const today = todayJalali();
+      let dismissed = '';
+      try { dismissed = localStorage.getItem(MORNING_DISMISS_KEY) || ''; } catch (e) {}
+      if (dismissed === today) { box.innerHTML = ''; return; }
+      const tp = parseJalaliParts(today);
+      if (!tp) { box.innerHTML = ''; return; }
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? 'صبح بخیر' : (hr < 17 ? 'روز بخیر' : (hr < 21 ? 'عصر بخیر' : 'شب بخیر'));
+      const hol = getIranHoliday(tp[0], tp[1], tp[2]);
+      const da = computeDailyAllowance();
+      const ev = getMiniCalEventsForDay(tp[0], tp[1], tp[2]);
+      const dueBills = ev.bills.filter(b => !b.isPaid);
+      const dueTasks = ev.tasks;
+      const pills = [];
+      pills.push('<span class="mb-pill safe">سهمیه امروز: ' + maskAmt(fmtCompact(Math.max(0, da.remaining))) + '</span>');
+      if (dueBills.length) pills.push('<span class="mb-pill warn">' + toFa(dueBills.length) + ' قسط / اشتراک امروز</span>');
+      if (dueTasks.length && !document.body.classList.contains('model-finance')) pills.push('<span class="mb-pill info">' + toFa(dueTasks.length) + ' مهلت کار امروز</span>');
+      if (hol) pills.push('<span class="mb-pill hol">' + escapeHtml(hol) + '</span>');
+
+      box.innerHTML =
+        '<div class="morning-brief-card">' +
+          '<div class="mb-head">' +
+            '<div><strong class="mb-title">' + greet + '</strong> <span class="mb-date">' + escapeHtml(getTodayPersianDisplay()) + '</span></div>' +
+            '<div style="display:flex;gap:5px;align-items:center;">' +
+              '<button type="button" class="mini-btn" onclick="openReviewSheet(\'week\')">مرور هفته</button>' +
+              '<button type="button" class="mini-btn" onclick="dismissMorningBrief()" title="بستن تا فردا">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mb-pills">' + pills.join('') + '</div>' +
+        '</div>';
+    }
+
+    // مرور آخر هفته و ماه + انتقال کارهای مانده به هفته بعد
+    let __reviewMode = 'week';
+    function openReviewSheet(mode) {
+      __reviewMode = (mode === 'month') ? 'month' : 'week';
+      renderReviewSheet();
+      openSheet('reviewSheet');
+    }
+    function setReviewMode(mode) {
+      __reviewMode = (mode === 'month') ? 'month' : 'week';
+      renderReviewSheet();
+    }
+    function computeReviewMetrics(mode) {
+      const today = todayJalali();
+      const tp = parseJalaliParts(today) || [1405, 1, 1];
+      const start = mode === 'month'
+        ? (tp[0] + '/' + String(tp[1]).padStart(2, '0') + '/01')
+        : shiftJalaliDate(today, -6);
+      const txs = (state.transactions || []).filter(t => {
+        const dt = normalizeDateStr(t.date);
+        return dt && dt >= start && dt <= today;
+      });
+      const inc = realIncomeOf(txs);
+      const exp = netExpenseOf(txs);
+      const net = inc - exp;
+
+      // دسته‌بندی بیشترین خرج
+      const byCat = {};
+      txs.filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ').forEach(t => {
+        const k = t.category || 'سایر';
+        byCat[k] = (byCat[k] || 0) + Math.max(0, (Number(t.amount) || 0) - companyCoveredAmount(t));
+      });
+      let topCat = '', topCatAmt = 0;
+      Object.keys(byCat).forEach(k => { if (byCat[k] > topCatAmt) { topCat = k; topCatAmt = byCat[k]; } });
+
+      // مقایسه با سهمیه
+      const da = computeDailyAllowance();
+      const spanDays = mode === 'month' ? tp[2] : 7;
+      const expectedQuota = da.daily > 0 ? da.daily * spanDays : 0;
+      const paceDelta = expectedQuota > 0 ? (exp - expectedQuota) : 0;
+
+      // کارها
+      const works = state.workItems || [];
+      const delivered = works.filter(w => {
+        const dt = normalizeDateStr(w.date);
+        return isWorkDone(w) && dt && dt >= start && dt <= today;
+      });
+      const overdue = works.filter(w => {
+        if (isWorkDone(w) || isWorkCanceled(w) || !w.dueDate) return false;
+        const dd = normalizeDateStr(w.dueDate);
+        return dd && dd < today;
+      });
+      return { start, today, inc, exp, net, topCat, topCatAmt, expectedQuota, paceDelta, deliveredCount: delivered.length, overdueWorks: overdue };
+    }
+    function renderReviewSheet() {
+      document.querySelectorAll('#reviewModePills .pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.mode === __reviewMode);
+      });
+      const box = document.getElementById('reviewSheetBody');
+      if (!box) return;
+      const m = computeReviewMetrics(__reviewMode);
+      const isFin = document.body.classList.contains('model-finance');
+      const periodLbl = __reviewMode === 'month' ? 'این ماه' : 'این هفته';
+      let paceText = 'هنوز خرجی در ' + periodLbl + ' ثبت نشده است.';
+      if (m.exp > 0) {
+        if (m.expectedQuota > 0) {
+          paceText = m.paceDelta > 0
+            ? ('در ' + periodLbl + ' حدود ' + maskAmt(fmtCompact(m.paceDelta)) + ' تومان بیشتر از سهمیه خرج کردی.')
+            : ('عالی! در ' + periodLbl + ' حدود ' + maskAmt(fmtCompact(Math.abs(m.paceDelta))) + ' تومان کمتر از سهمیه خرج کردی.');
+        } else {
+          paceText = 'کل هزینه ' + periodLbl + ' برابر ' + maskAmt(fmtCompact(m.exp)) + ' تومان بوده است.';
+        }
+      }
+      box.innerHTML =
+        '<div class="row-sub" style="margin-bottom:10px;">بازه: ' + toFa(m.start) + ' تا ' + toFa(m.today) + '</div>' +
+        '<div class="review-grid">' +
+          '<div class="review-kpi"><span>درآمد</span><strong style="color:var(--success);">' + maskAmt(fmtCompact(m.inc)) + '</strong></div>' +
+          '<div class="review-kpi"><span>هزینه</span><strong style="color:var(--danger);">' + maskAmt(fmtCompact(m.exp)) + '</strong></div>' +
+          '<div class="review-kpi"><span>تراز خالص</span><strong style="color:' + (m.net >= 0 ? 'var(--primary)' : 'var(--danger)') + ';">' + maskAmt(fmtSigned(m.net)) + '</strong></div>' +
+        '</div>' +
+        '<div class="set-card" style="margin-top:10px;">' +
+          '<div class="set-row"><span class="row-sub">تحلیل ریتم خرج</span><span style="font-size:12px;font-weight:700;text-align:left;">' + paceText + '</span></div>' +
+          (m.topCat ? '<div class="set-row"><span class="row-sub">بیشترین خرج</span><strong style="font-size:12.5px;"><span class="cat-dot" style="background:' + getCatColor(m.topCat) + ';"></span>' + escapeHtml(m.topCat) + ' (' + maskAmt(fmtCompact(m.topCatAmt)) + ')</strong></div>' : '') +
+          (!isFin ? '<div class="set-row"><span class="row-sub">کارهای تحویل‌شده</span><strong>' + toFa(m.deliveredCount) + ' مورد</strong></div>' : '') +
+          (!isFin ? '<div class="set-row"><span class="row-sub">کارهای عقب‌افتاده</span><strong style="color:' + (m.overdueWorks.length ? 'var(--warn)' : 'var(--success)') + ';">' + toFa(m.overdueWorks.length) + ' مورد</strong></div>' : '') +
+        '</div>' +
+        (!isFin && m.overdueWorks.length > 0
+          ? '<button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="rolloverOverdueWorksToNextWeek()">انتقال ' + toFa(m.overdueWorks.length) + ' کار مانده به هفته بعد (+۷ روز)</button>'
+          : '');
+    }
+    function rolloverOverdueWorksToNextWeek() {
+      const today = todayJalali();
+      const overdue = (state.workItems || []).filter(w => {
+        if (isWorkDone(w) || isWorkCanceled(w) || !w.dueDate) return false;
+        const dd = normalizeDateStr(w.dueDate);
+        return dd && dd < today;
+      });
+      if (!overdue.length) return showToast('کار عقب‌افتاده‌ای وجود ندارد');
+      const nextWeekDate = shiftJalaliDate(today, 7);
+      overdue.forEach(w => {
+        w.dueDate = nextWeekDate;
+        enqueueOp('updateWorkItem', Object.assign({}, w, { dueDate: nextWeekDate }), '');
+      });
+      saveStorage();
+      renderAll();
+      renderReviewSheet();
+      showToast(toFa(overdue.length) + ' کار مانده به ' + toFa(nextWeekDate) + ' منتقل شد');
+    }
+
+
     loadStorage();
     try { if (localStorage.getItem('cutkif_start_priv') === '1') isPrivacyOn = true; } catch (e) {}
     applyTheme(getCurrentTheme(), false);
@@ -9949,20 +10992,28 @@
       if (!box) return;
       const da = computeDailyAllowance();
       const totalBal = getActiveTotalBalance();
-      const lockedTotal = Math.max(0, totalBal - da.spendable);
+      const baseBal = getSpendableBaseBalance();
+      const excludedSavings = Math.max(0, totalBal - baseBal);
+      const lockedOnSpendable = getSpendableLockedTotal();
+      const isOver = da.remaining < 0;
+      const remDisp = isOver ? Math.abs(da.remaining) : da.remaining;
       box.innerHTML =
         '<div class="set-card" style="text-align:center;margin-bottom:10px;">' +
-          '<div class="row-sub" style="margin-bottom:4px;">سهمیه امن خرج امروز</div>' +
-          '<div style="font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:' + (da.spendable > 0 ? 'var(--success)' : 'var(--danger)') + ';">' + maskAmt(fmt(da.daily)) + ' <span style="font-size:13px;font-weight:600;color:var(--muted);">تومان</span></div>' +
-          '<div class="row-sub" style="margin-top:4px;">برای ' + toFa(da.daysLeft) + ' روز مانده ' + escapeHtml(da.targetLbl || 'تا پایان ماه') + '</div>' +
+          '<div class="row-sub" style="margin-bottom:4px;">' + (isOver ? 'بیشتر از سهم امروز' : 'باقی‌مانده قابل خرج امروز') + '</div>' +
+          '<div style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:' + (isOver || da.daily <= 0 ? 'var(--danger)' : 'var(--success)') + ';">' + maskAmt(fmt(remDisp)) + ' <span style="font-size:13px;font-weight:500;color:var(--muted);">تومان</span></div>' +
+          '<div class="row-sub" style="margin-top:4px;">سهم امروز: ' + maskAmt(fmt(da.daily)) + ' ت — خرج امروز: ' + maskAmt(fmt(da.todaySpent)) + ' ت</div>' +
         '</div>' +
         '<div class="set-card">' +
           '<div class="set-row"><span class="row-sub">موجودی کل کارت‌های فعال</span><strong style="font-variant-numeric:tabular-nums;">' + maskAmt(fmtSigned(totalBal)) + ' ت</strong></div>' +
-          '<div class="set-row"><span class="row-sub">مبالغ قفل‌شده (اقساط، اشتراک و رزروها)</span><strong style="font-variant-numeric:tabular-nums;color:var(--warn);">− ' + maskAmt(fmt(lockedTotal)) + ' ت</strong></div>' +
+          (excludedSavings > 0 ? '<div class="set-row"><span class="row-sub">کارت‌های پس‌انداز (خارج از خرج روزانه)</span><strong style="font-variant-numeric:tabular-nums;color:var(--muted);">− ' + maskAmt(fmt(excludedSavings)) + ' ت</strong></div>' : '') +
+          '<div class="set-row"><span class="row-sub">مبالغ قفل‌شده روی کارت‌های جاری</span><strong style="font-variant-numeric:tabular-nums;color:var(--warn);">− ' + maskAmt(fmt(lockedOnSpendable)) + ' ت</strong></div>' +
+          (da.upcomingUnlocked > 0 ? '<div class="set-row"><span class="row-sub">اقساط و سررسیدهای قفل‌نشده این دوره</span><strong style="font-variant-numeric:tabular-nums;color:var(--warn);">− ' + maskAmt(fmt(da.upcomingUnlocked)) + ' ت</strong></div>' : '') +
+          (da.savingsTarget > 0 ? '<div class="set-row"><span class="row-sub">هدف پس‌انداز ماهانه (کنارگذاشته‌شده)</span><strong style="font-variant-numeric:tabular-nums;color:var(--primary);">− ' + maskAmt(fmt(da.savingsTarget)) + ' ت</strong></div>' : '') +
+          (da.spendCap > 0 ? '<div class="set-row"><span class="row-sub">سقف خرج ماهانه (مانده: ' + maskAmt(fmt(da.capRemaining)) + ' از ' + maskAmt(fmt(da.spendCap)) + ')</span><strong style="font-variant-numeric:tabular-nums;color:' + (da.capRemaining <= 0 ? 'var(--danger)' : 'var(--accent)') + ';">خرج دوره: ' + maskAmt(fmt(da.cycleSpent)) + ' ت</strong></div>' : '') +
           '<div class="set-row"><span class="row-sub">موجودی آزاد قابل خرج</span><strong style="font-variant-numeric:tabular-nums;color:var(--success);">' + maskAmt(fmt(da.spendable)) + ' ت</strong></div>' +
-          '<div class="set-row"><span class="row-sub">تعداد روز باقی‌مانده</span><strong style="font-variant-numeric:tabular-nums;">' + toFa(da.daysLeft) + ' روز</strong></div>' +
+          '<div class="set-row"><span class="row-sub">روزهای باقی‌مانده دوره</span><strong style="font-variant-numeric:tabular-nums;">' + toFa(da.daysLeft) + ' روز</strong></div>' +
         '</div>' +
-        '<div class="row-sub" style="margin-top:8px;line-height:1.6;">فرمول محاسبه: موجودی آزاد تقسیم بر روزهای باقی‌مانده. اگر امروز کمتر خرج کنی، سهمیه فردا خودکار بیشتر می‌شود.</div>';
+        '<div class="row-sub" style="margin-top:8px;line-height:1.6;">سهم امروز برابر است با (موجودی آزاد + خرج امروز) تقسیم بر روزهای مانده، تا با هر خرج در طول روز دقیقاً ببینی چقدر دیگر از سهم امروزت باقی مانده است.</div>';
       openSheet('dailyBudgetSheet');
     }
 
@@ -10090,4 +11141,158 @@
       applyVoiceFabUI();
       window.addEventListener('resize', updateNavGlassPill);
       setTimeout(() => { applyVoiceFabUI(); updateNavGlassPill(); maybeAutoRefreshFx(); }, 180);
+    }
+
+    // v70 B6: محو شدن نرم دکمه صوتی هنگام اسکرول به پایین
+    (function initVoiceFabScrollDim() {
+      let lastY = 0;
+      window.addEventListener('scroll', function() {
+        const fab = document.getElementById('voiceFab');
+        if (!fab) return;
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (y > 40 && y > lastY + 8) fab.classList.add('is-dimmed');
+        else if (y < lastY - 6 || y <= 24) fab.classList.remove('is-dimmed');
+        lastY = y;
+      }, { passive: true });
+    })();
+
+    // v70 B1: تنظیم خودکار پیش‌فرض «حساب شدن در خرج روزانه» هنگام تایپ نام کارت پس‌انداز جدید
+    (function initAccDailyAutoHint() {
+      let userTouched = false;
+      const chk = document.getElementById('accIncludeDaily');
+      const inp = document.getElementById('accName');
+      if (chk) chk.addEventListener('change', () => { userTouched = true; });
+      if (inp) {
+        inp.addEventListener('focus', () => {
+          const eid = (document.getElementById('accEditId') || {}).value || '';
+          if (!eid) userTouched = false;
+        });
+        inp.addEventListener('input', () => {
+          const eid = (document.getElementById('accEditId') || {}).value || '';
+          if (eid || userTouched || !chk) return;
+          chk.checked = !isCardSavingsLike({ name: inp.value, type: '' });
+        });
+      }
+    })();
+
+
+    // ==================== v75: میانبرهای کیبورد دسکتاپ و خروج امن از دستگاه ====================
+    function logoutFromThisDevice() {
+      if (!confirm('اتصال گوگل شیت و کلید امنیتی از روی این دستگاه پاک شود؟ (اطلاعات داخل گوگل شیت دست‌نخورده می‌ماند)')) return;
+      config.apiUrl = '';
+      config.secretKey = '';
+      try {
+        localStorage.removeItem(CFG_KEY);
+        localStorage.removeItem(PIN_HASH_KEY);
+        localStorage.removeItem('cutkif_pin_last');
+        localStorage.removeItem('cutkif_cfg');
+        localStorage.removeItem('cutkif_pin_hash');
+      } catch (e) {}
+      const uEl = document.getElementById('cfgApiUrl'); if (uEl) uEl.value = '';
+      const sEl = document.getElementById('cfgSecretKey'); if (sEl) sEl.value = '';
+      updateSyncUI('off', 'خارج شده از دستگاه');
+      if (typeof updatePinSettingsUI === 'function') updatePinSettingsUI();
+      showToast('کلید امنیتی از این دستگاه پاک شد');
+    }
+    function handleDesktopKeydown(e) {
+      if (!e) return;
+      const pinEl = document.getElementById('pinOverlay');
+      if (pinEl && (pinEl.classList.contains('show') || pinEl.classList.contains('open') || pinEl.style.display === 'flex')) return;
+      const key = String(e.key || '');
+      const code = String(e.code || '');
+      const kLow = key.toLowerCase();
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      const editing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+
+      if (key === 'Escape') {
+        if (typeof openSheetStack !== 'undefined' && openSheetStack.length > 0) {
+          e.preventDefault();
+          closeSheet(openSheetStack[openSheetStack.length - 1]);
+        }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (kLow === 'k' || code === 'KeyK')) {
+        e.preventDefault();
+        if (typeof openGlobalSearchSheet === 'function') openGlobalSearchSheet();
+        return;
+      }
+      if (editing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (typeof anySheetOpen === 'function' && anySheetOpen()) return;
+
+      if (key === '/' || code === 'Slash') {
+        e.preventDefault();
+        if (typeof openGlobalSearchSheet === 'function') openGlobalSearchSheet();
+      } else if (kLow === 'n' || code === 'KeyN') {
+        e.preventDefault();
+        if (typeof openActionForm === 'function') openActionForm('tx');
+      } else if (kLow === 'i' || code === 'KeyI') {
+        e.preventDefault();
+        if (typeof openActionForm === 'function') { openActionForm('tx'); if (typeof setTxType === 'function') setTxType('درآمد'); }
+      } else if (kLow === 'w' || code === 'KeyW') {
+        if (document.body.classList.contains('model-finance')) return;
+        e.preventDefault();
+        if (typeof openNewWorkByModel === 'function') openNewWorkByModel();
+      } else if (kLow === 'v' || code === 'KeyV') {
+        e.preventDefault();
+        if (typeof openAiVoiceSheet === 'function') openAiVoiceSheet();
+      } else if (key === '1' || key === '۱') {
+        switchView('home');
+      } else if (key === '2' || key === '۲') {
+        switchView(document.body.classList.contains('model-finance') ? 'report' : 'clients');
+      } else if (key === '3' || key === '۳') {
+        switchView('tasks');
+      } else if (key === '4' || key === '۴') {
+        switchView('wallet');
+      }
+    }
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('keydown', handleDesktopKeydown);
+    }
+
+    // ==================== v73: تبدیل خودکار تاریخ میلادی در فیلدهای تاریخ ====================
+    function isDateFieldInput(el) {
+      if (!el || el.tagName !== 'INPUT') return false;
+      const ph = String(el.placeholder || '');
+      const id = String(el.id || '');
+      return ph.includes('YYYY/MM/DD') || ph.includes('140') || /(?:Date|Due)$/.test(id);
+    }
+    function getGregHintHost(el) {
+      return (el && el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('date-input-wrap'))
+        ? el.parentElement : el;
+    }
+    function updateGregInputHint(el) {
+      if (!isDateFieldInput(el)) return;
+      const host = getGregHintHost(el);
+      if (!host) return;
+      let hint = (host.nextElementSibling && host.nextElementSibling.classList && host.nextElementSibling.classList.contains('greg-date-hint'))
+        ? host.nextElementSibling : null;
+      const conv = parseGregorianToJalali(el.value);
+      if (conv) {
+        const p = parseJalaliParts(conv);
+        const nice = p ? (toFa(p[2]) + ' ' + (JALALI_MONTHS[p[1] - 1] || '') + ' ' + toFa(p[0])) : toFa(conv);
+        if (!hint) {
+          hint = document.createElement('div');
+          hint.className = 'greg-date-hint';
+          if (host.insertAdjacentElement) host.insertAdjacentElement('afterend', hint);
+          else if (host.parentElement) host.parentElement.appendChild(hint);
+        }
+        hint.textContent = '= ' + nice;
+      } else if (hint) {
+        hint.remove();
+      }
+    }
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('input', function(e) { updateGregInputHint(e.target); });
+      document.addEventListener('focusout', function(e) {
+        const el = e.target;
+        if (!isDateFieldInput(el)) return;
+        const conv = parseGregorianToJalali(el.value);
+        if (conv) {
+          el.value = conv;
+          const host = getGregHintHost(el);
+          const hint = (host && host.nextElementSibling && host.nextElementSibling.classList && host.nextElementSibling.classList.contains('greg-date-hint'))
+            ? host.nextElementSibling : null;
+          if (hint) hint.remove();
+        }
+      });
     }
