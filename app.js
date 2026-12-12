@@ -4770,7 +4770,7 @@
           const nameJs = escapeHtml(a.name).replace(/'/g, "\\'");
           const idJs = escapeHtml(a.id).replace(/'/g, "\\'");
           const numTxt = digits.length >= 4
-            ? '<strong class="bc-last4">' + digits.slice(-4) + '</strong>'
+            ? '•••• <strong class="bc-last4">' + digits.slice(-4) + '</strong>'
             : '';
           const pill = lk > 0
             ? (cDef > 0
@@ -4782,7 +4782,7 @@
           const _cStyle = _cHex ? (' style="--card-bg:' + escapeHtml(_cHex) + ';"') : '';
           return '<div class="bank-card ' + _cCls + '"' + _cStyle + ' onclick="openBankCardSheet(\'' + idJs + '\')">' +
             '<div class="bank-card-top">' +
-              '<div class="bank-id-row"><div class="bank-name">' + escapeHtml(a.name) + '</div>' +
+              '<div class="bank-id-row">' + bankBadgeSvg(a.name, a.cardNumber) + '<div class="bank-name">' + escapeHtml(a.name) + '</div>' +
                 (a.type === 'باکس بلو' ? '<span class="bank-tag">باکس</span>' : '') + '</div>' +
             '</div>' +
             '<div class="bank-balance' + (dispBal < 0 ? ' neg' : '') + '">' + maskAmt(fmtSigned(dispBal)) + ' <span class="bc-unit">تومان</span></div>' +
