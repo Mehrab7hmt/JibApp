@@ -59,6 +59,7 @@
           <span id="syncText" style="display:none;">آماده</span>
         </div>
       </button>
+      <button type="button" class="topbar-date-pill" id="headerTodayDate" onclick="openMiniCalSheet()" title="مشاهده تقویم ماهانه" aria-label="تقویم ماهانه"></button>
       <div class="topbar-capsule">
         <button class="icon-btn" id="privacyBtn" onclick="togglePrivacy()" title="مخفی‌سازی موجودی‌ها"></button>
         <button class="icon-btn" onclick="openSettingsSheet('look')" title="تنظیمات" aria-label="تنظیمات">
@@ -385,7 +386,6 @@
         <div id="homeOnboardingCard" class="home-full-span" style="display:none;"></div>
         <div class="home-col-primary">
         <div class="hero-card">
-          <button type="button" class="hero-date-pill" id="headerTodayDate" onclick="openMiniCalSheet()" title="مشاهده تقویم ماهانه"></button>
           <button type="button" class="hero-primary-zone" id="heroDailyBudgetBar" onclick="openDailyBudgetSheet()">
             <span class="hero-label">قابل خرج امروز</span>
             <span class="hero-display-num" id="heroTodayAmt">۰ <span class="hero-unit">تومان</span></span>
@@ -420,7 +420,6 @@
         <div class="carousel-dots" id="bankCardsDots"></div>
         </div>
         <div class="home-col-secondary">
-        <div id="homeMorningBrief"></div>
         <div id="homeDueBanner"></div>
 
         <div id="homeInsights"></div>
@@ -653,6 +652,10 @@
       <span>کیف پول</span>
     </button>
     <div class="desktop-sidebar-footer">
+      <button type="button" class="nav-btn desktop-only-btn" onclick="openReviewSheet('week')" title="مرور عملکرد هفته و ماه">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        <span>مرور عملکرد</span>
+      </button>
       <button type="button" class="nav-btn desktop-only-btn" onclick="openAiVoiceSheet()" title="دستیار هوشمند (V)">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         <span>دستیار هوشمند</span>
@@ -1416,7 +1419,7 @@
                     <span class="tp-hero"></span>
                     <span class="tp-row"><i class="tp-acc"></i><i></i></span>
                   </div>
-                  <div class="tp-foot"><span>سرمه‌ای جیب</span><span class="tp-check" aria-hidden="true">✓</span></div>
+                  <div class="tp-foot"><span>ابسیدین جیب</span><span class="tp-check" aria-hidden="true">✓</span></div>
                 </button>
                 <button type="button" class="theme-prev-card" id="segThemeAmoled" data-theme="amoled" onclick="applyTheme('amoled', true)">
                   <div class="tp-mini tp-mini-amoled">
@@ -1439,7 +1442,7 @@
             <div class="set-block" style="border-top:1px solid var(--border);">
               <div class="set-label" style="margin-bottom:8px;">رنگ تأکیدی دکمه‌ها و انتخاب‌ها</div>
               <div class="accent-grid" id="accentColorGrid">
-                <button type="button" class="accent-chip" data-accent="navy" onclick="applyAccentColor('navy', true)"><span class="accent-sw" style="background:#5B7CFF;"></span>سرمه‌ای جیب</button>
+                <button type="button" class="accent-chip" data-accent="navy" onclick="applyAccentColor('navy', true)"><span class="accent-sw" style="background:#3B6BFF;"></span>کبالت جیب</button>
                 <button type="button" class="accent-chip" data-accent="lapis" onclick="applyAccentColor('lapis', true)"><span class="accent-sw" style="background:#3B82F6;"></span>لاجورد</button>
                 <button type="button" class="accent-chip" data-accent="turquoise" onclick="applyAccentColor('turquoise', true)"><span class="accent-sw" style="background:#14B8A6;"></span>فیروزه</button>
                 <button type="button" class="accent-chip" data-accent="pistachio" onclick="applyAccentColor('pistachio', true)"><span class="accent-sw" style="background:#22C55E;"></span>پسته</button>
@@ -1700,7 +1703,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب نسخه ۷۶</span>
+            <span>جیب نسخه ۷۷</span>
             <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>

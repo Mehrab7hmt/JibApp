@@ -1055,7 +1055,7 @@
       document.body.classList.remove('light', 'amoled');
       if (m !== 'dark') document.body.classList.add(m);
       try { localStorage.setItem('cutkif_theme', m); } catch (e) {}
-      const bgCol = m === 'amoled' ? '#000000' : (m === 'light' ? '#F6F6F4' : '#0A1028');
+      const bgCol = m === 'amoled' ? '#000000' : (m === 'light' ? '#F6F6F4' : '#0A0C11');
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', bgCol);
       document.documentElement.setAttribute('data-theme', m);
@@ -5190,7 +5190,6 @@
 
     function renderHome() {
       renderHeaderTodayDate();
-      if (typeof renderMorningBrief === 'function') renderMorningBrief();
       renderHomeDueBanner();
       const visibleAccs = state.accounts.filter(a => !a.archived);
       const cards = getOrderedCards(visibleAccs);
@@ -10217,9 +10216,8 @@
 
     // ==================== v76 Phase 7: قابلیت‌های منتخب (تعطیلات، .ics، خلاصه صبح، مرور، رنگ دسته و تأکید) ====================
     const ACCENT_KEY = 'cutkif_accent_v1';
-    const MORNING_DISMISS_KEY = 'cutkif_morning_dismissed_v1';
     const ACCENT_PRESETS = {
-      navy:      { label: 'سرمه‌ای جیب', primary: '',        soft: '',                        glow: '' },
+      navy:      { label: 'کبالت جیب', primary: '',        soft: '',                        glow: '' },
       lapis:     { label: 'لاجورد',       primary: '#3B82F6', soft: 'rgba(59, 130, 246, 0.16)', glow: 'rgba(59, 130, 246, 0.34)' },
       turquoise: { label: 'فیروزه',       primary: '#14B8A6', soft: 'rgba(20, 184, 166, 0.16)', glow: 'rgba(20, 184, 166, 0.34)' },
       pistachio: { label: 'پسته',         primary: '#22C55E', soft: 'rgba(34, 197, 94, 0.16)',  glow: 'rgba(34, 197, 94, 0.34)' },
@@ -10460,47 +10458,6 @@
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('فایل تقویم با ' + toFa(count) + ' رویداد ذخیره شد');
-    }
-
-    // خلاصه صبح (یک‌بار در روز بالای خانه)
-    function dismissMorningBrief() {
-      try { localStorage.setItem(MORNING_DISMISS_KEY, todayJalali()); } catch (e) {}
-      const box = document.getElementById('homeMorningBrief');
-      if (box) box.innerHTML = '';
-    }
-    function renderMorningBrief() {
-      const box = document.getElementById('homeMorningBrief');
-      if (!box) return;
-      const today = todayJalali();
-      let dismissed = '';
-      try { dismissed = localStorage.getItem(MORNING_DISMISS_KEY) || ''; } catch (e) {}
-      if (dismissed === today) { box.innerHTML = ''; return; }
-      const tp = parseJalaliParts(today);
-      if (!tp) { box.innerHTML = ''; return; }
-      const hr = new Date().getHours();
-      const greet = hr < 12 ? 'صبح بخیر' : (hr < 17 ? 'روز بخیر' : (hr < 21 ? 'عصر بخیر' : 'شب بخیر'));
-      const hol = getIranHoliday(tp[0], tp[1], tp[2]);
-      const da = computeDailyAllowance();
-      const ev = getMiniCalEventsForDay(tp[0], tp[1], tp[2]);
-      const dueBills = ev.bills.filter(b => !b.isPaid);
-      const dueTasks = ev.tasks;
-      const pills = [];
-      pills.push('<span class="mb-pill safe">سهمیه امروز: ' + maskAmt(fmtCompact(Math.max(0, da.remaining))) + '</span>');
-      if (dueBills.length) pills.push('<span class="mb-pill warn">' + toFa(dueBills.length) + ' قسط / اشتراک امروز</span>');
-      if (dueTasks.length && !document.body.classList.contains('model-finance')) pills.push('<span class="mb-pill info">' + toFa(dueTasks.length) + ' مهلت کار امروز</span>');
-      if (hol) pills.push('<span class="mb-pill hol">' + escapeHtml(hol) + '</span>');
-
-      box.innerHTML =
-        '<div class="morning-brief-card">' +
-          '<div class="mb-head">' +
-            '<div><strong class="mb-title">' + greet + '</strong> <span class="mb-date">' + escapeHtml(getTodayPersianDisplay()) + '</span></div>' +
-            '<div style="display:flex;gap:5px;align-items:center;">' +
-              '<button type="button" class="mini-btn" onclick="openReviewSheet(\'week\')">مرور هفته</button>' +
-              '<button type="button" class="mini-btn" onclick="dismissMorningBrief()" title="بستن تا فردا">✕</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="mb-pills">' + pills.join('') + '</div>' +
-        '</div>';
     }
 
     // مرور آخر هفته و ماه + انتقال کارهای مانده به هفته بعد

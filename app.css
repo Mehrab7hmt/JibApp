@@ -1,35 +1,35 @@
-/* Jib v76 — دفتر حساب جیبی (بهینه‌سازی‌شده، بدون قوانین تکراری) */
+/* Jib v77 — دفتر حساب جیبی (بهینه‌سازی‌شده، بدون قوانین تکراری) */
 
 :root {
-  --bg: #0A1028;
-  --topbar: rgba(10, 16, 40, 0.84);
-  --surface: #111A3A;
-  --surface-2: #18234A;
-  --surface-3: #223061;
-  --primary: #5B7CFF;
-  --primary-strong: #2848C0;
-  --primary-soft: rgba(91, 124, 255, 0.16);
-  --accent-cyan: #37C3D8;
-  --accent-cyan-soft: rgba(55, 195, 216, 0.15);
-  --text: #EEF2FF;
-  --muted: #93A0C8;
-  --border: rgba(130, 160, 255, 0.12);
-  --danger: #E85D5A;
-  --danger-soft: rgba(232, 93, 90, 0.13);
-  --success: #34B77B;
-  --success-soft: rgba(52, 183, 123, 0.13);
-  --warn: #E2A83B;
-  --warn-soft: rgba(226, 168, 59, 0.13);
-  --c-inc: #34B77B;
-  --c-inc-soft: rgba(52, 183, 123, 0.13);
-  --c-exp: #E85D5A;
-  --c-exp-soft: rgba(232, 93, 90, 0.13);
-  --c-lock: #E2A83B;
-  --c-lock-soft: rgba(226, 168, 59, 0.13);
-  --c-co: #5B7CFF;
-  --c-co-soft: rgba(91, 124, 255, 0.16);
-  --c-zero: #93A0C8;
-  --c-zero-soft: rgba(147, 160, 200, 0.14);
+  --bg: #0A0C11;
+  --topbar: rgba(10, 12, 17, 0.86);
+  --surface: #12151D;
+  --surface-2: #181C27;
+  --surface-3: #222838;
+  --primary: #3B6BFF;
+  --primary-strong: #2945A2;
+  --primary-soft: rgba(59, 107, 255, 0.14);
+  --accent-cyan: #2DD4BF;
+  --accent-cyan-soft: rgba(45, 212, 191, 0.14);
+  --text: #F4F6FA;
+  --muted: #8C95AA;
+  --border: rgba(255, 255, 255, 0.075);
+  --danger: #F26461;
+  --danger-soft: rgba(242, 100, 97, 0.13);
+  --success: #2DD4BF;
+  --success-soft: rgba(45, 212, 191, 0.13);
+  --warn: #F0B43C;
+  --warn-soft: rgba(240, 180, 60, 0.13);
+  --c-inc: #2DD4BF;
+  --c-inc-soft: rgba(45, 212, 191, 0.13);
+  --c-exp: #F26461;
+  --c-exp-soft: rgba(242, 100, 97, 0.13);
+  --c-lock: #F0B43C;
+  --c-lock-soft: rgba(240, 180, 60, 0.13);
+  --c-co: #3B6BFF;
+  --c-co-soft: rgba(59, 107, 255, 0.14);
+  --c-zero: #8C95AA;
+  --c-zero-soft: rgba(140, 149, 170, 0.14);
   --radius: 14px;
   --r-sm: 8px;
   --r-md: 14px;
@@ -6864,51 +6864,6 @@ body:not(.amoled):not(.light) .hero-card .hero-safe-opt.active {
 
 
 /* ==================== v76 Phase 7: Radif-Inspired Features ==================== */
-.morning-brief-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-}
-.mb-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.mb-title {
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--text);
-}
-.mb-date {
-  font-size: 11.5px;
-  color: var(--muted);
-  margin-right: 4px;
-}
-.mb-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.mb-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  background: var(--surface-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-.mb-pill.safe { background: rgba(52, 211, 153, 0.14); color: var(--success); border-color: rgba(52, 211, 153, 0.28); }
-.mb-pill.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.28); }
-.mb-pill.info { background: var(--primary-soft); color: var(--primary); border-color: rgba(91, 124, 255, 0.28); }
-.mb-pill.hol  { background: rgba(251, 113, 133, 0.14); color: var(--danger); border-color: rgba(251, 113, 133, 0.28); }
-
 /* Iranian Holidays in Monthly Calendar */
 .mcal-cell.is-holiday > span:first-child {
   color: var(--danger);
@@ -7068,4 +7023,179 @@ body:not(.amoled):not(.light) .hero-card .hero-safe-opt.active {
   font-size: 13.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+
+/* ==================== v77: Obsidian + Brand Jewel Polish, Topbar Calendar & Full-Width Responsive Desktop ==================== */
+.topbar-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.topbar-date-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(45, 212, 191, 0.55);
+  flex-shrink: 0;
+}
+.topbar-date-pill:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .topbar-date-pill:hover {
+    background: var(--surface-2);
+    border-color: rgba(45, 212, 191, 0.35);
+  }
+}
+
+/* Framed Architectural Hero Card (overrides legacy transparent #view-home .hero-card) */
+#view-home .hero-card {
+  padding: 20px 20px 16px;
+  margin-bottom: 18px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(45, 212, 191, 0.11) 0%, transparent 46%),
+    radial-gradient(circle at 92% 88%, rgba(59, 107, 255, 0.10) 0%, transparent 48%),
+    linear-gradient(155deg, #101729 0%, #12151E 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 28px rgba(0, 0, 0, 0.34);
+  color: #F4F6FA;
+}
+body.amoled #view-home .hero-card {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(45, 212, 191, 0.08) 0%, transparent 46%),
+    #0C0E13;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+body.light #view-home .hero-card {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(45, 212, 191, 0.08) 0%, transparent 46%),
+    #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  color: var(--text);
+}
+body:not(.amoled):not(.light) #view-home .hero-card .hero-display-num {
+  color: #2DD4BF;
+}
+body:not(.amoled):not(.light) #view-home .hero-card .hero-primary-zone.tight .hero-display-num {
+  color: #F0B43C;
+}
+body:not(.amoled):not(.light) #view-home .hero-card .hero-primary-zone.over .hero-display-num,
+body:not(.amoled):not(.light) #view-home .hero-card .hero-display-num.is-zero {
+  color: #F26461;
+}
+body:not(.amoled):not(.light) #view-home .hero-card .hero-rhythm-dot {
+  border-color: #12151E;
+}
+body:not(.amoled):not(.light) #view-home .hero-card .hero-safe-seg {
+  background: rgba(10, 12, 17, 0.55);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+/* Obsidian Liquid Glass Bottom Nav (Mobile) */
+body:not(.amoled):not(.light) .bottom-nav {
+  background: linear-gradient(180deg, rgba(22, 26, 36, 0.68) 0%, rgba(10, 12, 17, 0.80) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 36px rgba(0, 0, 0, 0.52);
+}
+
+/* Mobile bottom spacing so floating voice FAB never covers bottom card actions */
+@media (max-width: 1023px) {
+  .container {
+    padding-bottom: 118px;
+  }
+  .voice-fab {
+    width: 40px;
+    height: 40px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    left: 14px;
+    background: rgba(18, 21, 29, 0.82);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* Settings dark theme preview swatch updated to Obsidian + Teal/Cobalt */
+.tp-mini-dark {
+  background: #0A0C11;
+}
+.tp-mini-dark .tp-hero {
+  background: linear-gradient(135deg, #101729, #16233E);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+}
+
+/* Full-Width Responsive Desktop Layout (>= 1024px) */
+@media (min-width: 1024px) {
+  .container {
+    margin-right: 240px;
+    margin-left: 0;
+    max-width: none;
+    width: calc(100% - 240px);
+    padding: 24px 32px 48px;
+  }
+
+  #homeLiveContent {
+    display: grid;
+    grid-template-columns: minmax(400px, 470px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* Responsive Bank Cards Grid on Desktop — no half-clipped carousel */
+  #view-home .cards-carousel {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    gap: 12px;
+    overflow: visible;
+    padding: 0;
+    margin: 0 0 16px;
+    scroll-snap-type: none;
+  }
+  #view-home .cards-carousel .bank-card {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    flex: none;
+  }
+  #view-home .carousel-dots {
+    display: none;
+  }
+
+  /* Responsive auto-fill grids across Clients & Wallet */
+  #clientsSubCards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+}
+
+@media (min-width: 1440px) {
+  .container {
+    padding: 28px 40px 56px;
+  }
+  #homeLiveContent {
+    grid-template-columns: minmax(460px, 540px) minmax(0, 1fr);
+    gap: 34px;
+  }
 }
