@@ -10,7 +10,7 @@
     const EMBEDDED_ICON_URI = 'data:image/png;base64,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'; // v58: لوگو بدون پس‌زمینه (روی هر تمی بدون مربع دیده می‌شود)
 
     const DEFAULT_EXPENSE_CATS = ['تجهیزات و کار', 'خوراک', 'رفت‌وآمد', 'دارو و درمان', 'خرید شخصی', 'قسط و قبض', 'سایر'];
-    const DEFAULT_INCOME_CATS = ['درآمد پروژه', 'حقوق ماهانه', 'انعام', 'سود بانکی', 'بازپرداخت هزینه', 'درآمد متفرقه', 'سایر'];
+    const DEFAULT_INCOME_CATS = ['درآمد پروژه', 'حقوق ماهانه', 'انعام', 'سود بانکی', 'هدیه / غیرِ درآمدی', 'بازپرداخت هزینه', 'درآمد متفرقه', 'سایر'];
     const CUSTOM_CATS_KEY = 'cutkif_custom_cats_v1';
     function getCustomCats() {
       try {
@@ -125,6 +125,14 @@
     function fmt(num) { return Math.abs(Number(num) || 0).toLocaleString('fa-IR'); }
     function fmtSigned(num) { const n = Number(num) || 0; const s = (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('fa-IR'); return n < 0 ? '\u2066' + s + '\u2069' : s; }
     function maskAmt(str) { return isPrivacyOn ? '••••••' : str; }
+    function middleTruncate(str, maxLen) {
+      const s = String(str || '');
+      const m = Math.max(8, Number(maxLen) || 26);
+      if (s.length <= m) return s;
+      const keepEnd = Math.max(6, Math.floor((m - 1) * 0.42));
+      const keepStart = Math.max(4, m - 1 - keepEnd);
+      return s.slice(0, keepStart) + '…' + s.slice(s.length - keepEnd);
+    }
     const LOCK_ICON_SVG = '<span class="jib-lock-ico" title="قفل‌شده" aria-label="قفل‌شده"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>';
 
     /**
@@ -414,7 +422,7 @@
     function detectIranBankKey(name, cardNum) {
       const n = normFa(name || '');
       const bin = toEn(cardNum || '').replace(/\D/g, '').slice(0, 6);
-      if (n.includes('بلو') || bin === '621986') return 'blu';
+      if (n.includes('بلو') || /\bblu\b/i.test(name || '') || bin === '621986') return 'blu';
       if (n.includes('مهر') || bin === '606373') return 'mehr';
       if (n.includes('مسکن') || bin === '628023') return 'maskan';
       if (n.includes('رفاه') || bin === '589463') return 'refah';
@@ -429,27 +437,35 @@
       if (n.includes('سپه') || bin === '589210') return 'sepah';
       if (n.includes('اقتصاد') || bin === '627412') return 'enbank';
       if (n.includes('ایران‌زمین') || n.includes('ایران زمین') || bin === '505785') return 'iranzamin';
+      if (n.includes('آینده') || bin === '636214') return 'ayandeh';
+      if (n.includes('شهر') || bin === '504706' || bin === '502806') return 'shahr';
+      if (n.includes('سینا') || bin === '639346') return 'sina';
+      if (n.includes('گردشگری') || bin === '505416') return 'gardeshgari';
+      if (n.includes('رسالت') || bin === '504172') return 'resalat';
+      if (n.includes('کارآفرین') || n.includes('کارافرین') || bin === '627488') return 'karafarin';
+      if (n.includes('بانک دی') || n === 'دی' || bin === '502938') return 'dey';
+      if (n.includes('پست بانک') || n.includes('پست‌بانک') || bin === '627760') return 'post';
       return 'other';
     }
 
+    const IRAN_BANK_TITLES = {
+      blu: 'بلوبانک', mehr: 'بانک مهر ایران', maskan: 'بانک مسکن', refah: 'بانک رفاه',
+      mellat: 'بانک ملت', melli: 'بانک ملی ایران', saderat: 'بانک صادرات', saman: 'بانک سامان',
+      pasargad: 'بانک پاسارگاد', parsian: 'بانک پارسیان', keshavarzi: 'بانک کشاورزی',
+      tejarat: 'بانک تجارت', sepah: 'بانک سپه', enbank: 'بانک اقتصاد نوین',
+      iranzamin: 'بانک ایران‌زمین', ayandeh: 'بانک آینده', shahr: 'بانک شهر',
+      sina: 'بانک سینا', gardeshgari: 'بانک گردشگری', resalat: 'بانک رسالت',
+      karafarin: 'بانک کارآفرین', dey: 'بانک دی', post: 'پست بانک ایران'
+    };
+
     function bankBadgeSvg(name, cardNum) {
       const k = detectIranBankKey(name, cardNum);
-      if (k === 'blu') return '<span class="bank-badge" style="background:#1D9BF0;" title="بلوبانک"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M7.5 4.5v15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="13.2" cy="14.2" r="4.3" stroke="#fff" stroke-width="2.4"/><circle cx="17.8" cy="7.2" r="1.8" fill="#fff"/></svg></span>';
-      if (k === 'mehr') return '<span class="bank-badge" style="background:#059669;" title="بانک مهر ایران"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" fill="#FDE047"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>';
-      if (k === 'maskan') return '<span class="bank-badge" style="background:#EA580C;" title="بانک مسکن"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3.5 11.5L12 4.5l8.5 7" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 10.5v8.5h11v-8.5" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><rect x="10" y="13.5" width="4" height="5.5" fill="#fff" rx="0.8"/></svg></span>';
-      if (k === 'refah') return '<span class="bank-badge" style="background:#0284C7;" title="بانک رفاه"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#fff" stroke-width="2.2"/><path d="M8.5 13.5L12 8.5l3.5 5M10 15.5h4" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-      if (k === 'mellat') return '<span class="bank-badge" style="background:#DC2626;" title="بانک ملت"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4L19 12L12 20L5 12Z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="#FDE047"/></svg></span>';
-      if (k === 'melli') return '<span class="bank-badge" style="background:#B45309;" title="بانک ملی"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M3.5 11L12 5.5 20.5 11z" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-      if (k === 'saderat') return '<span class="bank-badge" style="background:#1D4ED8;" title="بانک صادرات"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#fff" stroke-width="2.1"/><path d="M8 12c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 4-4 4" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round"/></svg></span>';
-      if (k === 'saman') return '<span class="bank-badge" style="background:#0EA5E9;" title="بانک سامان"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15.5 7.5c-1.8-1.5-5.5-1.5-6.5 1-1 2.2 1.5 3.1 3.5 3.7 2 .6 4.2 1.5 3.3 3.8-1 2.3-4.8 2.5-6.8.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>';
-      if (k === 'pasargad') return '<span class="bank-badge" style="background:#CA8A04;" title="بانک پاسارگاد"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="15" width="14" height="3" rx="1" fill="#fff"/><rect x="7" y="11" width="10" height="3" rx="1" fill="#fff"/><rect x="9" y="7" width="6" height="3" rx="1" fill="#fff"/></svg></span>';
-      if (k === 'parsian') return '<span class="bank-badge" style="background:#9A3412;" title="بانک پارسیان"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polygon points="12,4 19,9 16.5,18 7.5,18 5,9" stroke="#fff" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="2.2" fill="#FDE047"/></svg></span>';
-      if (k === 'keshavarzi') return '<span class="bank-badge" style="background:#15803D;" title="بانک کشاورزی"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 19V7M12 13c-3 0-5-2-5-5 3 0 5 2 5 5zM12 10c3 0 5-2 5-5-3 0-5 2-5 5z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-      if (k === 'tejarat') return '<span class="bank-badge" style="background:#2563EB;" title="بانک تجارت"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M12 7v11M8 12h8" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg></span>';
-      if (k === 'sepah') return '<span class="bank-badge" style="background:#B91C1C;" title="بانک سپه"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4l6.5 3.5v5c0 4-2.8 6.5-6.5 7.5-3.7-1-6.5-3.5-6.5-7.5v-5L12 4z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>';
-      if (k === 'enbank') return '<span class="bank-badge" style="background:#6D28D9;" title="اقتصاد نوین"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="3.5" stroke="#fff" stroke-width="2.1"/><path d="M9 12h6M12 9v6" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg></span>';
-      if (k === 'iranzamin') return '<span class="bank-badge" style="background:#7C3AED;" title="بانک ایران‌زمین"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#fff" stroke-width="2"/><path d="M4.5 12h15M12 4.5c2.2 2.2 2.2 12.8 0 15M12 4.5c-2.2 2.2-2.2 12.8 0 15" stroke="#fff" stroke-width="1.6"/></svg></span>';
-      return '<span class="bank-badge" title="کارت بانکی"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="3"/><line x1="2.5" y1="10" x2="21.5" y2="10"/></svg></span>';
+      const svgs = (typeof window !== 'undefined' && window.JIB_OFFICIAL_BANK_SVGS) ? window.JIB_OFFICIAL_BANK_SVGS : null;
+      if (svgs && svgs[k]) {
+        const title = IRAN_BANK_TITLES[k] || name || 'کارت بانکی';
+        return '<span class="bank-badge official" data-bank="' + k + '" title="' + escapeHtml(title) + '">' + svgs[k] + '</span>';
+      }
+      return '<span class="bank-badge" title="' + escapeHtml(name || 'کارت بانکی') + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>';
     }
     function bankWatermarkSvg(name, cardNum) {
       const k = detectIranBankKey(name, cardNum);
@@ -2485,15 +2501,60 @@
       if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
       closeSheet('datePickerSheet');
     }
+    function getOpenWorkDueMap() {
+      const map = {};
+      (state.workItems || []).forEach(w => {
+        if (!isWorkOpen(w)) return;
+        const dd = normalizeDateStr(w.dueDate || '');
+        if (!dd) return;
+        if (!map[dd]) map[dd] = [];
+        map[dd].push(w);
+      });
+      return map;
+    }
+    function dpShowDayInfo(jStr) {
+      const infoEl = document.getElementById('dpHoverInfo');
+      if (!infoEl) return;
+      const d = normalizeDateStr(jStr || '');
+      if (!d) return;
+      const p = parseJalaliParts(d);
+      const dayLbl = p ? (toFa(p[2]) + ' ' + (JALALI_MONTHS[p[1] - 1] || '')) : toFa(d);
+      const items = getOpenWorkDueMap()[d] || [];
+      infoEl.style.display = 'flex';
+      if (!items.length) {
+        infoEl.className = 'dp-hover-info is-free';
+        infoEl.innerHTML = '<span class="dp-hi-dot free"></span><span class="dp-hi-text"><strong>' + escapeHtml(dayLbl) + '</strong> — آزاد (بدون تحویل ثبت‌شده)</span>';
+        return;
+      }
+      const listTxt = items.slice(0, 3).map(w => escapeHtml(w.title || w.type || 'کار') + (w.client ? (' (' + escapeHtml(w.client) + ')') : '')).join('، ') + (items.length > 3 ? (' و ' + toFa(items.length - 3) + ' مورد دیگر') : '');
+      infoEl.className = 'dp-hover-info is-busy';
+      infoEl.innerHTML = '<span class="dp-hi-dot busy"></span><span class="dp-hi-text"><strong>' + escapeHtml(dayLbl) + ' — ' + toFa(items.length) + ' تحویل:</strong> ' + listTxt + '</span>';
+    }
     function renderDatePicker() {
       const showGreg = isShowGregorianEnabled();
       const wkEl = document.getElementById('dpWeekdays');
       const gridEl = document.getElementById('dpDaysGrid');
       const rangeEl = document.getElementById('dpGregRange');
+      const infoEl = document.getElementById('dpHoverInfo');
       const todayStr = todayJalali();
       const todayParts = parseJalaliParts(todayStr) || [0, 0, 0];
       const selStr = normalizeDateStr((document.getElementById(dpTargetId) || {}).value || '');
       const selParts = parseJalaliParts(selStr) || [0, 0, 0];
+      const dueMap = getOpenWorkDueMap();
+      const hasAnyDue = Object.keys(dueMap).length > 0;
+      const isDuePicker = dpTargetId === 'wDueDate' || dpTargetId === 'bDueDate' || hasAnyDue;
+      if (infoEl) {
+        if (isDuePicker) {
+          if (selStr && dueMap[selStr]) dpShowDayInfo(selStr);
+          else {
+            infoEl.style.display = 'flex';
+            infoEl.className = 'dp-hover-info is-hint';
+            infoEl.innerHTML = '<span class="dp-hi-dot busy"></span><span class="dp-hi-text">نقطه رنگی = روز دارای تحویل کار (برای جزئیات روی روز برو)</span>';
+          }
+        } else {
+          infoEl.style.display = 'none';
+        }
+      }
 
       if (dpMode === 'gregorian') {
         document.getElementById('dpMonthLabel').textContent = GREG_MONTHS_SHORT[dpGMonth - 1] || '';
@@ -2515,7 +2576,11 @@
           const jp = parseJalaliParts(jStr) || [0, 0, 0];
           const isToday = (jStr === todayStr);
           const isSel = (jStr === selStr);
-          cells += '<button type="button" class="dp-day has-sub' + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '" onclick="dpSelectDay(' + d + ')"><span>' + d + '</span><span class="dp-sub-day">' + toFa(jp[2]) + '</span></button>';
+          const dueList = dueMap[jStr] || [];
+          const hasWork = dueList.length > 0;
+          const dotHtml = hasWork ? ('<span class="dp-work-dot' + (dueList.length > 1 ? ' multi' : '') + '"></span>') : '';
+          const tip = hasWork ? (toFa(dueList.length) + ' تحویل: ' + dueList.map(w => (w.title || w.type || 'کار') + (w.client ? (' (' + w.client + ')') : '')).join('، ')) : '';
+          cells += '<button type="button" class="dp-day has-sub' + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + (hasWork ? ' has-work' : '') + '" data-jdate="' + jStr + '" title="' + escapeHtml(tip) + '" onmouseenter="dpShowDayInfo(this.dataset.jdate)" onfocus="dpShowDayInfo(this.dataset.jdate)" onclick="dpSelectDay(' + d + ')"><span>' + d + '</span><span class="dp-sub-day">' + toFa(jp[2]) + '</span>' + dotHtml + '</button>';
         }
         if (gridEl) gridEl.innerHTML = cells;
         return;
@@ -2540,19 +2605,23 @@
       let cells = '';
       for (let i = 0; i < satOffset; i++) cells += '<span class="dp-day empty"></span>';
       for (let d = 1; d <= daysCount; d++) {
+        const jStr = dpYear + '/' + pad2(dpMonth) + '/' + pad2(d);
         const isToday = (dpYear === todayParts[0] && dpMonth === todayParts[1] && d === todayParts[2]);
         const isSel = (dpYear === selParts[0] && dpMonth === selParts[1] && d === selParts[2]);
+        const dueList = dueMap[jStr] || [];
+        const hasWork = dueList.length > 0;
         let subHtml = '';
         if (showGreg) {
           const [, ggm, ggd] = jalaliToGregorian(dpYear, dpMonth, d);
           const lbl = ggd === 1 ? ('1 ' + (GREG_MONTHS_SHORT[ggm - 1] || '')) : String(ggd);
           subHtml = '<span class="dp-sub-day">' + lbl + '</span>';
         }
-        cells += '<button type="button" class="dp-day' + (showGreg ? ' has-sub' : '') + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '" onclick="dpSelectDay(' + d + ')"><span>' + toFa(d) + '</span>' + subHtml + '</button>';
+        const dotHtml = hasWork ? ('<span class="dp-work-dot' + (dueList.length > 1 ? ' multi' : '') + '"></span>') : '';
+        const tip = hasWork ? (toFa(dueList.length) + ' تحویل: ' + dueList.map(w => (w.title || w.type || 'کار') + (w.client ? (' (' + w.client + ')') : '')).join('، ')) : '';
+        cells += '<button type="button" class="dp-day' + (showGreg ? ' has-sub' : '') + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + (hasWork ? ' has-work' : '') + '" data-jdate="' + jStr + '" title="' + escapeHtml(tip) + '" onmouseenter="dpShowDayInfo(this.dataset.jdate)" onfocus="dpShowDayInfo(this.dataset.jdate)" onclick="dpSelectDay(' + d + ')"><span>' + toFa(d) + '</span>' + subHtml + dotHtml + '</button>';
       }
       if (gridEl) gridEl.innerHTML = cells;
     }
-
     function quickBatchFor(clientId) { const c = state.clients.find(x => x.id === clientId); closeSheet('clientDetailSheet'); openActionForm('batch'); if (c) { document.getElementById('bClient').value = c.name; applyClientDefaultsToBatch(); } }
     function quickPayFor(clientId) { const c = state.clients.find(x => x.id === clientId); closeSheet('clientDetailSheet'); openActionForm('payment'); if (c) { document.getElementById('pClient').value = c.name; updateSettleBtn(); } }
 
@@ -2620,6 +2689,7 @@
         document.getElementById('txDate').value = d;
         document.getElementById('txAmount').value = '';
         document.getElementById('txNotes').value = '';
+        const exChkNew = document.getElementById('txExcludeIncome'); if (exChkNew) exChkNew.checked = false;
         if (typeof populateTxClientSelect === 'function') populateTxClientSelect('');
         setTxType('هزینه');
         renderFreqChips('txFreqChips', 'tx'); openSheet('txSheet');
@@ -2795,8 +2865,18 @@
       const v = Number(getSessionLiab()[t.refId]) || 0;
       return Math.max(0, Math.min(Number(t.amount) || 0, v));
     }
+    const NON_INCOME_MARKER = '[غیردرآمدی]';
+    function isNonIncomeDeposit(t) {
+      if (!t || t.type !== 'درآمد') return false;
+      if (t.excludeFromIncome) return true;
+      if (t.category === 'هدیه / غیرِ درآمدی' || t.category === 'هدیه / غیردرآمدی') return true;
+      return String(t.notes || '').includes(NON_INCOME_MARKER);
+    }
+    function stripNonIncomeMarker(notes) {
+      return String(notes || '').replace(/\s*\[غیردرآمدی\]\s*/g, ' ').trim();
+    }
     function realIncomeOf(txs) {
-      return (txs || []).filter(t => t.type === 'درآمد' && !isReimbursementTx(t) && t.category !== 'قرض و دنگ').reduce((a, t) => a + (Number(t.amount) || 0) - incomeLiabilityOf(t), 0);
+      return (txs || []).filter(t => t.type === 'درآمد' && !isReimbursementTx(t) && !isNonIncomeDeposit(t) && t.category !== 'قرض و دنگ').reduce((a, t) => a + (Number(t.amount) || 0) - incomeLiabilityOf(t), 0);
     }
     // خرج خالص (اشتراک شرکتی و بازپرداخت‌ها کسر شده) — تنها فرمول مجاز برای «خرج»
     function netExpenseOf(txs, catFilter) {
@@ -2815,9 +2895,10 @@
     function renderTxCardHtml(t, withActions) {
       const coLink = getCompanyLinkInfo(t);
       const isReimb = isReimbursementTx(t) || !!(coLink && coLink.role === 'paid' && coLink.covered > 0);
+      const isNonInc = !isReimb && isNonIncomeDeposit(t);
       const isInc = t.type === 'درآمد' && !isReimb, isTr = t.type === 'انتقال';
       const zeroEff = !!(coLink && coLink.role !== 'reimb' && t.type === 'هزینه' && coLink.covered >= t.amount && t.amount > 0);
-      const col = zeroEff ? 'var(--c-zero)' : ((isReimb || isTr) ? 'var(--c-co)' : (isInc ? 'var(--c-inc)' : 'var(--c-exp)'));
+      const col = zeroEff ? 'var(--c-zero)' : ((isReimb || isTr || isNonInc) ? 'var(--c-co)' : (isInc ? 'var(--c-inc)' : 'var(--c-exp)'));
       const kind = isReimb ? 'reimb' : (isTr ? 'tr' : (isInc ? 'inc' : 'exp'));
       const sign = isReimb ? '↺ ' : (isInc ? '+' : (isTr ? '⇄ ' : '−'));
       const flow = isTr ? escapeHtml(t.fromAccount) + ' به ' + escapeHtml(t.toAccount) : escapeHtml(isInc ? t.toAccount : t.fromAccount);
@@ -2828,6 +2909,7 @@
       const chips = [];
       if (/پیامک/.test(t.notes || '') || (src && src.kind === 'payment' && src.pay.method === 'پیامک بانک')) chips.push('<span class="tx-chip sms">پیامک</span>');
       if (coLink) chips.push('<span class="tx-chip co">شرکتی</span>');
+      if (isNonInc) chips.push('<span class="tx-chip noninc">غیردرآمدی</span>');
       const isSubPay = !!coLink || /اشتراک/.test(t.notes || '');
       if (t.category === 'قسط و قبض') chips.push('<span class="tx-chip inst">' + (isSubPay ? 'اشتراک' : 'قسط') + '</span>');
       if (src) chips.push('<span class="tx-chip cli">' + (src.kind === 'work' ? 'کار' : 'کارفرما') + '</span>');
@@ -2835,7 +2917,8 @@
       const subParts = [];
       if (coTag) subParts.push(escapeHtml(coTag));
       if (flow) subParts.push(flow);
-      if (t.notes) subParts.push(escapeHtml(t.notes));
+      const cleanNote = stripNonIncomeMarker(t.notes);
+      if (cleanNote) subParts.push(escapeHtml(cleanNote));
       const row =
         '<div class="row-card tx-row-tap" onclick="openTxDetailSheet(\'' + safeId + '\')">' +
           '<div class="row-top" style="align-items:center;">' +
@@ -2848,7 +2931,7 @@
                 '</div>' +
               '</div>' +
             '</div>' +
-            '<strong class="tx-amt' + (zeroEff ? ' zero' : '') + '" style="color:' + col + ';">' + sign + maskAmt(fmt(t.amount)) + '</strong>' +
+            '<strong class="tx-amt' + (zeroEff ? ' zero' : '') + '" style="color:' + col + ';"><bdi dir="ltr">' + sign + maskAmt(fmt(t.amount)) + '</bdi></strong>' +
           '</div>' +
         '</div>';
       if (!withActions) return row;
@@ -5938,6 +6021,10 @@
       document.getElementById('txAccLbl').textContent = val === 'هزینه' ? 'برداشت از کارت' : 'واریز به کارت';
       const cw = document.getElementById('txClientWrap');
       if (cw) cw.style.display = (val === 'هزینه' && !document.body.classList.contains('model-finance') && (state.clients || []).length > 0) ? '' : 'none';
+      const exWrap = document.getElementById('txExcludeIncomeWrap');
+      if (exWrap) exWrap.style.display = (val === 'درآمد') ? '' : 'none';
+      const exChk = document.getElementById('txExcludeIncome');
+      if (exChk) exChk.checked = (val === 'درآمد' && (selectedCat === 'هدیه / غیرِ درآمدی' || selectedCat === 'هدیه / غیردرآمدی'));
       const cats = (val === 'هزینه' ? getExpenseCats() : getIncomeCats()).slice();
       setTimeout(() => { if (typeof updateSalaryOvertimeHint === 'function') updateSalaryOvertimeHint(); }, 0);
       if (selectedCat && !cats.includes(selectedCat)) cats.push(selectedCat);
@@ -5951,6 +6038,11 @@
       if (isManual) __txCatManualLock = true;
       document.getElementById('txCategory').value = val;
       document.querySelectorAll('#txCatPills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
+      const exChk = document.getElementById('txExcludeIncome');
+      if (exChk && document.getElementById('txType').value === 'درآمد') {
+        if (val === 'هدیه / غیرِ درآمدی' || val === 'هدیه / غیردرآمدی') exChk.checked = true;
+        else if (isManual) exChk.checked = false;
+      }
     }
     function promptAddCustomCat() {
       const name = prompt('نام دسته‌بندی جدید (مثلاً: ورزش، اینترنت، هدیه):');
@@ -6169,7 +6261,9 @@
         document.getElementById('txAccount').value = t.type === 'هزینه' ? t.fromAccount : t.toAccount;
         setMoneyInput('txAmount', t.amount);
         document.getElementById('txDate').value = t.date;
-        document.getElementById('txNotes').value = t.notes || '';
+        document.getElementById('txNotes').value = stripNonIncomeMarker(t.notes || '');
+        const exChkEd = document.getElementById('txExcludeIncome');
+        if (exChkEd) exChkEd.checked = isNonIncomeDeposit(t);
         renderFreqChips('txFreqChips', 'tx'); openSheet('txSheet');
       }
     }
@@ -6184,7 +6278,9 @@
       const acc = document.getElementById('txAccount').value;
       if (!acc) return showToast('ابتدا یک کارت بانکی تعریف کن');
       const existingTx = editId ? state.transactions.find(x => x.id === editId) : null;
-      let txNotesVal = document.getElementById('txNotes').value.trim();
+      let txNotesVal = stripNonIncomeMarker(document.getElementById('txNotes').value.trim());
+      const exIncChecked = (type === 'درآمد') && !!((document.getElementById('txExcludeIncome') || {}).checked || document.getElementById('txCategory').value === 'هدیه / غیرِ درآمدی');
+      if (exIncChecked && !txNotesVal.includes(NON_INCOME_MARKER)) txNotesVal = (txNotesVal ? (txNotesVal + ' ') : '') + NON_INCOME_MARKER;
       if (!editId && type === 'درآمد' && document.getElementById('txCategory').value === 'حقوق ماهانه') {
         const sc = getSalaryConfig();
         if (sc && sc.amount > 0 && amount > sc.amount && !txNotesVal.includes('اضافه‌کار')) {
@@ -6815,6 +6911,9 @@
       renderHome();
       renderHomeDueBanner();
       renderReminders();
+      if (typeof renderLockedBills === 'function') renderLockedBills();
+      if (typeof renderGoals === 'function') renderGoals();
+      if (document.getElementById('miniCalSheet') && document.getElementById('miniCalSheet').classList.contains('open') && typeof renderMiniCal === 'function') renderMiniCal();
       if (document.getElementById('miniCalSheet') && document.getElementById('miniCalSheet').classList.contains('open')) renderMiniCal();
       showToast(linkedBillId ? 'یادآور داخل همان قسط ماهانه ادغام شد' : ((linkedWorkId ? 'یادآور متصل به کار ثبت شد' : 'یادآور مالی ثبت شد')));
     }
@@ -6899,14 +6998,24 @@
       alerts.sort((a, b) => a.d - b.d);
       const whenOf = d => d < 0 ? (toFa(Math.abs(d)) + ' روز عقب') : (d === 0 ? 'امروز' : (d === 1 ? 'فردا' : (toFa(d) + ' روز دیگر')));
       el.innerHTML =
-        '<div class="due-strip-head"><span>سررسیدهای نزدیک</span><span>' + toFa(alerts.length) + ' مورد</span></div>' +
-        '<div class="due-strip">' + alerts.map(a =>
-          '<button type="button" class="due-chip' + (a.d < 0 ? ' late' : (a.d === 0 ? ' today' : '')) + '" onclick="' + a.act + '">' +
-            '<span class="due-chip-when">' + whenOf(a.d) + '</span>' +
-            '<span class="due-chip-title">' + escapeHtml(a.title) + '</span>' +
-            (a.amount > 0 ? '<span class="due-chip-amt">' + maskAmt(fmt(a.amount)) + ' ت</span>' : '') +
-          '</button>'
-        ).join('') + '</div>';
+        '<div class="due-panel">' +
+          '<div class="due-panel-head">' +
+            '<span class="due-panel-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>سررسیدهای نزدیک</span>' +
+            '<span class="due-panel-count">' + toFa(alerts.length) + ' مورد</span>' +
+          '</div>' +
+          '<div class="due-list">' + alerts.map(a => {
+            const st = a.d < 0 ? 'late' : (a.d === 0 ? 'today' : 'soon');
+            return '<button type="button" class="due-row ' + st + '" onclick="' + a.act + '">' +
+              '<span class="due-row-bar" aria-hidden="true"></span>' +
+              '<span class="due-row-main">' +
+                '<span class="due-row-title">' + escapeHtml(a.title) + '</span>' +
+                '<span class="due-row-pill">' + whenOf(a.d) + '</span>' +
+              '</span>' +
+              (a.amount > 0 ? '<strong class="due-row-amt">' + maskAmt(fmt(a.amount)) + ' <small>ت</small></strong>' : '') +
+              '<svg class="due-row-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
+            '</button>';
+          }).join('') + '</div>' +
+        '</div>';
     }
     function renderReminders() {
       renderTasksTodayFocus();
@@ -7341,27 +7450,39 @@
     }
 
     function detectVoiceDate(txt) {
-      const s = normFa(txt);
-      if (s.includes('پریروز')) return shiftJalaliDate(todayJalali(), -2);
-      if (s.includes('دیروز')) return shiftJalaliDate(todayJalali(), -1);
-      if (s.includes('پس‌فردا') || s.includes('پس فردا')) return shiftJalaliDate(todayJalali(), 2);
-      if (s.includes('فردا')) return shiftJalaliDate(todayJalali(), 1);
-      // تاریخ عددی مستقیم YYYY/MM/DD
-      const fullM = s.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+      const s = toEn(normFa(txt || ''));
+      const todayStr = todayJalali();
+      if (s.includes('پریروز')) return shiftJalaliDate(todayStr, -2);
+      if (s.includes('دیروز')) return shiftJalaliDate(todayStr, -1);
+      if (s.includes('پس‌فردا') || s.includes('پس فردا')) return shiftJalaliDate(todayStr, 2);
+      if (s.includes('فردا')) return shiftJalaliDate(todayStr, 1);
+      const relFut = s.match(/(\d{1,3})\s*روز\s*(?:دیگر|دیگه|بعد)/);
+      if (relFut) return shiftJalaliDate(todayStr, parseInt(relFut[1], 10) || 1);
+      const relPast = s.match(/(\d{1,3})\s*روز\s*(?:پیش|قبل)/);
+      if (relPast) return shiftJalaliDate(todayStr, -(parseInt(relPast[1], 10) || 1));
+      if (/(?:هفته\s*(?:بعد|آینده|دیگه|دیگر))/.test(s)) return shiftJalaliDate(todayStr, 7);
+      const fullM = s.match(/(1[34]\d{2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/);
       if (fullM) return fullM[1] + '/' + String(fullM[2]).padStart(2, '0') + '/' + String(fullM[3]).padStart(2, '0');
-      // تاریخ ماه فارسی مثل "۱۵ آذر" یا "۵ دی"
       const mNames = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+      const ordMap = { 'یکم': 1, 'اول': 1, 'دوم': 2, 'سوم': 3, 'چهارم': 4, 'پنجم': 5, 'ششم': 6, 'هفتم': 7, 'هشتم': 8, 'نهم': 9, 'دهم': 10, 'یازدهم': 11, 'دوازدهم': 12, 'سیزدهم': 13, 'چهاردهم': 14, 'پانزدهم': 15, 'شانزدهم': 16, 'هفدهم': 17, 'هجدهم': 18, 'نوزدهم': 19, 'بیستم': 20, 'بیست و یکم': 21, 'بیست و دوم': 22, 'بیست و سوم': 23, 'بیست و چهارم': 24, 'بیست و پنجم': 25, 'بیست و ششم': 26, 'بیست و هفتم': 27, 'بیست و هشتم': 28, 'بیست و نهم': 29, 'سی‌ام': 30, 'سی ام': 30 };
+      const tp = parseJalaliParts(todayStr) || [1405, 9, 1];
       for (let i = 0; i < mNames.length; i++) {
-        const re = new RegExp('(\\d{1,2})\\s*' + mNames[i]);
-        const mm = s.match(re);
-        if (mm) {
-          const curY = (parseJalaliParts(todayJalali()) || [1405])[0];
-          return curY + '/' + String(i + 1).padStart(2, '0') + '/' + String(mm[1]).padStart(2, '0');
+        const reNum = new RegExp('(\\d{1,2})\\s*' + mNames[i]);
+        const mm = s.match(reNum);
+        let dayNum = mm ? parseInt(mm[1], 10) : 0;
+        if (!dayNum) {
+          for (const [w, num] of Object.entries(ordMap)) {
+            if (s.includes(w + ' ' + mNames[i])) { dayNum = num; break; }
+          }
+        }
+        if (dayNum >= 1 && dayNum <= 31) {
+          const jm = i + 1;
+          const jy = (jm < tp[1] && (tp[1] - jm) >= 6) ? (tp[0] + 1) : tp[0];
+          return jy + '/' + String(jm).padStart(2, '0') + '/' + String(dayNum).padStart(2, '0');
         }
       }
-      return todayJalali();
+      return todayStr;
     }
-
     const LAST_VOICE_TX_KEY = 'cutkif_last_voice_tx_v1';
     function getLastTrackedTx() {
       let id = '';
@@ -7458,7 +7579,12 @@
       if (!txt || txt.length < 3) return null;
 
       const d = detectVoiceDate(txt);
-      const amt = extractPersianAmount(txt);
+      const txtForAmt = toEn(txt)
+        .replace(/(?:1[34]\d{2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{1,2})/g, ' ')
+        .replace(/\d{1,2}\s*(?:فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)/g, ' ')
+        .replace(/\d{1,3}\s*روز\s*(?:دیگر|دیگه|بعد|پیش|قبل)/g, ' ')
+        .replace(/روز\s*\d{1,2}(?:\s*(?:هر\s*ماه|ماه))?/g, ' ');
+      const amt = extractPersianAmount(txtForAmt);
       const accList = getOrderedCards(state.accounts.filter(a => !a.archived)).map(a => a.name);
       const matchedAcc = accList.find(n =>
         txt.includes(n) ||
@@ -8115,13 +8241,21 @@
         return { kind: 'lockedBill', title: title || 'هزینه قفل‌شده', amount: amt, card: defCard, payDay: payDay };
       }
 
-      // -۱) ساخت هدف پس‌انداز متصل به کارت (مثلاً «هدف خرید رم ۶۰ میلیون روی مسکن پس‌انداز»)
+      // -۱) ساخت هدف پس‌انداز متصل به کارت یا باکس بلو (مثلاً «هدف خرید دوربین ۵۰ میلیون باکس بلو»)
       if (txt.includes('هدف') && amt > 0) {
+        const isBox = /باکس/.test(txt);
         const title = (' ' + txt + ' ')
           .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون|هزار\s*(?:تومان|تومن|تون)?|تومن|تومان|تون)?/g, ' ')
-          .replace(/(?:^|\s)(?:هدف|وصل|به|روی|کارت|بانک|بلو|مهر|مسکن|پس‌انداز|سود|بذار|بساز|اضافه|کن|تومان|تومن)(?=\s|$)/g, ' ')
+          .replace(/(?:^|\s)(?:هدف|جدید|باکس|وصل|به|روی|برای|واسه|کارت|بانک|بلو|مهر|مسکن|پس‌انداز|سود|ثبت|بذار|بزار|بساز|اضافه|کن|تومان|تومن)(?=\s|$)/g, ' ')
           .replace(/\s+/g, ' ').trim();
-        return { kind: 'goal', title: title || 'هدف جدید', amount: amt, card: matchedAcc || accList.find(a => a.includes('پس')) || defCard };
+        const bluCard = accList.find(a => /بلو|blu/i.test(a));
+        return {
+          kind: 'goal',
+          mode: isBox ? 'box' : 'card',
+          title: title || 'هدف جدید',
+          amount: amt,
+          card: isBox ? (bluCard || matchedAcc || defCard) : (matchedAcc || accList.find(a => a.includes('پس')) || defCard)
+        };
       }
 
       // -۰.۶) تحویل یک کار مشخص («ریلز ۱ آریا رو تحویل دادم» / «ریلز ۳ تحویل شد»)
@@ -8189,17 +8323,27 @@
         return { kind: 'lockedBill', title: (bTitle && bTitle !== 'قسط') ? bTitle : 'قسط ماهانه', amount: amt, card: matchedAcc || defCard, payDay: pDay, totalCount: totalCount, startMonth: startM };
       }
 
-      // ۱) یادآور قسط یا چک (دارای کلمه یادآور / سررسید / چک)
-      if (/(?:یادآور|یادآوری|سررسید|چک)/.test(txt)) {
-        const title = txt
-          .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون|هزار\s*(?:تومان|تومن|تون)?|تومن|تومان|تون)/g, '')
-          .replace(/(?:یه|یک)?\s*(?:یادآور|یادآوری|سررسید)\s*(?:بذار|بگذار|ثبت\s*کن|بساز|اضافه\s*کن)?/g, '')
-          .replace(/(?:امروز|فردا|پس‌فردا|پس\s*فردا|هفته\s*بعد|از\s*کارت|از\s*بانک|کارت|بانک|بلو|مهر|مسکن|\d{1,2}\s*(?:فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند))/g, '')
-          .replace(/^\s*(?:برای|واسه|جهت|بابت)\s+/g, '')
+      // ۱) یادآور تقویمی یا مالی با تاریخ مشخص (مثلاً «یادآوری تولد مریم برای ۲۵ آذر ثبت کن» یا «فردا یادم بنداز تمدید بیمه» یا «چک اجاره ۵ میلیون ۱۵ دی»)
+      if (/(?:یادآور|یادآوری|یادم\s*بنداز|یادداشت\s*تقویم|سررسید|چک)/.test(txt)) {
+        const isCalOnly = amt <= 0 && !/(?:چک)/.test(txt);
+        const title = toEn(txt)
+          .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون|هزار\s*(?:تومان|تومن|تون)?|تومن|تومان|تون)/g, ' ')
+          .replace(/(?:1[34]\d{2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{1,2})/g, ' ')
+          .replace(/(?:\d{1,2}\s*روز\s*(?:دیگر|دیگه|بعد|پیش|قبل))/g, ' ')
+          .replace(/(?:\d{1,2}|یکم|اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم|سیزدهم|چهاردهم|پانزدهم|شانزدهم|هفدهم|هجدهم|نوزدهم|بیستم|بیست و یکم|بیست و دوم|بیست و سوم|بیست و چهارم|بیست و پنجم|بیست و ششم|بیست و هفتم|بیست و هشتم|بیست و نهم|سی‌ام|سی ام)\s*(?:فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)/g, ' ')
+          .replace(/(?:یادآوری|یادآور|یادم\s*بنداز|یادداشت\s*تقویم|سررسید|توی\s*تقویم|در\s*تقویم|تو\s*تقویم|ثبت\s*کن|اضافه\s*کن|بذار|بزار|بزن|بساز|جدید|تومان|تومن)/g, ' ')
+          .replace(/(?:امروز|فردا|پس‌فردا|پس\s*فردا|هفته\s*بعد|هفته\s*آینده|از\s*کارت|از\s*بانک|روی\s*کارت|کارت|بانک)/g, ' ')
+          .replace(/(?:^|\s)(?:برای|واسه|جهت|بابت|روز|تاریخ|به|رو|را)(?=\s|$)/g, ' ')
           .replace(/\s+/g, ' ').trim();
-        return { kind: 'reminder', title: title || 'یادآور قسط', amount: amt, dueDate: d, card: defCard };
+        return {
+          kind: 'reminder',
+          remKind: isCalOnly ? 'calendar' : 'financial',
+          title: title || (isCalOnly ? 'یادآوری تقویمی' : 'یادآور مالی'),
+          amount: isCalOnly ? 0 : amt,
+          dueDate: d,
+          card: isCalOnly ? '' : (matchedAcc || defCard)
+        };
       }
-
       // ۲) حقوق ماهانه
       if (txt.includes('حقوق') && amt > 0) {
         return { kind: 'tx', date: d, type: 'درآمد', category: 'حقوق ماهانه', amount: amt, account: matchedAcc || accList.find(a => a.includes('مهر')) || defCard, notes: 'حقوق ماهانه' };
@@ -8478,11 +8622,11 @@
         else if (it.kind === 'payment') desc = (it.client || '') + '، ' + toFa(it.date || '');
         else if (it.kind === 'tx') desc = (it.type || 'هزینه') + '، ' + (it.category || '') + '، ' + toFa(it.date || '') + (it.notes ? '، ' + it.notes : '');
         else if (it.kind === 'transfer') desc = 'از ' + (it.fromAccount || '') + ' به ' + (it.toAccount || '') + '، ' + toFa(it.date || '');
-        else if (it.kind === 'reminder') desc = (it.title || '') + '، سررسید ' + toFa(it.dueDate || '');
+        else if (it.kind === 'reminder') desc = (it.remKind === 'calendar' ? 'یادآوری تقویمی: ' : 'یادآور مالی: ') + (it.title || '') + '، تاریخ ' + toFa(it.dueDate || '');
         else if (it.kind === 'setBalance') desc = 'تنظیم موجودی نهایی کارت ' + (it.account || '');
         else if (it.kind === 'lockedBill') desc = (it.title || '') + '، کارت ' + (it.card || '') + '، روز ' + toFa(it.payDay || 15) + (it.totalCount ? ('، ' + toFa(it.totalCount) + ' قسط') : '') + (it.startMonth && it.startMonth > monthKeyFromDate(todayJalali()) ? ('، شروع ' + toFa(it.startMonth)) : '');
         else if (it.kind === 'customLock') desc = 'قفل ' + (it.title || '') + '، کارت ' + (it.card || '');
-        else if (it.kind === 'goal') desc = (it.title || '') + '، متصل به ' + (it.card || '');
+        else if (it.kind === 'goal') desc = (it.title || '') + (it.mode === 'box' ? '، باکس بلو بانک' : ('، متصل به ' + (it.card || '')));
         else if (it.kind === 'sub') desc = (it.title || '') + '، ' + formatSubOrigPrice(it) + '، روز ' + toFa(it.renewDay || 1);
         else if (it.kind === 'deliverClient') desc = 'تغییر وضعیت کارهای در جریان ' + (it.client || '') + ' به تحویل‌شده';
         else if (it.kind === 'deliverWork') desc = '«' + (it.title || '') + '» ' + (it.client || '') + ' به تحویل‌شده';
@@ -8655,7 +8799,7 @@
           count++;
         } else if (it.kind === 'goal' && it.title && Number(it.amount) > 0) {
           const gl = getGoals();
-          gl.push({ id: genId('gl'), title: it.title, target: Number(it.amount), card: it.card || defCard });
+          gl.push({ id: genId('gl'), title: it.title, target: Number(it.amount), card: it.card || defCard, mode: it.mode || 'card', savedAmount: 0, locked: false, lockBasis: it.mode === 'box' ? 'saved' : 'target', lockAmount: 0 });
           saveGoals(gl);
           count++;
         } else if (it.kind === 'sub' && it.title && Number(it.amount) > 0) {
@@ -8731,9 +8875,10 @@
           }, 'آخرین تراکنش اصلاح شد')) count++;
         } else if (it.kind === 'reminder' && it.title) {
           const list = getReminders();
+          const isCal = it.remKind === 'calendar' || (Number(it.amount) || 0) <= 0;
           list.push({
-            id: genId('rem'), title: it.title, amount: Number(it.amount) || 0,
-            dueDate: it.dueDate || d, card: it.card || defCard, done: false
+            id: genId('rem'), kind: isCal ? 'calendar' : 'financial', title: it.title, amount: isCal ? 0 : (Number(it.amount) || 0),
+            dueDate: it.dueDate || d, card: isCal ? '' : (it.card || defCard), locked: false, linkedBillId: '', linkedDebtId: '', linkedWorkId: '', done: false, autoMerged: false
           });
           saveReminders(list);
           count++;
@@ -8741,6 +8886,9 @@
       });
       renderHomeDueBanner();
       renderReminders();
+      if (typeof renderLockedBills === 'function') renderLockedBills();
+      if (typeof renderGoals === 'function') renderGoals();
+      if (document.getElementById('miniCalSheet') && document.getElementById('miniCalSheet').classList.contains('open') && typeof renderMiniCal === 'function') renderMiniCal();
       document.getElementById('aiInputText').value = '';
       aiParsedItems = [];
       document.getElementById('aiPreviewWrap').style.display = 'none';
@@ -10177,7 +10325,7 @@
           trHtml + infoHtml +
           '<input type="text" class="input" style="margin-top:6px;" placeholder="توضیح (اختیاری)" value="' + escapeHtml(it.note) + '" oninput="smsSetField(' + i + ',\'note\',this.value)" />' +
           balHtml +
-          (warns.length ? '<div class="row-sub" style="margin-top:4px;color:var(--warn);">⚠ ' + warns.map(escapeHtml).join('، ') + '</div>' : '') +
+          (warns.length ? '<div class="row-sub" style="margin-top:4px;color:var(--warn);display:flex;align-items:center;gap:4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' + warns.map(escapeHtml).join('، ') + '</div>' : '') +
           (typeof renderSmsRecurringBadge === 'function' ? renderSmsRecurringBadge(it, i) : '') +
           '<details class="sms-details"><summary>متن پیامک</summary><div class="sms-raw">' + escapeHtml(r.raw) + '</div></details>' +
         '</div>';
@@ -10861,13 +11009,15 @@
     }
 
     // ==================== پریست‌های شغلی اختیاری (فیلترشده بر اساس مدل درآمدی) ====================
-    const JOB_PRESETS_MAP = {
+    var JOB_PRESETS_MAP = {
       video:     { kind: 'project', org: 'کارفرما', item: 'ویدیو',  label: 'تدوین و محتوا',     sub: 'کارفرما / ویدیو' },
       design:    { kind: 'project', org: 'مشتری',   item: 'پروژه',  label: 'طراحی و نویسندگی',  sub: 'مشتری / پروژه' },
+      dev:       { kind: 'project', org: 'کارفرما', item: 'پروژه',  label: 'برنامه‌نویسی و فنی', sub: 'کارفرما / پروژه' },
       freelance: { kind: 'project', org: 'کارفرما', item: 'کار',    label: 'فریلنسر عمومی',     sub: 'کارفرما / کار' },
       coach:     { kind: 'session', org: 'باشگاه',  item: 'جلسه',   label: 'مربی‌گری و ورزش',   sub: 'باشگاه / جلسه' },
       clinic:    { kind: 'session', org: 'کلینیک',  item: 'ویزیت',  label: 'کلینیک و درمان',    sub: 'کلینیک / ویزیت' },
       tutor:     { kind: 'session', org: 'آموزشگاه', item: 'کلاس',  label: 'آموزش و کلاس خصوصی', sub: 'آموزشگاه / کلاس' },
+      consult:   { kind: 'session', org: 'مراجع',   item: 'جلسه',   label: 'مشاوره و کوچینگ',   sub: 'مراجع / جلسه' },
       salary:    { kind: 'finance', org: 'کارفرما', item: 'کار',    label: 'کارمندی و حقوق ثابت', sub: 'حقوق و بودجه ماهانه' },
       personal:  { kind: 'finance', org: 'طرف حساب', item: 'مورد',  label: 'مدیریت مالی شخصی',  sub: 'کارت، قسط و پس‌انداز' }
     };

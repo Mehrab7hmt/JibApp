@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jib-shell-v78';
+const CACHE_NAME = 'jib-shell-v80';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './sms-parser.js',
   './app.css',
   './engine.js',
+  './bank-logos.js',
   './app.js',
   './features.js',
   './icon-192.png',

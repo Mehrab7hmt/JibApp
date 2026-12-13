@@ -535,7 +535,7 @@ svg {
   font-weight: 600;
   opacity: 0;
   pointer-events: none;
-  transition: all 0.22s ease;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
   z-index: 150;
   max-width: 90%;
   text-align: center;
@@ -2304,82 +2304,8 @@ body.amoled .ai-item-card, body.amoled .set-card, body.amoled .pin-status-box {
   margin-top: 2px;
 }
 
-.due-strip-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--muted);
-  margin: 2px 4px 6px;
-}
+/* Legacy .due-strip/.due-chip removed in v80 — replaced by .due-panel */
 
-.due-strip {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 0 2px 10px;
-  margin-bottom: 4px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.due-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.due-chip {
-  flex: 0 0 auto;
-  max-width: 230px;
-  min-height: var(--tap);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-right: 3px solid var(--c-lock);
-  border-radius: var(--r-sm);
-  padding: 7px 11px;
-  font-family: inherit;
-  color: var(--text);
-  cursor: pointer;
-  text-align: right;
-}
-
-.due-chip.today {
-  border-right-color: var(--c-exp);
-}
-
-.due-chip.late {
-  border-right-color: var(--c-exp);
-  background: var(--c-exp-soft);
-}
-
-.due-chip-when {
-  font-size: 10.5px;
-  font-weight: 800;
-  color: var(--c-lock);
-}
-
-.due-chip.today .due-chip-when, .due-chip.late .due-chip-when {
-  color: var(--c-exp);
-}
-
-.due-chip-title {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  max-width: 205px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.due-chip-amt {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  font-weight: 600;
-}
 
 .tx-ico-circle.cat-ico {
   border-radius: 50%;
@@ -5175,6 +5101,7 @@ body.light .seg-btn.active {
   width: 100%;
   max-width: 560px;
   max-height: 92vh;
+  max-height: 92svh;
   overflow-y: auto;
   border-radius: 22px 22px 0 0;
   border-top: 1px solid var(--border);
@@ -6834,6 +6761,7 @@ body:not(.amoled):not(.light) .hero-card .hero-safe-opt.active {
     max-width: 560px;
     width: 100%;
     max-height: 86vh;
+  max-height: 86svh;
     border-radius: 20px;
     padding: 20px 22px 22px;
   }
@@ -6856,7 +6784,10 @@ body:not(.amoled):not(.light) .hero-card .hero-safe-opt.active {
   #settingsSheet .sheet-box {
     max-width: 480px;
     height: 100vh;
+  height: 100svh;
     max-height: 100vh;
+  max-height: 100svh;
+  height: 100svh;
     border-radius: 0 20px 20px 0;
     margin: 0;
   }
@@ -7435,4 +7366,464 @@ body.light .hero-daily-strip {
 .bank-card .bc-full-num {
   font-size: 11.5px;
   letter-spacing: 0.05em;
+}
+
+/* ==================== v79: 20 Design Polish Tips — Craft & Micro-Detail Pass ==================== */
+
+/* Tip #12: 5-step cohesive typographic scale */
+:root {
+  --t-xs: 11px;
+  --t-sm: 12.5px;
+  --t-md: 14px;
+  --t-lg: 17px;
+  --t-xl: 25px;
+}
+
+/* Tip #14: Zero sideways scroll on any viewport (clip prevents sticky breakage) */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+.container, .view {
+  overflow-x: clip;
+}
+.row-sub, .fintech-item-sub, .tx-note, .empty-state, .set-sub {
+  overflow-wrap: anywhere;
+}
+
+/* Tip #5: Never let compact button text wrap onto two lines */
+.mini-btn,
+.btn-sm,
+.btn-ghost-add,
+.link-btn,
+.hero-safe-opt,
+.set-tab-pill,
+.pill,
+.topbar-date-pill,
+.bottom-nav .nav-btn span,
+.desktop-sidebar .side-nav-btn {
+  white-space: nowrap;
+}
+
+/* Tip #6: Smooth multi-stop eased gradients (zero hard fade line) + Tip #19 Tinted Shadows */
+#view-home .hero-card.hero-compact {
+  background:
+    radial-gradient(ellipse 68% 58% at 10% 10%,
+      rgba(45, 212, 191, 0.12) 0%,
+      rgba(45, 212, 191, 0.085) 18%,
+      rgba(45, 212, 191, 0.042) 38%,
+      rgba(45, 212, 191, 0.012) 60%,
+      rgba(45, 212, 191, 0) 82%),
+    radial-gradient(ellipse 70% 62% at 92% 92%,
+      rgba(59, 107, 255, 0.11) 0%,
+      rgba(59, 107, 255, 0.072) 20%,
+      rgba(59, 107, 255, 0.032) 42%,
+      rgba(59, 107, 255, 0.008) 64%,
+      rgba(59, 107, 255, 0) 85%),
+    linear-gradient(158deg,
+      #101728 0%,
+      #111726 24%,
+      #111622 52%,
+      #12151E 78%,
+      #12151D 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(203, 213, 225, 0.09),
+    0 12px 30px rgba(7, 13, 28, 0.42),
+    0 2px 8px rgba(45, 212, 191, 0.06);
+  isolation: isolate;
+}
+body.amoled #view-home .hero-card.hero-compact {
+  background:
+    radial-gradient(ellipse 64% 55% at 10% 10%,
+      rgba(45, 212, 191, 0.085) 0%,
+      rgba(45, 212, 191, 0.04) 32%,
+      rgba(45, 212, 191, 0.01) 58%,
+      rgba(45, 212, 191, 0) 80%),
+    #0C0E13;
+  box-shadow: none;
+}
+body.light #view-home .hero-card.hero-compact {
+  background:
+    radial-gradient(ellipse 68% 58% at 10% 10%,
+      rgba(45, 212, 191, 0.09) 0%,
+      rgba(45, 212, 191, 0.045) 34%,
+      rgba(45, 212, 191, 0.012) 60%,
+      rgba(45, 212, 191, 0) 82%),
+    #FFFFFF;
+  box-shadow:
+    0 6px 22px rgba(15, 28, 56, 0.07),
+    0 1px 4px rgba(15, 28, 56, 0.04);
+}
+
+/* Tip #6 + Tip #9: Eased glass gradient + isolated group fade on Bottom Nav & Sheets */
+body:not(.amoled):not(.light) .bottom-nav {
+  background: linear-gradient(180deg,
+    rgba(24, 29, 41, 0.72) 0%,
+    rgba(20, 24, 34, 0.75) 28%,
+    rgba(15, 18, 26, 0.80) 64%,
+    rgba(10, 12, 17, 0.86) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 232, 240, 0.16),
+    0 14px 36px rgba(6, 10, 22, 0.56);
+  isolation: isolate;
+}
+.sheet-box,
+.bank-card,
+.toast {
+  isolation: isolate;
+}
+
+/* Tip #19: Tinted shadows on colored buttons & bank cards (no muddy gray smudges) */
+.btn-primary,
+.nav-add-btn,
+.side-quick-btn {
+  box-shadow:
+    0 6px 18px rgba(37, 82, 214, 0.34),
+    0 1px 3px rgba(15, 34, 96, 0.24);
+}
+.bank-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 24px rgba(8, 18, 42, 0.32);
+}
+
+/* Tip #8: Slashed zeros + tabular numerals for card numbers, codes, PINs, URLs */
+.bc-full-num,
+.bank-card-num-line,
+.bc-last4,
+#cfgApiUrl,
+#cfgPin,
+code,
+.mono {
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* Tip #10: Let active highlights extend subtly past text rail on Desktop Sidebar so icons stay aligned */
+@media (min-width: 1024px) {
+  .desktop-sidebar .side-nav-btn {
+    margin-inline: -6px;
+    padding-inline: 16px;
+  }
+}
+
+/* Tip #13: Accessible keyboard focus ring everywhere (never invisible) */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-cyan, var(--primary));
+  outline-offset: 2px;
+}
+
+/* Tip #15: Zero flash on image load/swap */
+.brand-logo-img {
+  background: transparent;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* Tip #16: No thin fonts on small text (minimum 500 weight for crisp Persian legibility) */
+.row-sub,
+.hero-sec-label,
+.hero-daily-sub,
+.fintech-item-sub,
+.set-sub,
+.mcal-greg,
+.mcal-wk {
+  font-weight: 500;
+}
+
+/* Tip #1: Harmonize typographic steps on Home (5 clean sizes) */
+#view-home .hero-bal-val {
+  font-size: var(--t-xl);
+}
+#view-home .sec-title {
+  font-size: var(--t-lg);
+}
+#view-home .hero-daily-amt {
+  font-size: var(--t-md);
+}
+#view-home .hero-sec-label,
+#view-home .hero-daily-lbl {
+  font-size: var(--t-sm);
+}
+#view-home .hero-daily-sub,
+#view-home .bc-unit {
+  font-size: var(--t-xs);
+}
+
+/* Tip #20: Hanging punctuation on quotes & empty-state guidance */
+blockquote,
+.quote-text,
+.empty-state {
+  hanging-punctuation: first allow-end last;
+}
+
+/* Tip #3: GPU-friendly motion & respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==================== v80: Official Bank Logos, Due Panel, Date Picker Dots, Non-Income Toggle & Craft Polish ==================== */
+.bank-badge.official {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+.bank-badge.official svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* Redesigned Obsidian Fintech Due Panel (#homeDueBanner) */
+.due-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md, 18px);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.due-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.due-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0;
+}
+.due-panel-title svg {
+  color: var(--primary);
+}
+.due-panel-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.due-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.due-row {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+.due-row:hover {
+  border-color: var(--primary);
+}
+.due-row:active {
+  transform: scale(0.99);
+}
+.due-row-bar {
+  width: 3px;
+  height: 22px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--c-lock);
+}
+.due-row.today .due-row-bar,
+.due-row.late .due-row-bar {
+  background: var(--c-exp);
+}
+.due-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.due-row-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.due-row-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--c-lock);
+  flex-shrink: 0;
+}
+.due-row.today .due-row-pill,
+.due-row.late .due-row-pill {
+  background: var(--c-exp-soft);
+  color: var(--c-exp);
+}
+.due-row-amt {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.due-row-amt small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.due-row-chev {
+  color: var(--muted);
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* Date Picker Work Delivery Dots & Hover Preview */
+.dp-day {
+  position: relative;
+}
+.dp-work-dot {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c-lock, #F59E0B);
+  pointer-events: none;
+}
+.dp-work-dot.multi {
+  width: 11px;
+  border-radius: 999px;
+  background: var(--c-exp, #EF4444);
+}
+.dp-day.selected .dp-work-dot {
+  background: #fff;
+}
+.dp-hover-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  min-height: 36px;
+}
+.dp-hover-info.is-busy {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+.dp-hover-info.is-free {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+.dp-hi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dp-hi-dot.busy {
+  background: var(--c-lock, #F59E0B);
+}
+.dp-hi-dot.free {
+  background: var(--c-inc, #10B981);
+}
+.dp-hi-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Non-Income Deposit Toggle & Chip */
+.tx-noninc-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.tx-noninc-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+.tx-noninc-toggle span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tx-noninc-toggle strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+.tx-noninc-toggle small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.tx-chip.noninc {
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* Harmless Persian Craft Polish (Preserve full visual richness) */
+.sec-title,
+.sheet-title,
+.bank-name,
+.brand-title,
+.set-group-title,
+.row-title {
+  letter-spacing: 0 !important;
+}
+.tx-chip,
+.row-sub,
+.nav-lbl,
+.hero-kicker {
+  font-size: max(12px, 0.75rem);
+}
+.tx-amt bdi {
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
 }

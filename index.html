@@ -3,17 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0A1028" />
+  <meta name="description" content="جیب — اپلیکیشن آفلاین و هوشمند مدیریت مالی شخصی، کارت‌های بانکی، اقساط، اهداف پس‌انداز و پروژه‌های فریلنسری با تقویم شمسی و میلادی." />
+  <meta name="theme-color" content="#0A0C11" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:title" content="جیب — مدیریت هوشمند پول و کار" />
+  <meta property="og:description" content="مدیریت سریع موجودی کارت‌ها، اقساط، بودجه ماهانه، اهداف پس‌انداز و پروژه‌ها — سریع، آفلاین و یکپارچه." />
+  <meta property="og:image" content="icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="جیب — مدیریت هوشمند پول و کار" />
+  <meta name="twitter:description" content="مدیریت سریع موجودی کارت‌ها، اقساط، بودجه ماهانه، اهداف پس‌انداز و پروژه‌ها." />
+  <meta name="twitter:image" content="icon-512.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="جیب" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>جیب — مدیریت هوشمند پول و کار</title>
-  <style>html { background: #0A1028; }</style>
+  <style>html { background: #0A0C11; }</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -50,7 +61,7 @@
     <div class="topbar-inner">
       <button type="button" class="brand-wrap brand-sync-trigger" id="syncStatusBtn" onclick="onSyncDotClick()" title="وضعیت همگام‌سازی" aria-label="وضعیت همگام‌سازی">
         <span class="brand-logo-box">
-          <img class="brand-logo-img" id="headerLogoImg" src="logo.png" alt="جیب" />
+          <img class="brand-logo-img" id="headerLogoImg" src="logo.png" alt="جیب" decoding="async" />
           <span class="sync-dot-mini" id="syncDot" aria-hidden="true"></span>
         </span>
         <div class="brand-title-row">
@@ -299,6 +310,7 @@
         <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
       </div>
       <div class="dp-grid" id="dpDaysGrid"></div>
+      <div class="dp-hover-info" id="dpHoverInfo" style="display:none;" aria-live="polite"></div>
       <div class="btn-row">
         <button type="button" class="btn btn-primary btn-sm" onclick="dpPickToday()">امروز</button>
         <button type="button" class="btn btn-soft btn-sm" onclick="dpClearDate()">پاک کردن</button>
@@ -1302,8 +1314,14 @@
         </div>
         <div id="txSalaryHint" class="row-sub" style="display:none;margin:-4px 0 8px;color:var(--primary);font-weight:700;"></div>
         <div id="txFreqChips" class="freq-chips-row" style="display:none;"></div>
+        <div class="field" id="txExcludeIncomeWrap" style="display:none;">
+          <label class="tx-noninc-toggle" for="txExcludeIncome">
+            <input type="checkbox" id="txExcludeIncome" />
+            <span><strong>جزو درآمد حساب نشود</strong><small>به موجودی کارت اضافه می‌شود ولی در آمار درآمد نمی‌آید (کادو، امانت، برگشت پول)</small></span>
+          </label>
+        </div>
         <div class="field mf-hide" id="txClientWrap" style="display:none;"><label>مربوط به <span data-lbl="{org}">کارفرما</span> / پروژه <span style="font-weight:500;color:var(--muted);font-size:11px;">(اختیاری — برای محاسبه سود خالص)</span></label><select id="txClient"><option value="">— هزینه شخصی (بدون پروژه) —</option></select></div>
-        <div class="field"><label>یادداشت <span style="font-weight:500;color:var(--muted);font-size:11px;">(اختیاری — برای تشخیص راحت‌تر خرج)</span></label><input type="text" class="input" id="txNotes" placeholder="مثلاً: خرید دارو، ناهار، اسنپ..." oninput="autoSelectCatFromNote(this.value)" /></div>
+        <div class="field"><label>یادداشت <span style="font-weight:500;color:var(--muted);font-size:11px;">(اختیاری — برای تشخیص راحت‌تر خرج)</span></label><input type="text" class="input" id="txNotes" placeholder="مثلاً: ناهار، دارو، اسنپ" oninput="autoSelectCatFromNote(this.value)" /></div>
         <button type="submit" class="btn btn-primary" id="txSubmitBtn">ثبت</button>
       </form>
     </div>
@@ -1713,7 +1731,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب نسخه ۷۸</span>
+            <span>جیب نسخه ۸۰</span>
             <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
@@ -1864,6 +1882,7 @@
 
   <script src="sms-parser.js"></script>
   <script src="engine.js"></script>
+  <script src="bank-logos.js"></script>
   <script src="app.js"></script>
   <script src="features.js"></script>
 
