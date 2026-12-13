@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jib-shell-v80';
+const CACHE_NAME = 'jib-shell-v82';
 const ASSETS = [
   './',
   './index.html',

@@ -35,7 +35,7 @@
 
   <!-- صفحه قفل رمز ۴ رقمی -->
   <div class="pin-overlay" id="pinOverlay">
-    <img class="brand-logo-img" id="pinLogoImg" src="logo.png" alt="Jib" style="width:62px;height:62px;margin-bottom:12px;" />
+    <img class="brand-logo-img" id="pinLogoImg" src="logo.png" alt="جیب" style="width:62px;height:62px;margin-bottom:12px;" />
     <h2 style="margin:0;font-size:19px;font-weight:800;">ورود به جیب</h2>
     <div style="font-size:12.5px;color:var(--muted);margin-top:5px;" id="pinHint">رمز ۴ رقمی را وارد کن</div>
     <div class="pin-dots" id="pinDots">
@@ -101,7 +101,7 @@
       </div>
       <div class="ai-input-box">
         <div class="ai-ta-wrap">
-          <textarea class="input ai-ta" id="aiInputText" rows="3" oninput="scheduleLiveVoiceParse()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAiVoiceNow();}" placeholder="مثلاً: یه ویدیو با ادیت ساده برای آریا ثبت کن به نام معرفی محصول | ۵۰۰ تومن از بلو به کارت آقای رسولی"></textarea>
+          <textarea class="input ai-ta" id="aiInputText" rows="3" oninput="scheduleLiveVoiceParse()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAiVoiceNow();}" placeholder="مثلاً: یه ویدیو با ادیت ساده برای کارفرما ثبت کن به نام معرفی محصول | ۵۰۰ تومن از بلو به کارت مسکن"></textarea>
           <button type="button" class="ai-trash-btn" id="aiClearBtn" onclick="clearAiVoiceInput()" title="پاک کردن متن" aria-label="پاک کردن متن">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
           </button>
@@ -266,7 +266,7 @@
           <label>اتصال به قسط، قرض/دنگ یا کار موجود (اختیاری)</label>
           <select id="remLinkRef" onchange="onRemLinkRefChange()"></select>
         </div>
-        <div class="field"><label id="remTitleLbl">عنوان یادآوری</label><input type="text" class="input" id="remTitle" placeholder="مثلاً تولد مریم، وقت دندانپزشکی، تمدید بیمه" required /></div>
+        <div class="field"><label id="remTitleLbl">عنوان یادآوری</label><input type="text" class="input" id="remTitle" placeholder="مثلاً: وقت دندان‌پزشکی، تمدید بیمه، معاینه فنی" required /></div>
         <div class="two-col" id="remDateAmtRow">
           <div class="field" id="remAmtWrap" style="display:none;"><label>مبلغ (تومان — اختیاری)</label><input type="text" inputmode="numeric" class="input" id="remAmount" dir="ltr" placeholder="0" oninput="formatMoneyInput(this)" /></div>
           <div class="field" id="remDateWrap">
@@ -419,7 +419,7 @@
 
           <button type="button" class="hero-daily-strip" id="heroDailyBudgetBar" onclick="openDailyBudgetSheet()">
             <div class="hero-daily-row">
-              <span class="hero-daily-lbl">تخمین روزانه</span>
+              <span class="hero-daily-lbl">سهم امروز</span>
               <span class="hero-daily-amt" id="heroTodayAmt">۰ <span class="hero-unit">تومان</span></span>
             </div>
             <span class="hero-daily-sub" id="heroTodaySub">برای محاسبه، اول کارت‌هایت را اضافه کن</span>
@@ -456,10 +456,6 @@
 
     <!-- ==================== ۲. کارفرماها ==================== -->
     <section id="view-clients" class="view">
-            <button type="button" class="list-search-trigger" onclick="openGlobalSearchSheet()" aria-label="جستجو در تراکنش‌ها، کارها و کارفرماها">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>جستجو در تراکنش‌ها، کارها و کارفرماها…</span>
-      </button>
       <div class="sec-head" style="margin-top:2px;">
         <h2 class="sec-title" data-lbl="{orgsTitle}">کارفرماها و پروژه‌ها</h2>
         <div style="display:flex;align-items:center;gap:10px;">
@@ -473,10 +469,6 @@
 
     <!-- ==================== ۲.۵ کارها و تحویل‌ها (Tasks) ==================== -->
     <section id="view-tasks" class="view">
-            <button type="button" class="list-search-trigger" onclick="openGlobalSearchSheet()" aria-label="جستجو در تراکنش‌ها، کارها و کارفرماها">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>جستجو در تراکنش‌ها، کارها و کارفرماها…</span>
-      </button>
       <div class="sec-head" style="margin-top:2px;">
         <h2 class="sec-title" data-lbl="{tasksTitle}">کارها و یادآورها</h2>
         <div style="display:flex;gap:6px;">
@@ -512,10 +504,6 @@
 
     <!-- ==================== ۳. کیف پول ==================== -->
     <section id="view-wallet" class="view">
-            <button type="button" class="list-search-trigger" onclick="openGlobalSearchSheet()" aria-label="جستجو در تراکنش‌ها، کارها و کارفرماها">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>جستجو در تراکنش‌ها، کارها و کارفرماها…</span>
-      </button>
       <div class="sec-head" style="margin-top:2px;margin-bottom:10px;">
         <h2 class="sec-title">کیف پول</h2>
         <button class="link-btn" onclick="openMonthlySummary()">گزارش ماهانه</button>
@@ -648,7 +636,7 @@
       <div class="sec-head" style="margin-top:4px;"><h2 class="sec-title">گزارش</h2></div>
     </section>
   </main>
-<button type="button" class="voice-fab" id="voiceFab" onclick="openAiVoiceSheet()" aria-label="دستیار صوتی" title="دستیار صوتی">
+<button type="button" class="voice-fab" id="voiceFab" onclick="openAiVoiceSheet(true)" aria-label="دستیار صوتی" title="دستیار صوتی">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
   </button>
   <nav class="bottom-nav" id="bottomNav">
@@ -821,7 +809,7 @@
         <input type="hidden" id="invCardMode" value="none" />
         <select id="invSavedCardSelect" style="display:none;margin-bottom:6px;" onchange="syncInvCardHolderFromSaved(); renderInvoiceCanvas()"></select>
         <input type="text" class="input" id="invCardManual" style="display:none;margin-bottom:6px;" dir="ltr" placeholder="مثلاً: 6219-8619-1234-5678" oninput="saveInvoiceCardNote()" />
-        <input type="text" class="input" id="invCardHolder" style="display:none;" placeholder="نام صاحب کارت (مثلاً: به نام علی رضایی)" oninput="saveInvCardHolder()" />
+        <input type="text" class="input" id="invCardHolder" style="display:none;" placeholder="نام و نام خانوادگی صاحب کارت" oninput="saveInvCardHolder()" />
       </div>
       <div class="btn-row">
         <button class="btn btn-primary" onclick="shareOrDownloadInvoice(true)">اشتراک عکس</button>
@@ -1140,7 +1128,7 @@
           <input type="hidden" id="debtType" value="owed_to_me" />
         </div>
         <div class="two-col" style="margin-bottom:8px;">
-          <div class="field" style="margin-bottom:0;"><label>نام شخص</label><input type="text" class="input" id="debtPerson" placeholder="مثلاً: علی" required /></div>
+          <div class="field" style="margin-bottom:0;"><label>نام شخص</label><input type="text" class="input" id="debtPerson" placeholder="نام طرف حساب" required /></div>
           <div class="field" style="margin-bottom:0;"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="debtAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
         </div>
         <div class="field" id="debtCardModeWrap">
@@ -1284,7 +1272,7 @@
   <div class="sheet-backdrop" id="txSheet" onclick="backdropClose(event, 'txSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
-      <div class="sheet-head"><h3 class="sheet-title" id="txSheetTitle">ثبت خرج یا درآمد</h3><button class="mini-btn" onclick="closeSheet('txSheet')">بستن</button></div>
+      <div class="sheet-head"><h3 class="sheet-title" id="txSheetTitle">ثبت خرج یا درآمد</h3><button type="button" class="mini-btn" onclick="closeSheet('txSheet')">بستن</button></div>
       <form onsubmit="submitTx(event)">
         <input type="hidden" id="txEditId" value="" />
         <div class="field">
@@ -1294,23 +1282,25 @@
           </div>
           <input type="hidden" id="txType" value="هزینه" />
         </div>
-        <div class="field"><label id="txAccLbl">برداشت از کارت</label><select id="txAccount" required></select></div>
-        <div class="field">
-          <label>دسته‌بندی</label>
-          <div class="pills" id="txCatPills"></div>
-          <input type="hidden" id="txCategory" value="تجهیزات و کار" />
+        <div class="field tx-amt-hero-field">
+          <label for="txAmount">مبلغ (تومان)</label>
+          <input type="text" inputmode="numeric" class="input tx-amt-hero-input" id="txAmount" dir="ltr" placeholder="۰" oninput="formatMoneyInput(this); updateTxAmountWords(); updateSalaryOvertimeHint();" required />
+          <div id="txAmountWords" class="tx-amt-words" aria-live="polite"></div>
         </div>
         <div class="field">
-          <label>تاریخ و مبلغ</label>
+          <label>دسته‌بندی</label>
+          <div class="pills pills-scroll" id="txCatPills"></div>
+          <input type="hidden" id="txCategory" value="تجهیزات و کار" />
+        </div>
+        <div class="field"><label id="txAccLbl">برداشت از کارت</label><select id="txAccount" required></select></div>
+        <div class="field">
+          <label>تاریخ</label>
           <div class="date-chips">
             <button type="button" class="date-chip" onclick="setRelativeDate('txDate', 0)">امروز</button>
             <button type="button" class="date-chip" onclick="setRelativeDate('txDate', -1)">دیروز</button>
             <button type="button" class="date-chip" onclick="setRelativeDate('txDate', -2)">۲ روز پیش</button>
           </div>
-          <div class="two-col">
-            <input type="text" inputmode="numeric" class="input" id="txAmount" dir="ltr" placeholder="مبلغ (تومان)" oninput="formatMoneyInput(this); updateSalaryOvertimeHint();" required />
-            <div class="date-input-wrap"><input type="text" class="input" id="txDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('txDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
-          </div>
+          <div class="date-input-wrap"><input type="text" class="input" id="txDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('txDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
         </div>
         <div id="txSalaryHint" class="row-sub" style="display:none;margin:-4px 0 8px;color:var(--primary);font-weight:700;"></div>
         <div id="txFreqChips" class="freq-chips-row" style="display:none;"></div>
@@ -1320,9 +1310,9 @@
             <span><strong>جزو درآمد حساب نشود</strong><small>به موجودی کارت اضافه می‌شود ولی در آمار درآمد نمی‌آید (کادو، امانت، برگشت پول)</small></span>
           </label>
         </div>
-        <div class="field mf-hide" id="txClientWrap" style="display:none;"><label>مربوط به <span data-lbl="{org}">کارفرما</span> / پروژه <span style="font-weight:500;color:var(--muted);font-size:11px;">(اختیاری — برای محاسبه سود خالص)</span></label><select id="txClient"><option value="">— هزینه شخصی (بدون پروژه) —</option></select></div>
-        <div class="field"><label>یادداشت <span style="font-weight:500;color:var(--muted);font-size:11px;">(اختیاری — برای تشخیص راحت‌تر خرج)</span></label><input type="text" class="input" id="txNotes" placeholder="مثلاً: ناهار، دارو، اسنپ" oninput="autoSelectCatFromNote(this.value)" /></div>
-        <button type="submit" class="btn btn-primary" id="txSubmitBtn">ثبت</button>
+        <div class="field mf-hide" id="txClientWrap" style="display:none;"><label><span data-lbl="{org}">کارفرما</span> (اختیاری)</label><select id="txClient"><option value="">بدون پروژه (هزینه شخصی)</option></select></div>
+        <div class="field"><label>یادداشت (اختیاری)</label><input type="text" class="input" id="txNotes" placeholder="مثلاً: ناهار، دارو، اسنپ" oninput="autoSelectCatFromNote(this.value)" /></div>
+        <button type="submit" class="btn btn-primary btn-full tx-submit-full" id="txSubmitBtn">ثبت خرج</button>
       </form>
     </div>
   </div>
@@ -1381,7 +1371,7 @@
         </div>
         <div class="field"><label>موجودی اولیه (تومان)</label><input type="text" inputmode="numeric" class="input" id="accInitial" value="0" dir="ltr" oninput="formatMoneyInput(this)" /></div>
         <div class="field" id="accCardNumWrap"><label>شماره کارت ۱۶ رقمی (اختیاری — برای درج در فاکتور)</label><input type="text" inputmode="numeric" maxlength="19" class="input" id="accCardNum" dir="ltr" placeholder="6219-8619-...." oninput="formatCardInput(this)" /></div>
-        <div class="field" id="accHolderWrap"><label>نام صاحب کارت (اختیاری — نمایش خودکار در فاکتور)</label><input type="text" class="input" id="accHolder" placeholder="مثلاً: علی رضایی" /></div>
+        <div class="field" id="accHolderWrap"><label>نام صاحب کارت (اختیاری — نمایش خودکار در فاکتور)</label><input type="text" class="input" id="accHolder" placeholder="نام و نام خانوادگی صاحب کارت" /></div>
         <div class="field" id="accColorField">
           <label>رنگ کارت (اختیاری — پیش‌فرض خودکار بر اساس بانک)</label>
           <input type="hidden" id="accColor" value="" />
@@ -1452,6 +1442,14 @@
                   </div>
                   <div class="tp-foot"><span>ابسیدین جیب</span><span class="tp-check" aria-hidden="true">✓</span></div>
                 </button>
+                <button type="button" class="theme-prev-card" id="segThemeNavy" data-theme="navy" onclick="applyTheme('navy', true)">
+                  <div class="tp-mini tp-mini-navy">
+                    <span class="tp-top"></span>
+                    <span class="tp-hero"></span>
+                    <span class="tp-row"><i class="tp-acc"></i><i></i></span>
+                  </div>
+                  <div class="tp-foot"><span>سرمه‌ای شب</span><span class="tp-check" aria-hidden="true">✓</span></div>
+                </button>
                 <button type="button" class="theme-prev-card" id="segThemeAmoled" data-theme="amoled" onclick="applyTheme('amoled', true)">
                   <div class="tp-mini tp-mini-amoled">
                     <span class="tp-top"></span>
@@ -1500,6 +1498,13 @@
                 <div class="set-sub">نمایش دکمه میکروفون روی صفحه (خاموش = فقط با نگه داشتن +)</div>
               </div>
               <button type="button" class="toggle-switch" id="swVoiceFab" onclick="toggleVoiceFab()"></button>
+            </div>
+            <div class="set-row">
+              <div>
+                <div class="set-label">شروع خودکار میکروفون دستیار صوتی</div>
+                <div class="set-sub">با زدن دکمه شناور میکروفون، ضبط صدا بلافاصله شروع شود</div>
+              </div>
+              <button type="button" class="toggle-switch" id="swVoiceAutoStart" onclick="toggleVoiceAutoStart()"></button>
             </div>
             <div class="set-row">
               <div>
@@ -1600,7 +1605,7 @@
               <div class="field" style="margin-bottom:10px;">
                 <label>نام صاحب کارت پیش‌فرض (برای همه کارت‌ها و فاکتور)</label>
                 <div style="display:flex;gap:6px;align-items:center;">
-                  <input type="text" class="input" id="cfgDefaultCardHolder" placeholder="مثلاً: علی محمدی" style="flex:1;" />
+                  <input type="text" class="input" id="cfgDefaultCardHolder" placeholder="نام و نام خانوادگی پیش‌فرض" style="flex:1;" />
                   <button type="button" class="mini-btn" style="white-space:nowrap;min-height:42px;padding:0 10px;" onclick="applyDefaultCardHolderToAll()">اعمال روی همه</button>
                 </div>
               </div>
@@ -1731,7 +1736,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب نسخه ۸۰</span>
+            <span>جیب نسخه ۸۲</span>
             <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
@@ -1875,7 +1880,7 @@
         <h3 class="sheet-title">دسته‌بندی‌های یادگرفته</h3>
         <button type="button" class="mini-btn" onclick="closeSheet('learnRulesSheet')">بستن</button>
       </div>
-      <div class="set-sub" style="margin-bottom:10px;">هر بار دسته یک خرج را دستی عوض کنی، Jib کلمه کلیدی آن را یاد می‌گیرد و دفعه بعد (ثبت صوتی، پیامک، تایپ) همان دسته را پیشنهاد می‌دهد.</div>
+      <div class="set-sub" style="margin-bottom:10px;">هر بار دسته یک خرج را دستی عوض کنی، جیب کلمه کلیدی آن را یاد می‌گیرد و دفعه بعد (ثبت صوتی، پیامک، تایپ) همان دسته را پیشنهاد می‌دهد.</div>
       <div id="learnRulesList"></div>
     </div>
   </div>

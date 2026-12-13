@@ -620,7 +620,7 @@ function renderBudgetsInline() {
   if (!box) return;
   const rows = v55BudgetRows();
   if (!rows.length) {
-    box.innerHTML = '<div class="card empty-state" style="padding:16px;">برای دسته‌های مهم (مثلاً خوراک یا خرید) سقف ماهانه بگذار تا Jib سرعت خرجت را با گذر ماه مقایسه کند و قبل از عبور هشدار بدهد.</div>';
+    box.innerHTML = '<div class="card empty-state" style="padding:16px;">برای دسته‌های مهم (مثلاً خوراک یا خرید) سقف ماهانه بگذار تا جیب سرعت خرجت را با گذر ماه مقایسه کند و قبل از عبور هشدار بدهد.</div>';
     return;
   }
   box.innerHTML = rows.map(r => {
