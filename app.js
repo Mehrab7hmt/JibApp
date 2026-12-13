@@ -3488,37 +3488,102 @@
       const totalMonthly = monthly + companyMonthly;
       return { count: active.length, personalCount: personalSubs.length, companyCount: companySubs.length, monthly: monthly, companyMonthly: companyMonthly, totalMonthly: totalMonthly, yearly: monthly * 12, totalYearly: totalMonthly * 12 };
     }
-    async function refreshFxRates(manual) {
-      if (!config.apiUrl || !config.secretKey) {
-        if (manual) showToast('ابتدا اتصال به گوگل شیت را در تنظیمات ذخیره کن یا نرخ را دستی وارد کن');
-        return;
+    async function fetchJsonWithTimeout(url, ms) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), ms || 7000) : null;
+      try {
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      } finally {
+        if (t) clearTimeout(t);
       }
+    }
+    async function fetchLiveFxFallback() {
+      let eurPerUsd = 0;
+      const erData = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD', 6000);
+      if (erData && erData.rates && Number(erData.rates.EUR) > 0.5 && Number(erData.rates.EUR) < 1.5) {
+        eurPerUsd = 1 / Number(erData.rates.EUR);
+      }
+      if (!eurPerUsd) {
+        const ffData = await fetchJsonWithTimeout('https://api.frankfurter.app/latest?from=EUR&to=USD', 6000);
+        if (ffData && ffData.rates && Number(ffData.rates.USD) > 0.7 && Number(ffData.rates.USD) < 1.6) {
+          eurPerUsd = Number(ffData.rates.USD);
+        }
+      }
+      if (!eurPerUsd) eurPerUsd = 1.085;
+
+      let usdToman = 0;
+      let sourceName = 'بازار آزاد';
+      const nobi = await fetchJsonWithTimeout('https://api.nobitex.ir/v3/orderbook/USDTIRT', 7000);
+      if (nobi && nobi.status === 'ok' && Number(nobi.lastTradePrice) > 0) {
+        const p = Number(nobi.lastTradePrice);
+        usdToman = p > 500000 ? Math.round(p / 10) : Math.round(p);
+        sourceName = 'نوبیتکس';
+      }
+      if (!isValidFxRateVal(usdToman)) {
+        const tl = await fetchJsonWithTimeout('https://api.tetherland.com/currencies', 7000);
+        const p = tl && tl.data && tl.data.currencies && tl.data.currencies.USDT && Number(tl.data.currencies.USDT.price);
+        if (p > 0) {
+          usdToman = p > 500000 ? Math.round(p / 10) : Math.round(p);
+          sourceName = 'تترلند';
+        }
+      }
+      if (!isValidFxRateVal(usdToman)) {
+        const wal = await fetchJsonWithTimeout('https://api.wallex.ir/v1/markets', 7000);
+        const p = wal && wal.result && wal.result.symbols && wal.result.symbols.USDTTMN && wal.result.symbols.USDTTMN.stats && Number(wal.result.symbols.USDTTMN.stats.lastPrice);
+        if (p > 0) {
+          usdToman = Math.round(p);
+          sourceName = 'والکس';
+        }
+      }
+      if (!isValidFxRateVal(usdToman)) return null;
+      const eurToman = Math.round(usdToman * eurPerUsd);
+      if (!isValidFxRateVal(eurToman)) return null;
+      return { usd: usdToman, eur: eurToman, source: sourceName, updatedAt: new Date().toISOString() };
+    }
+    async function refreshFxRates(manual) {
       if (!navigator.onLine) {
         if (manual) showToast('اینترنت قطع است؛ از آخرین نرخ ذخیره‌شده استفاده می‌شود');
         return;
       }
+      const btn = document.querySelector('#fxRateBar .fx-ico-btn');
+      if (btn) btn.classList.add('is-spinning');
       if (manual) showToast('در حال دریافت نرخ روز دلار و یورو...');
       try {
-        const json = await callApi('getFxRates', { force: !!manual });
-        if (json && json.ok && json.rates && json.rates.usd > 0 && json.rates.eur > 0) {
-          let rUsd = Number(json.rates.usd) || 0;
-          let rEur = Number(json.rates.eur) || 0;
-          if (!isValidFxRateVal(rUsd) || !isValidFxRateVal(rEur)) {
-            if (manual) showToast('نرخ دریافتی غیرعادی بود (احتمال خطای ریال/تومان)؛ نرخ فعلی حفظ شد');
-            return;
-          }
-          saveFxRates({
-            usd: Math.round(rUsd),
-            eur: Math.round(rEur),
-            source: json.rates.source || 'بازار آزاد',
-            updatedAt: json.rates.updatedAt || new Date().toISOString()
-          });
-          if (manual) showToast('نرخ روز بروز شد (' + (json.rates.source || 'بازار آزاد') + ')');
+        let got = null;
+        if (config.apiUrl && config.secretKey) {
+          try {
+            const json = await callApi('getFxRates', { force: !!manual });
+            if (json && json.ok && json.rates && json.rates.usd > 0 && json.rates.eur > 0) {
+              const rUsd = Number(json.rates.usd) || 0;
+              const rEur = Number(json.rates.eur) || 0;
+              if (isValidFxRateVal(rUsd) && isValidFxRateVal(rEur)) {
+                got = {
+                  usd: Math.round(rUsd),
+                  eur: Math.round(rEur),
+                  source: json.rates.source || 'بازار آزاد',
+                  updatedAt: json.rates.updatedAt || new Date().toISOString()
+                };
+              }
+            }
+          } catch (_) {}
+        }
+        if (!got) {
+          got = await fetchLiveFxFallback();
+        }
+        if (got && isValidFxRateVal(got.usd) && isValidFxRateVal(got.eur)) {
+          saveFxRates(got);
+          if (manual) showToast('نرخ روز بروز شد (' + got.source + ')');
         } else if (manual) {
-          showToast((json && json.error) || 'دریافت نرخ روز ناموفق بود؛ از دکمه نرخ دستی استفاده کن');
+          showToast('دریافت خودکار نرخ ناموفق بود؛ از دکمه ویرایش دستی استفاده کن');
         }
       } catch (e) {
         if (manual) showToast('خطا در دریافت نرخ روز؛ می‌توانی نرخ را دستی وارد کنی');
+      } finally {
+        if (btn) btn.classList.remove('is-spinning');
       }
     }
     function openManualFxPrompt() {
@@ -3952,7 +4017,7 @@
             '<div class="fintech-item-top">' +
               '<div class="fintech-item-main">' +
                 '<button type="button" class="sub-check-btn' + (isSel ? ' checked' : '') + '" style="margin-top:2px;" onclick="toggleSubSelect(\'' + escJsAttr(s.id) + '\')" title="محاسبه در جمع انتخابی">' + (isSel ? '✓' : '') + '</button>' +
-                '<div class="fintech-item-body">' +
+                '<div class="fintech-item-body tappable-body" onclick="editSub(\'' + escJsAttr(s.id) + '\')" role="button" tabindex="0">' +
                   '<div class="fintech-item-title-row">' +
                     '<span class="fintech-item-title">' + escapeHtml(s.title) + '</span>' +
                     (isFx ? '<span class="sub-cur-badge">' + escapeHtml(formatSubOrigPrice(s)) + '</span>' : '') +
@@ -3969,10 +4034,10 @@
               '<div class="fintech-item-acts">' + primaryBtns + '</div>' +
               '<div class="row-more-wrap">' +
                 '<button type="button" class="row-more-btn" aria-label="گزینه‌های اشتراک" onclick="toggleRowMoreMenu(this, event)">⋯</button>' +
-                '<div class="row-more-menu" onclick="event.stopPropagation()">' +
-                  (!me ? '<button type="button" class="row-more-item" onclick="toggleSubLock(\'' + escJsAttr(s.id) + '\')">' + (s.locked ? 'باز کردن قفل' : 'قفل مبلغ') + '</button>' : '') +
-                  '<button type="button" class="row-more-item" onclick="editSub(\'' + escJsAttr(s.id) + '\')">ویرایش</button>' +
-                  '<button type="button" class="row-more-item danger" onclick="deleteSub(\'' + escJsAttr(s.id) + '\')">حذف</button>' +
+                '<div class="row-more-menu">' +
+                  (!me ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); toggleSubLock(\'' + escJsAttr(s.id) + '\')">' + (s.locked ? 'باز کردن قفل' : 'قفل مبلغ') + '</button>' : '') +
+                  '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); editSub(\'' + escJsAttr(s.id) + '\')">ویرایش</button>' +
+                  '<button type="button" class="row-more-item danger" onclick="closeAllRowMoreMenus(); deleteSub(\'' + escJsAttr(s.id) + '\')">حذف</button>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -4662,13 +4727,24 @@
             const idJs = escJsAttr(b.id);
             const isLocked = b.locked !== false && !inf.finished;
             const col = inf.finished ? 'var(--success)' : (inf.notStarted ? 'var(--primary)' : (inf.paid ? 'var(--success)' : (inf.daysLeft <= 0 ? 'var(--danger)' : (inf.daysLeft <= 3 ? 'var(--warn)' : 'var(--primary)'))));
-            return '<div class="row-card fintech-item tappable-row" onclick="openBillActionSheet(\'' + idJs + '\')" ' + (inf.finished ? ' style="opacity:.68;"' : '') + '>' +
-              '<div class="fintech-item-top">' +
-                '<div class="fintech-item-body">' +
+            return '<div class="row-card fintech-item"' + (inf.finished ? ' style="opacity:.68;"' : '') + '>' +
+              '<div class="fintech-item-top" style="align-items:center;">' +
+                '<div class="fintech-item-body tappable-body" onclick="openBillActionSheet(\'' + idJs + '\')" role="button" tabindex="0">' +
                   '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(b.title) + '</span>' + (isLocked ? LOCK_ICON_SVG : '') + '</div>' +
                   '<div class="fintech-item-sub" style="color:' + col + ';font-weight:600;">' + escapeHtml(billDueTag(inf)) + '</div>' +
                 '</div>' +
-                '<div class="fintech-item-amt" style="color:' + (inf.paid || inf.finished ? 'var(--muted)' : 'var(--warn)') + ';">' + maskAmt(fmt(b.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
+                '<div class="task-row-end">' +
+                  '<div class="fintech-item-amt" style="color:' + (inf.paid || inf.finished ? 'var(--muted)' : 'var(--warn)') + ';">' + maskAmt(fmt(b.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
+                  '<div class="row-more-wrap">' +
+                    '<button type="button" class="row-more-btn" aria-label="گزینه‌های قسط" onclick="toggleRowMoreMenu(this, event)">⋯</button>' +
+                    '<div class="row-more-menu">' +
+                      (!inf.finished && !inf.paid ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); payLockedBill(\'' + idJs + '\')">ثبت پرداخت</button>' : '') +
+                      (!inf.finished && inf.paid ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); unpayLockedBill(\'' + idJs + '\')">لغو پرداخت</button>' : '') +
+                      '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); editLockedBill(\'' + idJs + '\')">ویرایش</button>' +
+                      '<button type="button" class="row-more-item danger" onclick="closeAllRowMoreMenus(); deleteLockedBill(\'' + idJs + '\')">حذف</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
               '</div>' +
             '</div>';
           }).join('') + '</div>';
@@ -4681,9 +4757,10 @@
         } else {
           const remByCard = {};
           state.accounts.forEach(a => { remByCard[a.name] = Math.max(0, (a.currentBalance || 0) - getBaseLockedForCard(a.name)); });
-          gBox.innerHTML = goals.map(g => {
+          gBox.innerHTML = '<div class="tx-group-box">' + goals.map(g => {
             const target = Math.max(1, Number(g.target) || 1);
             const isBox = g.mode === 'box';
+            const gid = escJsAttr(g.id);
             let alloc = 0;
             if (isBox) {
               alloc = Math.min(target, Math.max(0, Number(g.savedAmount) || 0));
@@ -4694,18 +4771,34 @@
             }
             const pct = Math.min(100, Math.round((alloc / target) * 100));
             const left = Math.max(0, target - alloc);
-            return '<div class="goal-card">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-                '<div><div style="font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + escapeHtml(g.title) + (g.locked ? LOCK_ICON_SVG : '') + '</div><div style="font-size:11px;color:var(--muted);">' + (isBox ? 'باکس بلوبانک' : ('متصل به کارت ' + escapeHtml(g.card))) + '</div></div>' +
-                '<div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;font-weight:700;color:var(--primary);">' + toFa(pct) + '٪</span><button type="button" class="mini-btn" onclick="editGoal(\'' + escJsAttr(g.id) + '\')">ویرایش</button><button type="button" class="mini-btn" onclick="deleteGoal(\'' + escJsAttr(g.id) + '\')">حذف</button></div>' +
+            return '<div class="row-card fintech-item goal-row-clean">' +
+              '<div class="fintech-item-top" style="align-items:center;">' +
+                '<div class="fintech-item-body tappable-body" onclick="editGoal(\'' + gid + '\')" role="button" tabindex="0">' +
+                  '<div class="fintech-item-title-row">' +
+                    '<span class="fintech-item-title">' + escapeHtml(g.title) + '</span>' +
+                    (g.locked ? LOCK_ICON_SVG : '') +
+                  '</div>' +
+                  '<div class="fintech-item-sub">' + (isBox ? 'باکس بلوبانک' : ('کارت ' + escapeHtml(g.card))) + ' · ' + (left > 0 ? ('مانده ' + maskAmt(fmt(left)) + ' ت') : 'تکمیل شد ✓') + '</div>' +
+                '</div>' +
+                '<div class="task-row-end">' +
+                  '<span class="goal-pct-pill">' + toFa(pct) + '٪</span>' +
+                  '<div class="row-more-wrap">' +
+                    '<button type="button" class="row-more-btn" aria-label="گزینه‌های هدف" onclick="toggleRowMoreMenu(this, event)">⋯</button>' +
+                    '<div class="row-more-menu">' +
+                      (isBox ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); adjustGoalBox(\'' + gid + '\', 1)">+ واریز به باکس</button><button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); adjustGoalBox(\'' + gid + '\', -1)">− برداشت از باکس</button>' : '') +
+                      '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); editGoal(\'' + gid + '\')">ویرایش</button>' +
+                      '<button type="button" class="row-more-item danger" onclick="closeAllRowMoreMenus(); deleteGoal(\'' + gid + '\')">حذف</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
               '</div>' +
               '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pct + '%"></div></div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">' +
-                '<span>جمع‌شده: ' + maskAmt(fmt(alloc)) + ' ت</span>' +
-                (isBox ? '<div style="display:flex;gap:4px;"><button type="button" class="mini-btn" style="color:var(--success);" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', 1)">+ واریز</button><button type="button" class="mini-btn" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', -1)">− برداشت</button></div>' : ('<span>' + (left > 0 ? ('مانده: ' + maskAmt(fmt(left)) + ' ت') : 'تکمیل شد ✓') + '</span>')) +
+              '<div class="goal-clean-meta">' +
+                '<span>' + maskAmt(fmt(alloc)) + ' ت</span>' +
+                '<span>از ' + maskAmt(fmt(target)) + ' ت</span>' +
               '</div>' +
             '</div>';
-          }).join('');
+          }).join('') + '</div>';
         }
       }
       if (lBox) {
@@ -4751,9 +4844,10 @@
         } else {
           dBox.innerHTML = '<div class="tx-group-box">' + debts.map(d => {
             const isLend = d.type === 'owed_to_me';
+            const did = escJsAttr(d.id);
             return '<div class="row-card fintech-item">' +
               '<div class="fintech-item-top">' +
-                '<div class="fintech-item-body">' +
+                '<div class="fintech-item-body tappable-body" onclick="openDebtModal(\'' + did + '\')" role="button" tabindex="0">' +
                   '<div class="fintech-item-title-row">' +
                     '<span class="fintech-item-title">' + (isLend ? 'طلب از ' : 'بدهی به ') + escapeHtml(d.person) + '</span>' +
                     (!isLend && d.locked ? LOCK_ICON_SVG : '') +
@@ -4764,11 +4858,15 @@
               '</div>' +
               '<div class="fintech-item-foot">' +
                 '<div class="fintech-item-acts">' +
-                  '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="settleDebt(\'' + escJsAttr(d.id) + '\')">تسویه شد</button>' +
-                  '<button type="button" class="mini-btn" onclick="openDebtModal(\'' + escJsAttr(d.id) + '\')">ویرایش</button>' +
+                  '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="settleDebt(\'' + did + '\')">تسویه شد</button>' +
                 '</div>' +
-                '<div class="fintech-item-acts">' +
-                  '<button type="button" class="mini-btn del" onclick="deleteDebt(\'' + escJsAttr(d.id) + '\')">حذف</button>' +
+                '<div class="row-more-wrap">' +
+                  '<button type="button" class="row-more-btn" aria-label="گزینه‌های قرض" onclick="toggleRowMoreMenu(this, event)">⋯</button>' +
+                  '<div class="row-more-menu">' +
+                    '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); settleDebt(\'' + did + '\')">تسویه شد</button>' +
+                    '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); openDebtModal(\'' + did + '\')">ویرایش</button>' +
+                    '<button type="button" class="row-more-item danger" onclick="closeAllRowMoreMenus(); deleteDebt(\'' + did + '\')">حذف</button>' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
             '</div>';
@@ -5406,16 +5504,11 @@
           if (pct !== null) markers.push({ pct, kind: 'salary', label: 'روز واریز اصلی (روز ' + toFa(sc.day) + ')' });
         }
 
-        const markersHtml = markers.slice(0, 10).map(mk =>
-          '<span class="tl-marker ' + mk.kind + '" style="right:' + mk.pct + '%;" title="' + escapeHtml(mk.label) + '" onclick="event.stopPropagation(); showToast(this.title)"></span>'
-        ).join('');
-
         rBar.innerHTML =
           '<div class="hero-rhythm-head"><span>' + rhythmCaption + '</span></div>' +
           '<div class="month-tl-track" title="خط زمان ماه — برای تقویم لمس کن">' +
             '<div class="month-tl-fill" style="width:' + Math.min(spendPct, timePct) + '%;"></div>' +
             (overPct > 0 ? '<div class="month-tl-over' + overCls + '" style="right:' + timePct + '%;width:' + overPct + '%;"></div>' : '') +
-            markersHtml +
             '<div class="month-tl-playhead" style="right:' + timePct + '%;" title="امروز"></div>' +
           '</div>';
       }
@@ -5791,16 +5884,29 @@
       const p = parseJalaliParts(dd);
       return { text: p ? (toFa(p[2]) + ' ' + (JALALI_MONTHS[p[1] - 1] || '')) : toFa(dd), cls: 'normal' };
     }
+    function closeAllRowMoreMenus() {
+      document.querySelectorAll('.row-more-wrap.open').forEach(el => {
+        el.classList.remove('open', 'open-up');
+        const card = el.closest('.row-card, .fintech-item, .goal-card');
+        if (card) card.classList.remove('menu-open');
+      });
+    }
     function toggleRowMoreMenu(btn, e) {
-      if (e) e.stopPropagation();
+      if (e) { e.stopPropagation(); e.preventDefault(); }
       const wrap = btn && btn.closest('.row-more-wrap');
       if (!wrap) return;
       const wasOpen = wrap.classList.contains('open');
-      document.querySelectorAll('.row-more-wrap.open').forEach(el => el.classList.remove('open'));
-      if (!wasOpen) wrap.classList.add('open');
+      closeAllRowMoreMenus();
+      if (!wasOpen) {
+        const rect = btn.getBoundingClientRect();
+        if (rect && rect.bottom + 175 > window.innerHeight) wrap.classList.add('open-up');
+        wrap.classList.add('open');
+        const card = wrap.closest('.row-card, .fintech-item, .goal-card');
+        if (card) card.classList.add('menu-open');
+      }
     }
     document.addEventListener('click', () => {
-      document.querySelectorAll('.row-more-wrap.open').forEach(el => el.classList.remove('open'));
+      closeAllRowMoreMenus();
     });
 
     function renderWorkCardHtml(i) {
@@ -5828,7 +5934,7 @@
               '<strong class="task-row-amt">' + maskAmt(fmt(i.amount)) + ' <small>ت</small></strong>' +
               '<div class="row-more-wrap">' +
                 '<button type="button" class="row-more-btn" aria-label="گزینه‌های بیشتر" onclick="toggleRowMoreMenu(this, event)">⋯</button>' +
-                '<div class="row-more-menu" onclick="event.stopPropagation()">' +
+                '<div class="row-more-menu">' +
                   (isPend ? '<button type="button" class="row-more-item" data-act="deliverWork" data-id="' + idAttr + '">تحویل شد</button>' : '') +
                   '<button type="button" class="row-more-item" data-act="editWork" data-id="' + idAttr + '">ویرایش</button>' +
                   '<button type="button" class="row-more-item danger" data-act="delWork" data-id="' + idAttr + '">حذف</button>' +
@@ -9965,19 +10071,29 @@
         }
         const pct = g.target > 0 ? Math.min(100, Math.round((allocated / g.target) * 100)) : 0;
         const left = Math.max(0, g.target - allocated);
-        return '<div class="goal-card">' +
-          '<div class="row-head"><span class="row-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + escapeHtml(g.title) + (g.locked ? LOCK_ICON_SVG : '') + '</span><strong style="color:var(--primary);">' + toFa(pct) + '٪</strong></div>' +
-          '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pct + '%;"></div></div>' +
-          '<div class="row-head" style="font-size:11.5px;color:var(--muted);">' +
-            '<span>جمع‌شده: ' + maskAmt(fmt(allocated)) + ' از ' + maskAmt(fmt(g.target)) + '</span>' +
-            '<span>' + (isBox ? 'باکس بلوبانک' : ('کارت: ' + escapeHtml(g.card))) + '</span>' +
-          '</div>' +
-          '<div class="row-head" style="margin-top:6px;">' +
-            '<span class="row-sub">' + (left === 0 ? 'هدف تکمیل شد' : ('مانده تا هدف: ' + maskAmt(fmt(left)) + ' تومان')) + '</span>' +
-            '<div style="display:flex;gap:4px;">' +
-              (isBox ? '<button type="button" class="mini-btn" style="color:var(--success);" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', 1)">+ واریز</button><button type="button" class="mini-btn" onclick="adjustGoalBox(\'' + escJsAttr(g.id) + '\', -1)">− برداشت</button>' : '') +
-              '<button type="button" class="mini-btn del" onclick="deleteGoal(\'' + escJsAttr(g.id) + '\')">حذف</button>' +
+        const gid = escJsAttr(g.id);
+        return '<div class="row-card fintech-item goal-row-clean">' +
+          '<div class="fintech-item-top" style="align-items:center;">' +
+            '<div class="fintech-item-body tappable-body" onclick="editGoal(\'' + gid + '\')" role="button" tabindex="0">' +
+              '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(g.title) + '</span>' + (g.locked ? LOCK_ICON_SVG : '') + '</div>' +
+              '<div class="fintech-item-sub">' + (isBox ? 'باکس بلوبانک' : ('کارت ' + escapeHtml(g.card))) + ' · ' + (left === 0 ? 'تکمیل شد ✓' : ('مانده ' + maskAmt(fmt(left)) + ' ت')) + '</div>' +
             '</div>' +
+            '<div class="task-row-end">' +
+              '<span class="goal-pct-pill">' + toFa(pct) + '٪</span>' +
+              '<div class="row-more-wrap">' +
+                '<button type="button" class="row-more-btn" aria-label="گزینه‌های هدف" onclick="toggleRowMoreMenu(this, event)">⋯</button>' +
+                '<div class="row-more-menu">' +
+                  (isBox ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); adjustGoalBox(\'' + gid + '\', 1)">+ واریز به باکس</button><button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); adjustGoalBox(\'' + gid + '\', -1)">− برداشت از باکس</button>' : '') +
+                  '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); editGoal(\'' + gid + '\')">ویرایش</button>' +
+                  '<button type="button" class="row-more-item danger" onclick="closeAllRowMoreMenus(); deleteGoal(\'' + gid + '\')">حذف</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<div class="goal-clean-meta">' +
+            '<span>' + maskAmt(fmt(allocated)) + ' ت</span>' +
+            '<span>از ' + maskAmt(fmt(g.target)) + ' ت</span>' +
           '</div>' +
         '</div>';
       }).join('');
@@ -11440,6 +11556,11 @@
       const editing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
 
       if (key === 'Escape') {
+        if (document.querySelector('.row-more-wrap.open')) {
+          e.preventDefault();
+          closeAllRowMoreMenus();
+          return;
+        }
         if (typeof openSheetStack !== 'undefined' && openSheetStack.length > 0) {
           e.preventDefault();
           closeSheet(openSheetStack[openSheetStack.length - 1]);
