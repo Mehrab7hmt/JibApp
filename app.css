@@ -8470,7 +8470,7 @@ body.light .row-more-menu {
   -webkit-backdrop-filter: blur(4px) saturate(155%) brightness(1.05);
   backdrop-filter: blur(4px) saturate(155%) brightness(1.05);
   transform-origin: center center !important;
-  transform: translate3d(var(--pill-x, 0px), 0, 0) !important;
+  transform: translate3d(0, 0, 0);
   scale: 1 1;
   transition:
     transform 0.46s cubic-bezier(0.22, 1.18, 0.36, 1),
@@ -8655,7 +8655,7 @@ body:not(.amoled):not(.light) .hero-card .hero-safe-seg .seg-glass-pill {
   -webkit-backdrop-filter: blur(4px) saturate(155%) brightness(1.05);
   backdrop-filter: blur(4px) saturate(155%) brightness(1.05);
   transform-origin: center center !important;
-  transform: translate3d(var(--seg-x, 0px), 0, 0) !important;
+  transform: translate3d(0, 0, 0);
   scale: 1 1;
   transition:
     transform 0.44s cubic-bezier(0.22, 1.18, 0.36, 1),
@@ -8949,4 +8949,160 @@ body.light .due-count-badge {
   font-size: 9.5px;
   font-weight: 500;
   color: var(--muted);
+}
+
+/* ==================== v1.0.1: Consolidated Silky JS-Spring Liquid Glass & UX Fixes ==================== */
+.bottom-nav,
+.segmented,
+.settings-tab-grid,
+.hero-safe-seg {
+  touch-action: pan-y !important;
+}
+.segmented .seg-btn {
+  flex: 1 1 0;
+}
+
+/* Remove transform !important and width transition so JS physics spring drives 60fps GPU motion cleanly */
+#navGlassPill.nav-glass-pill,
+.seg-glass-pill,
+body:not(.amoled):not(.light) .hero-card .hero-safe-seg .seg-glass-pill {
+  transform: translate3d(0, 0, 0);
+  scale: none !important;
+  animation: none !important;
+  transition: opacity 0.18s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+  will-change: auto !important;
+}
+#navGlassPill.nav-glass-pill.lg-moving,
+#navGlassPill.nav-glass-pill.is-dragging,
+.seg-glass-pill.lg-moving,
+.seg-glass-pill.is-dragging {
+  will-change: transform !important;
+}
+
+/* Cause 1 + G3: SVG refraction ONLY on #navGlassPill when settled (disabled during motion for 60fps Android Chrome!) */
+html.has-lg-refract .seg-glass-pill,
+html.has-lg-refract body:not(.amoled):not(.light) .hero-card .hero-safe-seg .seg-glass-pill {
+  -webkit-backdrop-filter: blur(6px) saturate(150%) brightness(1.05) !important;
+  backdrop-filter: blur(6px) saturate(150%) brightness(1.05) !important;
+}
+html.has-lg-refract #navGlassPill.nav-glass-pill {
+  -webkit-backdrop-filter: url(#jibLiquidGlassFilter) blur(2px) saturate(160%) brightness(1.06);
+  backdrop-filter: url(#jibLiquidGlassFilter) blur(2px) saturate(160%) brightness(1.06);
+}
+html.has-lg-refract #navGlassPill.nav-glass-pill.lg-moving,
+html.has-lg-refract #navGlassPill.nav-glass-pill.is-dragging {
+  -webkit-backdrop-filter: blur(6px) saturate(150%) brightness(1.05) !important;
+  backdrop-filter: blur(6px) saturate(150%) brightness(1.05) !important;
+}
+
+/* Cause 4: Crisp 0.15s fade-only view switch (no heavy 34px slide fighting the glass pill) */
+@keyframes viewFadeFast {
+  from { opacity: 0.01; }
+  to { opacity: 1; }
+}
+.view.active {
+  animation: viewFadeFast 0.15s ease-out !important;
+}
+
+/* G4: Safe mic FAB auto-dim when overlapping section header links + comfortable bottom padding */
+#voiceFab, .voice-fab {
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+}
+#voiceFab.is-dimmed, .voice-fab.is-dimmed {
+  opacity: 0.34 !important;
+}
+@media (max-width: 1023px) {
+  .view { padding-bottom: 112px !important; }
+}
+
+/* G10: Forecast 30-day heading + Liquid Glass segmented control stacked cleanly */
+.v55-fc-head-stack {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+}
+.v55-fc-seg {
+  width: 100%;
+  margin: 0 !important;
+}
+.v55-fc-seg .seg-btn {
+  font-size: 11.5px;
+  padding: 6px 10px;
+}
+
+/* ==================== v1.0.2: Polish — Unified Selectors, Tap Targets, Motion Timing & Lighter Hero ==================== */
+:root {
+  --dur-fade: 0.15s;
+  --dur-sheet: 0.28s;
+  --dur-glass: 0.50s;
+  --ease-fade: ease-out;
+  --ease-sheet: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 4-1: Subtle semantic glass tint on Expense / Income segmented control */
+.tx-type-seg[data-mode="expense"] > .seg-glass-pill {
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.20) 0%, rgba(239, 68, 68, 0.10) 100%) !important;
+  box-shadow: inset 0 1px 0.5px rgba(255, 190, 190, 0.26), 0 3px 10px rgba(239, 68, 68, 0.14) !important;
+}
+.tx-type-seg[data-mode="income"] > .seg-glass-pill {
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.20) 0%, rgba(34, 197, 94, 0.10) 100%) !important;
+  box-shadow: inset 0 1px 0.5px rgba(190, 255, 210, 0.26), 0 3px 10px rgba(34, 197, 94, 0.14) !important;
+}
+.tx-type-seg[data-mode="expense"] .seg-btn.active {
+  color: #FCA5A5 !important;
+}
+.tx-type-seg[data-mode="income"] .seg-btn.active {
+  color: #86EFAC !important;
+}
+body.light .tx-type-seg[data-mode="expense"] > .seg-glass-pill {
+  background: linear-gradient(180deg, rgba(254, 226, 226, 0.92) 0%, rgba(254, 202, 202, 0.72) 100%) !important;
+}
+body.light .tx-type-seg[data-mode="income"] > .seg-glass-pill {
+  background: linear-gradient(180deg, rgba(220, 252, 231, 0.92) 0%, rgba(187, 247, 208, 0.72) 100%) !important;
+}
+body.light .tx-type-seg[data-mode="expense"] .seg-btn.active {
+  color: #B91C1C !important;
+}
+body.light .tx-type-seg[data-mode="income"] .seg-btn.active {
+  color: #15803D !important;
+}
+
+/* 4-2: Invisible expanded tap targets for small controls without changing visual size */
+.link-btn,
+.mini-btn,
+.hero-safe-opt {
+  position: relative;
+}
+.link-btn::after,
+.mini-btn::after,
+.hero-safe-opt::after {
+  content: '';
+  position: absolute;
+  inset: -10px -6px;
+}
+
+/* 4-4: Unified calm motion timing across sheets & cards */
+.sheet-backdrop {
+  transition: opacity var(--dur-sheet) var(--ease-fade), visibility var(--dur-sheet) var(--ease-fade) !important;
+}
+.sheet-box {
+  transition: transform var(--dur-sheet) var(--ease-sheet), opacity var(--dur-fade) var(--ease-fade) !important;
+}
+.card, .row-card, .bank-card, .fintech-item {
+  animation: none !important;
+}
+
+/* 4-5: Lighter Home Hero inner strip (hairline divider instead of boxed border, zero dots!) */
+.hero-daily-strip {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 0 !important;
+  margin-top: 12px !important;
+  padding: 11px 2px 2px !important;
+}
+body.light .hero-daily-strip {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
 }

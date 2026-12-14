@@ -256,9 +256,9 @@
       </div>
       <form onsubmit="submitReminder(event)">
         <div class="field" style="margin-bottom:10px;">
-          <div class="pills" id="remKindPills">
-            <button type="button" class="pill active" data-val="cal" onclick="setRemKind('cal')">یادآوری تقویمی (متنی)</button>
-            <button type="button" class="pill" data-val="fin" onclick="setRemKind('fin')">یادآوری مالی / قسط</button>
+          <div class="segmented" id="remKindPills">
+            <button type="button" class="seg-btn active" data-val="cal" onclick="setRemKind('cal')">یادآوری تقویمی (متنی)</button>
+            <button type="button" class="seg-btn" data-val="fin" onclick="setRemKind('fin')">یادآوری مالی / قسط</button>
           </div>
           <input type="hidden" id="remKind" value="cal" />
         </div>
@@ -419,7 +419,7 @@
 
           <button type="button" class="hero-daily-strip" id="heroDailyBudgetBar" onclick="openDailyBudgetSheet()">
             <div class="hero-daily-row">
-              <span class="hero-daily-lbl">سهم امروز</span>
+              <span class="hero-daily-lbl">مانده امروز</span>
               <span class="hero-daily-amt" id="heroTodayAmt">۰ <span class="hero-unit">تومان</span></span>
             </div>
             <span class="hero-daily-sub" id="heroTodaySub">برای محاسبه، اول کارت‌هایت را اضافه کن</span>
@@ -1276,15 +1276,15 @@
       <form onsubmit="submitTx(event)">
         <input type="hidden" id="txEditId" value="" />
         <div class="field">
-          <div class="pills" id="txTypePills">
-            <button type="button" class="pill active" data-val="هزینه" onclick="setTxType('هزینه')">هزینه (خرج)</button>
-            <button type="button" class="pill" data-val="درآمد" onclick="setTxType('درآمد')">درآمد</button>
+          <div class="segmented tx-type-seg" id="txTypePills" data-mode="expense">
+            <button type="button" class="seg-btn active" data-val="هزینه" onclick="setTxType('هزینه')">هزینه (خرج)</button>
+            <button type="button" class="seg-btn" data-val="درآمد" onclick="setTxType('درآمد')">درآمد</button>
           </div>
           <input type="hidden" id="txType" value="هزینه" />
         </div>
         <div class="field tx-amt-hero-field">
           <label for="txAmount">مبلغ (تومان)</label>
-          <input type="text" inputmode="numeric" class="input tx-amt-hero-input" id="txAmount" dir="ltr" placeholder="۰" oninput="formatMoneyInput(this); updateTxAmountWords(); updateSalaryOvertimeHint();" required />
+          <input type="text" inputmode="numeric" class="input tx-amt-hero-input" id="txAmount" dir="ltr" placeholder="مبلغ به تومان" oninput="formatMoneyInput(this); updateTxAmountWords(); updateSalaryOvertimeHint();" required />
           <div id="txAmountWords" class="tx-amt-words" aria-live="polite"></div>
         </div>
         <div class="field">
@@ -1736,7 +1736,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب نسخه ۸۲</span>
+            <span>جیب ۱٫۰٫۲</span>
             <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>

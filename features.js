@@ -137,8 +137,8 @@ function setIncomeModelKind(kind) {
   saveIncomeModel({ kind: kind });
   if (typeof renderJobPresetsForModel === 'function') renderJobPresetsForModel(kind);
   if (typeof updateNavGlassPill === 'function') {
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateNavGlassPill);
-    else updateNavGlassPill();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { updateNavGlassPill(true); if (typeof syncAllSegmentedGlass === 'function') syncAllSegmentedGlass(document.getElementById('settingsModelPane')); });
+    else updateNavGlassPill(true);
   }
   showToast('مدل درآمد: ' + ({ project: 'پروژه‌ای', session: 'جلسه‌ای با سهم', finance: 'فقط مالی' })[kind]);
 }
@@ -816,7 +816,7 @@ function renderForecastCard() {
     : '';
   const payLine = f.payDay > 0 ? '<div class="v55-fc-stat"><span>روز قبل از حقوق</span><strong>' + maskAmt(fmtCompact(f.series[f.payDay - 1])) + '</strong></div>' : '';
   box.innerHTML = '<div class="card v55-card">' +
-    '<div class="v55-card-head"><h3 class="sec-title" style="margin:0;display:flex;align-items:center;gap:6px;">پیش‌بینی ۳۰ روز آینده <button type="button" class="help-q-btn" onclick="showHelpTip(\'در حالت تعهدات قطعی فقط اقساط، اشتراک‌های شخصی، بدهی‌های تاریخ‌دار، یادآورها و حقوق پایه لحاظ می‌شوند. در حالت روند روزمره می‌توانی مبلغ فرضی خودت را هم تست کنی.\')">؟</button></h3><div class="pills" style="margin:0;"><button type="button" class="pill' + (f.mode === 'fixed' ? ' active' : '') + '" style="padding:3px 9px;font-size:11px;" onclick="setV55ForecastMode(\'fixed\')">فقط تعهدات قطعی</button><button type="button" class="pill' + (f.mode === 'trend' ? ' active' : '') + '" style="padding:3px 9px;font-size:11px;" onclick="setV55ForecastMode(\'trend\')">با روند روزمره</button></div></div>' +
+    '<div class="v55-card-head v55-fc-head-stack"><h3 class="sec-title" style="margin:0;display:flex;align-items:center;gap:6px;">پیش‌بینی ۳۰ روز آینده <button type="button" class="help-q-btn" onclick="showHelpTip(\'در حالت تعهدات قطعی فقط اقساط، اشتراک‌های شخصی، بدهی‌های تاریخ‌دار، یادآورها و حقوق پایه لحاظ می‌شوند. در حالت روند روزمره می‌توانی مبلغ فرضی خودت را هم تست کنی.\')">؟</button></h3><div class="segmented v55-fc-seg" id="v55ForecastSeg"><button type="button" class="seg-btn' + (f.mode === 'fixed' ? ' active' : '') + '" onclick="setV55ForecastMode(\'fixed\')">تعهدات قطعی</button><button type="button" class="seg-btn' + (f.mode === 'trend' ? ' active' : '') + '" onclick="setV55ForecastMode(\'trend\')">با خرج روزمره</button></div></div>' +
     '<div class="v55-fc-stats">' +
       '<div class="v55-fc-stat"><span>امروز</span><strong>' + maskAmt(fmtCompact(f.start)) + '</strong></div>' +
       payLine +
@@ -833,6 +833,7 @@ function renderForecastCard() {
           ? ('سناریو با خرج روزانه دلخواه ' + maskAmt(fmtCompact(f.daily)) + ' ت به‌علاوه تعهدات قطعی؛ این پیش‌بینی نیست، یک «اگر» است')
           : ('سناریو با روند خرج روزمره خودت ' + maskAmt(fmtCompact(f.daily)) + ' ت (میانه ۳۰ روز اخیر بدون خریدهای سنگین)؛ هرچه بیشتر ثبت کنی دقیق‌تر می‌شود'))) + '</div>' +
   '</div>';
+  if (typeof syncSegmentedGlass === 'function') requestAnimationFrame(() => syncSegmentedGlass(document.getElementById('v55ForecastSeg'), false));;
 }
 
 // ==================== روند دارایی نقد ====================

@@ -114,12 +114,13 @@
 
     function formatMoneyInput(el) {
       const digits = normFa(el.value).replace(/[^\d]/g, '');
-      el.value = digits ? Number(digits).toLocaleString('en-US') : '';
+      el.value = digits ? toFa(Number(digits).toLocaleString('en-US')) : '';
     }
 
     function setMoneyInput(id, num) {
       const n = Number(num) || 0;
-      document.getElementById(id).value = n > 0 ? n.toLocaleString('en-US') : (num === 0 ? '0' : '');
+      const el = document.getElementById(id);
+      if (el) el.value = n > 0 ? toFa(n.toLocaleString('en-US')) : '';
     }
 
     function fmt(num) { return Math.abs(Number(num) || 0).toLocaleString('fa-IR'); }
@@ -375,7 +376,7 @@
           '<div class="bcd-bal' + (bal < 0 ? ' neg' : '') + '">' + maskAmt(fmtSigned(bal)) + ' <span style="font-size:12px;color:var(--muted);">تومان</span></div>' +
           (lk > 0 ? '<div class="row-sub" style="margin-top:4px;">قفل‌شده: ' + maskAmt(fmt(lk)) + ' ت • آزاد: ' + maskAmt(fmt(freeBal)) + ' ت</div>' : '') +
           (holder ? '<div class="row-sub" style="margin-top:3px;">به نام: ' + escapeHtml(holder) + '</div>' : '') +
-          (digits.length >= 4 ? '<div class="row-sub" style="margin-top:4px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;">' + (isPrivacyOn ? ('•••• ' + digits.slice(-4)) : digits.replace(/(\d{4})(?=\d)/g, '$1 ')) + '</div>' : '') +
+          (digits.length >= 4 ? '<div class="row-sub" style="margin-top:4px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;">' + (isPrivacyOn ? ('•••• ' + toFa(digits.slice(-4))) : digits.replace(/(\d{4})(?=\d)/g, '$1 ')) + '</div>' : '') +
         '</div>';
       document.getElementById('bcdActions').innerHTML =
         '<button type="button" class="btn btn-primary btn-sm" onclick="closeSheet(\'bankCardDetailSheet\'); quickCardTxById(\'' + idJs + '\')">+ ثبت تراکنش</button>' +
@@ -1098,52 +1099,135 @@
       else if (v === 'tasks') { renderWorks(); renderReminders(); }
       else if (v === 'wallet') renderWallet();
     }
-    let _navGlassTimer = null;
-    let _navGlassLastX = null;
+    // ==================== v1.0.1: Silky JS-Spring Liquid Glass Engine ====================
+    function createGlassSpring(el, opts) {
+      const cfg = opts || {};
+      const k = cfg.k || 380;
+      const zeta = cfg.zeta || 0.88; // ~1% gentle liquid settle, zero harsh bounce
+      const c = 2 * Math.sqrt(k) * zeta;
+      const maxStretch = cfg.maxStretch || 0.13;
+      const squeezeRatio = cfg.squeezeRatio || 0.42;
+      let x = 0, v = 0, target = 0, raf = 0, last = 0, scaleBaseX = 1, scaleBaseY = 1, initialized = false;
+      const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const paint = () => {
+        const stretch = 1 + Math.min(maxStretch, Math.abs(v) / 3400);
+        const sx = (stretch * scaleBaseX).toFixed(4);
+        const sy = ((1 - (stretch - 1) * squeezeRatio) * scaleBaseY).toFixed(4);
+        el.style.transform = 'translate3d(' + x.toFixed(2) + 'px, 0, 0) scale(' + sx + ', ' + sy + ')';
+      };
+      function step(t) {
+        const dt = Math.min(0.032, Math.max(0.001, (t - last) / 1000));
+        last = t;
+        v += (k * (target - x) - c * v) * dt;
+        x += v * dt;
+        paint();
+        if (Math.abs(target - x) < 0.25 && Math.abs(v) < 5) {
+          x = target; v = 0; paint(); raf = 0;
+          el.classList.remove('lg-moving');
+          return;
+        }
+        raf = requestAnimationFrame(step);
+      }
+      return {
+        to(nx, instant) {
+          target = nx;
+          if (instant || !initialized || reducedMotion()) {
+            initialized = true;
+            if (raf) { cancelAnimationFrame(raf); raf = 0; }
+            x = nx; v = 0;
+            el.classList.remove('lg-moving');
+            paint();
+            return;
+          }
+          if (Math.abs(target - x) < 0.5 && Math.abs(v) < 5) {
+            x = target; v = 0; paint(); return;
+          }
+          el.classList.add('lg-moving');
+          if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+        },
+        follow(nx) {
+          initialized = true;
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }
+          v = Math.max(-2400, Math.min(2400, (nx - x) * 55));
+          x = target = nx;
+          el.classList.add('lg-moving');
+          paint();
+        },
+        setPress(pressed, px, py) {
+          scaleBaseX = pressed ? (px || 1.06) : 1;
+          scaleBaseY = pressed ? (py || 1.04) : 1;
+          paint();
+        },
+        getX() { return x; }
+      };
+    }
+
+    let _navSpring = null;
+    let _navTabCache = null;
+    let _navCacheWidth = 0;
+
+    function rebuildNavTabCache() {
+      if (typeof window !== 'undefined' && window.innerWidth >= 1024) { _navTabCache = null; return null; }
+      const nav = document.getElementById('bottomNav');
+      if (!nav) return null;
+      const navRect = nav.getBoundingClientRect();
+      if (!navRect.width) return null;
+      const map = {};
+      let firstW = 0;
+      nav.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+        const r = btn.getBoundingClientRect();
+        if (r.width > 0) {
+          const w = Math.round(r.width);
+          if (!firstW) firstW = w;
+          map[btn.getAttribute('data-view')] = { x: Math.round(r.left - navRect.left), w };
+        }
+      });
+      if (Object.keys(map).length) {
+        _navTabCache = map;
+        _navCacheWidth = Math.round(navRect.width);
+        const pill = document.getElementById('navGlassPill');
+        if (pill && firstW) {
+          pill.style.width = firstW + 'px';
+          ensureLiquidGlassFilter(firstW, Math.max(46, Math.round(pill.offsetHeight || 50)));
+        }
+      }
+      return _navTabCache;
+    }
+
     function updateNavGlassPill(animate) {
       if (typeof window !== 'undefined' && window.innerWidth >= 1024) return;
       const pill = document.getElementById('navGlassPill');
       const nav = document.getElementById('bottomNav');
       if (!pill || !nav) return;
+      if (!_navSpring || _navSpring._el !== pill) {
+        _navSpring = createGlassSpring(pill, { k: 380, zeta: 0.88, maxStretch: 0.13, squeezeRatio: 0.42 });
+        _navSpring._el = pill;
+      }
+      if (!_navTabCache || Math.abs((nav.offsetWidth || 0) - _navCacheWidth) > 2) {
+        rebuildNavTabCache();
+      }
       const activeBtn = nav.querySelector('.nav-btn.active');
       if (!activeBtn) { pill.style.opacity = '0'; return; }
-      const navRect = nav.getBoundingClientRect();
-      const btnRect = activeBtn.getBoundingClientRect();
-      let x = 0, w = 0;
-      if (!btnRect.width || !navRect.width) {
-        if (activeBtn.offsetWidth > 0) {
-          w = activeBtn.offsetWidth;
-          x = activeBtn.offsetLeft;
+      const viewKey = activeBtn.getAttribute('data-view');
+      let entry = _navTabCache && viewKey ? _navTabCache[viewKey] : null;
+      if (!entry) {
+        const navRect = nav.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        if (btnRect.width > 0 && navRect.width > 0) {
+          entry = { x: Math.round(btnRect.left - navRect.left), w: Math.round(btnRect.width) };
+        } else if (activeBtn.offsetWidth > 0) {
+          entry = { x: activeBtn.offsetLeft, w: activeBtn.offsetWidth };
         } else {
           pill.style.opacity = '0';
           return;
         }
-      } else {
-        x = Math.round(btnRect.left - navRect.left);
-        w = Math.round(btnRect.width);
       }
-      const dist = _navGlassLastX !== null ? Math.abs(_navGlassLastX - x) : 0;
-      const moved = dist > 4;
-      _navGlassLastX = x;
-      ensureLiquidGlassFilter(w, Math.max(46, Math.round(pill.offsetHeight || 50)));
-      if (animate === false) {
-        pill.classList.add('no-anim');
-      } else if (moved) {
-        const stretchX = Math.min(1.18, 1.07 + dist / 900);
-        pill.style.setProperty('--lg-sx', stretchX.toFixed(3));
-        pill.classList.remove('gliding');
-        void pill.offsetWidth;
-        pill.classList.add('gliding');
-        if (_navGlassTimer) clearTimeout(_navGlassTimer);
-        _navGlassTimer = setTimeout(() => pill.classList.remove('gliding'), 430);
+      if (pill.style.width !== entry.w + 'px') {
+        pill.style.width = entry.w + 'px';
+        ensureLiquidGlassFilter(entry.w, Math.max(46, Math.round(pill.offsetHeight || 50)));
       }
-      pill.style.width = w + 'px';
-      pill.style.setProperty('--pill-x', x + 'px');
-      /* position driven by --pill-x so scale stays dead-center */
       pill.style.opacity = '1';
-      if (animate === false) {
-        requestAnimationFrame(() => pill.classList.remove('no-anim'));
-      }
+      _navSpring.to(entry.x, animate === false);
     }
 
     let _lgLastKey = '';
@@ -1153,6 +1237,12 @@
       if (_lgLastKey === key && document.getElementById('jibLiquidGlassFilter')) return;
       _lgLastKey = key;
       try {
+        const strong = (typeof matchMedia === 'function' && matchMedia('(hover:hover) and (pointer:fine)').matches) || ((navigator.deviceMemory || 4) >= 6);
+        const isChromium = /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent);
+        if (!strong || !isChromium) {
+          document.documentElement.classList.remove('has-lg-refract');
+          return;
+        }
         const cv = document.createElement('canvas');
         cv.width = w; cv.height = h;
         const ctx = cv.getContext('2d');
@@ -1170,11 +1260,10 @@
             const qx = Math.max(0, Math.abs(px) - hx);
             const qy = Math.max(0, Math.abs(py) - hy);
             const distFromCenterArc = Math.hypot(qx, qy);
-            const sdf = distFromCenterArc - r; // <= 0 inside capsule
+            const sdf = distFromCenterArc - r;
             let dx = 0, dy = 0;
             if (sdf <= 0 && sdf > -bezel) {
-              // Convex glass bezel: strongest refraction near rim, 0 in flat center
-              const t = 1 - (-sdf / bezel); // 0 at inner edge, 1 at outer rim
+              const t = 1 - (-sdf / bezel);
               const mag = Math.pow(t, 1.85);
               let nx = 0, ny = 0;
               if (distFromCenterArc > 0.001) {
@@ -1215,14 +1304,11 @@
             '<feBlend in="chanR" in2="chanG" mode="screen" result="rg"/>' +
             '<feBlend in="rg" in2="chanB" mode="screen"/>' +
           '</filter></defs>';
-        // Enable SVG backdrop-filter refraction only in Chromium (where backdrop-filter: url() renders natively)
-        if (/Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent)) {
-          document.documentElement.classList.add('has-lg-refract');
-        }
+        document.documentElement.classList.add('has-lg-refract');
       } catch (_) {}
     }
 
-    // iOS 26 Liquid Glass press-to-inflate & drag-to-slide across bottom tabs
+    // iOS 26 Liquid Glass press-to-inflate & drag-to-slide across bottom tabs (with pointer capture & quantized angle)
     (function initLiquidGlassDrag() {
       if (typeof document === 'undefined') return;
       document.addEventListener('DOMContentLoaded', () => {
@@ -1230,14 +1316,13 @@
         const pill = document.getElementById('navGlassPill');
         if (!nav || !pill) return;
         let dragging = false, startX = 0, movedEnough = false, hoverBtn = null, rafId = 0, lastClientX = 0;
-        let cachedNavRect = null, cachedPillW = 64;
+        let cachedNavRect = null, cachedPillW = 64, lastQAngle = -1, capturedTarget = null, capturedId = null;
         const navBtns = () => Array.from(nav.querySelectorAll('.nav-btn'));
         function btnAtX(clientX) {
           let best = null, bestD = 1e9;
           navBtns().forEach(b => {
             const r = b.getBoundingClientRect();
-            const c = r.left + r.width / 2;
-            const d = Math.abs(clientX - c);
+            const d = Math.abs(clientX - (r.left + r.width / 2));
             if (d < bestD) { bestD = d; best = b; }
           });
           return best;
@@ -1245,20 +1330,24 @@
         nav.addEventListener('pointerdown', (e) => {
           if (window.innerWidth >= 1024) return;
           if (e.target.closest('.fab-center')) return;
-          if (!e.target.closest('.nav-btn')) return;
+          const btn = e.target.closest('.nav-btn');
+          if (!btn) return;
           dragging = true;
           movedEnough = false;
           startX = e.clientX;
           lastClientX = e.clientX;
+          lastQAngle = -1;
           cachedNavRect = nav.getBoundingClientRect();
           cachedPillW = pill.offsetWidth || 64;
-          hoverBtn = e.target.closest('.nav-btn');
+          hoverBtn = btn;
+          try { if (btn.setPointerCapture) { btn.setPointerCapture(e.pointerId); capturedTarget = btn; capturedId = e.pointerId; } } catch (_) {}
           pill.classList.add('is-pressed');
+          if (_navSpring) _navSpring.setPress(true, 1.065, 1.045);
         }, { passive: true });
         window.addEventListener('pointermove', (e) => {
           if (!dragging) return;
           lastClientX = e.clientX;
-          if (Math.abs(lastClientX - startX) > 10) movedEnough = true;
+          if (Math.abs(lastClientX - startX) > 9) movedEnough = true;
           if (!movedEnough) return;
           if (rafId) return;
           rafId = requestAnimationFrame(() => {
@@ -1267,9 +1356,10 @@
             const minX = 6, maxX = Math.max(6, cachedNavRect.width - cachedPillW - 6);
             const targetX = Math.max(minX, Math.min(maxX, lastClientX - cachedNavRect.left - cachedPillW / 2));
             pill.classList.add('is-dragging');
-            pill.style.setProperty('--pill-x', targetX.toFixed(1) + 'px');
+            if (_navSpring) _navSpring.follow(targetX);
             const rel = (lastClientX - cachedNavRect.left) / Math.max(1, cachedNavRect.width);
-            pill.style.setProperty('--lg-angle', Math.round(150 + rel * 120) + 'deg');
+            const qAngle = Math.round((150 + rel * 120) / 15) * 15;
+            if (qAngle !== lastQAngle) { lastQAngle = qAngle; pill.style.setProperty('--lg-angle', qAngle + 'deg'); }
             hoverBtn = btnAtX(lastClientX);
           });
         }, { passive: true });
@@ -1277,8 +1367,11 @@
           if (!dragging) return;
           dragging = false;
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          try { if (capturedTarget && capturedTarget.releasePointerCapture && capturedId !== null) capturedTarget.releasePointerCapture(capturedId); } catch (_) {}
+          capturedTarget = null; capturedId = null;
           pill.classList.remove('is-pressed', 'is-dragging');
           pill.style.removeProperty('--lg-angle');
+          if (_navSpring) _navSpring.setPress(false);
           if (movedEnough && hoverBtn) {
             hoverBtn.click();
           } else {
@@ -1289,6 +1382,17 @@
         window.addEventListener('pointercancel', endDrag, { passive: true });
       });
     })();
+
+    const _segSprings = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+    function getSegSpring(lens) {
+      if (!_segSprings) return createGlassSpring(lens, { k: 400, zeta: 0.88, maxStretch: 0.10, squeezeRatio: 0.38 });
+      let sp = _segSprings.get(lens);
+      if (!sp) {
+        sp = createGlassSpring(lens, { k: 400, zeta: 0.88, maxStretch: 0.10, squeezeRatio: 0.38 });
+        _segSprings.set(lens, sp);
+      }
+      return sp;
+    }
 
     function syncSegmentedGlass(seg, animate) {
       if (!seg) return;
@@ -1310,33 +1414,30 @@
       const x = Math.round(btnRect.left - segRect.left);
       const w = Math.round(btnRect.width);
       const prevX = lens.dataset && lens.dataset.gx !== undefined ? Number(lens.dataset.gx) : null;
-      const dist = prevX !== null ? Math.abs(prevX - x) : 0;
       const isInitial = prevX === null || animate === false;
-      if (isInitial) {
-        lens.classList.add('no-anim');
-      } else if (dist > 4) {
-        const stretchX = Math.min(1.12, 1.05 + dist / 1200);
-        lens.style.setProperty('--lg-sx', stretchX.toFixed(3));
-        lens.classList.remove('is-moving');
-        void lens.offsetWidth;
-        lens.classList.add('is-moving');
-        clearTimeout(lens._mTimer);
-        lens._mTimer = setTimeout(() => lens.classList.remove('is-moving'), 410);
-      }
       if (lens.dataset) lens.dataset.gx = String(x);
-      lens.style.width = w + 'px';
-      lens.style.setProperty('--seg-x', x + 'px');
+      if (lens.style.width !== w + 'px') lens.style.width = w + 'px';
       lens.style.opacity = '1';
-      if (isInitial) {
-        requestAnimationFrame(() => lens.classList.remove('no-anim'));
-      }
+      getSegSpring(lens).to(x, isInitial);
     }
 
-    // Delegated Apple Liquid Glass press-to-inflate & rAF drag-to-slide for all segmented controls
+    function syncSegForBtn(btn, animate) {
+      if (!btn || !btn.closest) return;
+      const seg = btn.closest('.segmented, .hero-safe-seg, .settings-tab-grid');
+      if (seg) requestAnimationFrame(() => syncSegmentedGlass(seg, animate !== false));
+    }
+
+    function syncAllSegmentedGlass(root, animate) {
+      const scope = root || document;
+      scope.querySelectorAll('.segmented, .hero-safe-seg, .settings-tab-grid').forEach(s => syncSegmentedGlass(s, animate));
+    }
+
+    // Delegated Liquid Glass press-to-inflate & rAF drag-to-slide for ALL segmented controls (with pointer capture)
     (function initSegmentedGlassDrag() {
       if (typeof document === 'undefined') return;
       let activeSeg = null, activeLens = null, dragging = false, startX = 0, movedEnough = false;
-      let hoverBtn = null, rafId = 0, lastClientX = 0, cachedSegRect = null, cachedLensW = 48;
+      let hoverBtn = null, rafId = 0, lastClientX = 0, cachedSegRect = null, cachedLensW = 48, lastQAngle = -1;
+      let capturedTarget = null, capturedId = null;
       const segSelector = '.segmented, .hero-safe-seg, .settings-tab-grid';
       const btnSelector = '.seg-btn, .hero-safe-opt, .set-tab-pill';
       function btnAtX(seg, clientX) {
@@ -1361,10 +1462,13 @@
         movedEnough = false;
         startX = e.clientX;
         lastClientX = e.clientX;
+        lastQAngle = -1;
         cachedSegRect = seg.getBoundingClientRect();
         cachedLensW = lens.offsetWidth || btn.offsetWidth || 48;
         hoverBtn = btn;
+        try { if (btn.setPointerCapture) { btn.setPointerCapture(e.pointerId); capturedTarget = btn; capturedId = e.pointerId; } } catch (_) {}
         lens.classList.add('is-pressed');
+        getSegSpring(lens).setPress(true, 1.045, 1.025);
       }, { passive: true });
       window.addEventListener('pointermove', (e) => {
         if (!dragging || !activeSeg || !activeLens) return;
@@ -1378,9 +1482,10 @@
           const minX = 3, maxX = Math.max(3, cachedSegRect.width - cachedLensW - 3);
           const targetX = Math.max(minX, Math.min(maxX, lastClientX - cachedSegRect.left - cachedLensW / 2));
           activeLens.classList.add('is-dragging');
-          activeLens.style.setProperty('--seg-x', targetX.toFixed(1) + 'px');
+          getSegSpring(activeLens).follow(targetX);
           const rel = (lastClientX - cachedSegRect.left) / Math.max(1, cachedSegRect.width);
-          activeLens.style.setProperty('--lg-angle', Math.round(150 + rel * 120) + 'deg');
+          const qAngle = Math.round((150 + rel * 120) / 15) * 15;
+          if (qAngle !== lastQAngle) { lastQAngle = qAngle; activeLens.style.setProperty('--lg-angle', qAngle + 'deg'); }
           hoverBtn = btnAtX(activeSeg, lastClientX);
         });
       }, { passive: true });
@@ -1388,11 +1493,14 @@
         if (!dragging) return;
         dragging = false;
         if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        try { if (capturedTarget && capturedTarget.releasePointerCapture && capturedId !== null) capturedTarget.releasePointerCapture(capturedId); } catch (_) {}
+        capturedTarget = null; capturedId = null;
         const seg = activeSeg, lens = activeLens, btn = hoverBtn, moved = movedEnough;
         activeSeg = null; activeLens = null; hoverBtn = null;
         if (lens) {
           lens.classList.remove('is-pressed', 'is-dragging');
           lens.style.removeProperty('--lg-angle');
+          getSegSpring(lens).setPress(false);
         }
         if (moved && btn && !btn.classList.contains('active')) {
           btn.click();
@@ -1404,23 +1512,43 @@
       window.addEventListener('pointercancel', endSegDrag, { passive: true });
     })();
 
-    function syncAllSegmentedGlass(root) {
-      const scope = root || document;
-      scope.querySelectorAll('.segmented, .hero-safe-seg, .settings-tab-grid').forEach(syncSegmentedGlass);
-    }
+    // G4: Safe auto-dim of floating mic button when overlapping section header links ("مشاهده همه")
+    (function initMicOverlapDim() {
+      if (typeof window === 'undefined') return;
+      let t = 0;
+      const check = () => {
+        t = 0;
+        const fab = (document.getElementById('voiceFab') || document.querySelector('.voice-fab'));
+        if (!fab) return;
+        const fr = fab.getBoundingClientRect();
+        if (!fr.width || !fr.height) return;
+        let hit = false;
+        const links = document.querySelectorAll('.view.active .link-btn, .view.active .v55-card-head, .view.active .mini-btn, .view.active .home-client-cta');
+        for (let i = 0; i < links.length; i++) {
+          const r = links[i].getBoundingClientRect();
+          if (r.width && r.height && !(fr.right < r.left - 6 || fr.left > r.right + 6 || fr.bottom < r.top - 6 || fr.top > r.bottom + 6)) {
+            hit = true; break;
+          }
+        }
+        fab.classList.toggle('is-dimmed', hit);
+      };
+      const sched = () => { if (!t) t = requestAnimationFrame(check); };
+      window.__checkMicDim = sched;
+      window.addEventListener('scroll', sched, { passive: true });
+      window.addEventListener('resize', sched, { passive: true });
+      setTimeout(sched, 400);
+    })();
 
     document.addEventListener('click', function(ev) {
-      const btn = ev.target && ev.target.closest ? ev.target.closest('.segmented .seg-btn') : null;
-      if (btn) {
-        const seg = btn.closest('.segmented');
-        if (seg) requestAnimationFrame(() => syncSegmentedGlass(seg));
-      }
+      const btn = ev.target && ev.target.closest ? ev.target.closest('.segmented .seg-btn, .hero-safe-seg .hero-safe-opt, .settings-tab-grid .set-tab-pill') : null;
+      if (btn) syncSegForBtn(btn, true);
     }, true);
     window.addEventListener('resize', function() {
+      rebuildNavTabCache();
       updateNavGlassPill(false);
-      syncAllSegmentedGlass();
+      syncAllSegmentedGlass(document, false);
     });
-    setTimeout(() => { updateNavGlassPill(false); syncAllSegmentedGlass(); }, 120);
+    setTimeout(() => { rebuildNavTabCache(); updateNavGlassPill(false); syncAllSegmentedGlass(document, false); }, 120);
     function onSyncDotClick() {
       if (!config.apiUrl || !config.secretKey) {
         openSettingsSheet('api');
@@ -1431,16 +1559,23 @@
     }
     function switchView(v) {
       activeView = v;
-      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      const _vEl = document.getElementById('view-' + v);
-      if (_vEl) _vEl.classList.add('active');
       const _nBtn = document.querySelector('.nav-btn[data-view="' + v + '"]');
       if (_nBtn) _nBtn.classList.add('active');
-      renderViewIfDirty(v);
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { updateNavGlassPill(true); syncAllSegmentedGlass(document.getElementById('view-' + v)); });
-      else updateNavGlassPill();
+      // 1) Start Liquid Glass pill spring IMMEDIATELY before heavy DOM render
+      updateNavGlassPill(true);
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      const _vEl = document.getElementById('view-' + v);
+      if (_vEl) _vEl.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'auto' });
+      // 2) Render view & sync internal segmented pills on the next frame so pill never drops frame 1
+      const finish = () => {
+        renderViewIfDirty(v);
+        syncAllSegmentedGlass(_vEl || document, false);
+        if (window.__checkMicDim) window.__checkMicDim();
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(finish, 0));
+      else finish();
     }
     function setClientSubTab(tab) { switchView(tab === 'works' ? 'tasks' : 'clients'); }
     const openSheetStack = [];
@@ -1463,6 +1598,9 @@
             history.pushState({ cutkifSheetOpen: true }, '');
           }
         } catch (e) {}
+      }
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => requestAnimationFrame(() => syncAllSegmentedGlass(el, false)));
       }
     }
     function closeSheet(id, fromPop) {
@@ -1788,6 +1926,7 @@
       const _cdSb = document.getElementById('cdSelectBar');
       if (_cdSb) _cdSb.style.display = (tab === 'works' && cdSelectMode) ? 'block' : 'none';
       document.getElementById('cdPaysList').style.display = tab === 'pays' ? 'block' : 'none';
+      syncSegForBtn(document.getElementById(tab === 'pays' ? 'cdTabPays' : 'cdTabWorks'), true);
     }
 
     // ==================== v63.2: نام صاحب کارت + بایگانی کارها + فاکتور/تسویه انتخابی ====================
@@ -2665,6 +2804,7 @@
       const bG = document.getElementById('dpModeGreg');
       if (bJ) bJ.classList.toggle('active', dpMode === 'jalali');
       if (bG) bG.classList.toggle('active', dpMode === 'gregorian');
+      syncSegForBtn(dpMode === 'gregorian' ? bG : bJ, true);
       renderDatePicker();
       requestAnimationFrame(() => syncSegmentedGlass(document.getElementById('dpModeSeg')));
     }
@@ -2939,6 +3079,7 @@
       dirtyViews.tasks = true;
       dirtyViews.wallet = true;
       renderViewIfDirty(activeView);
+      if (window.__checkMicDim) window.__checkMicDim();
     }
 
     let _lastDropdownSig = '';
@@ -3958,6 +4099,7 @@
         if (btn) btn.classList.toggle('active', m === subsCalcPeriod);
       });
       renderWalletSubsPane();
+      syncSegForBtn(document.getElementById('subPer' + subsCalcPeriod), true);
     }
     function toggleSubSelect(id) {
       if (subsExcludedIds.has(id)) subsExcludedIds.delete(id);
@@ -4856,7 +4998,8 @@
     }
 
     function setWalletSubTab(tab) {
-      activeWalletSubTab = tab || 'tx';
+      const _validTabs = ['tx', 'plan', 'subs', 'report'];
+      activeWalletSubTab = _validTabs.includes(tab) ? tab : 'tx';
       ['tx', 'plan', 'subs', 'report'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         const btn = document.getElementById('segWallet' + cap);
@@ -4872,6 +5015,8 @@
       }
       if (typeof v55PlaceReport === 'function') v55PlaceReport();
       if (activeWalletSubTab === 'report') { renderDailyAllowanceCard(); if (typeof renderMonthlyBillsReportCard === 'function') renderMonthlyBillsReportCard(); }
+      const _wCap = activeWalletSubTab.charAt(0).toUpperCase() + activeWalletSubTab.slice(1);
+      syncSegForBtn(document.getElementById('segWallet' + _wCap), true);
     }
 
     function setTxFilterCategory(cat) {
@@ -5827,7 +5972,7 @@
           const idJs = escapeHtml(a.id).replace(/'/g, "\\'");
           const numTxt = digits.length >= 4
             ? (isPrivacyOn
-                ? ('•••• <strong class="bc-last4">' + digits.slice(-4) + '</strong>')
+                ? ('•••• <strong class="bc-last4">' + toFa(digits.slice(-4)) + '</strong>')
                 : ('<span class="bc-full-num">' + digits.replace(/(\d{4})(?=\d)/g, '$1 ') + '</span>'))
             : '';
           const pill = lk > 0
@@ -5888,7 +6033,7 @@
                   (pendingW > 0 ? ('<span style="color:var(--muted);font-weight:500;">، ' + toFa(pendingW) + ' کار در جریان</span>') : '') +
                 '</div>' +
               '</div>' +
-              '<span style="color:var(--primary);font-size:12px;font-weight:700;">مشاهده</span>' +
+              '<span class="home-client-cta" style="color:var(--primary);font-size:12px;font-weight:700;">مشاهده</span>' +
             '</button>';
         } else {
           projEl.innerHTML = '';
@@ -6080,17 +6225,17 @@
         const prevSettled = cIdx > 0 && !(Number(orderedClients[cIdx - 1].balance) || 0);
         const sep = (!hasSavedOrder && settled && !prevSettled && cIdx > 0) ? '<div class="clients-settled-sep">بدون طلب</div>' : '';
         return sep +
-          '<div class="card clickable client-row' + (settled ? ' settled' : '') + '" data-act="openClient" data-id="' + escapeHtml(c.id) + '" data-draggable="1">' +
+          '<div class="card clickable client-row' + (settled && !(c.pendingCount > 0) ? ' settled' : '') + '" data-act="openClient" data-id="' + escapeHtml(c.id) + '" data-draggable="1">' +
             '<div class="client-row-main">' +
               '<div class="client-av" style="background:' + v54Soft(avCol, 0.18) + ';color:' + avCol + ';">' + escapeHtml(initial) + '</div>' +
               '<div class="client-row-info">' +
                 '<h3 class="client-row-name">' + escapeHtml(c.name) + '</h3>' +
                 '<div class="client-row-sub">' +
-                  '<span class="badge ' + badgeCls + '">' + escapeHtml(c.status) + '</span>' + pkgHtml + aging +
-                  (c.pendingCount > 0 ? '<span class="client-row-meta">' + toFa(c.pendingCount) + ' کار در جریان</span>' : '') +
+                  (!settled ? ('<span class="badge ' + badgeCls + '">' + escapeHtml(c.status) + '</span>') : '') + pkgHtml + aging +
+                  (c.pendingCount > 0 ? '<span class="client-row-meta">' + toFa(c.pendingCount) + ' کار در جریان</span>' : (settled ? '<span class="badge badge-even">تسویه</span>' : '')) +
                 '</div>' +
               '</div>' +
-              '<div class="client-row-amt"><strong style="color:' + amtCol + ';">' + (settled ? '—' : maskAmt(fmt(bal))) + '</strong>' + (settled ? '' : '<span>تومان</span>') + '</div>' +
+              '<div class="client-row-amt"><strong style="color:' + amtCol + ';' + (settled ? 'font-size:11.5px;font-weight:600;' : '') + '">' + (settled ? 'بدون طلب' : maskAmt(fmt(bal))) + '</strong>' + (settled ? '' : '<span>تومان</span>') + '</div>' +
             '</div>' +
           (clientReorderMode ? (
             '<div class="client-order-bar" onclick="event.stopPropagation()">' +
@@ -6514,7 +6659,12 @@
     function setTxType(val, selectedCat) {
       __txCatManualLock = !!selectedCat;
       document.getElementById('txType').value = val;
-      document.querySelectorAll('#txTypePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
+      const _txSeg = document.getElementById('txTypePills');
+      if (_txSeg) {
+        _txSeg.setAttribute('data-mode', val === 'درآمد' ? 'income' : 'expense');
+        _txSeg.querySelectorAll('.seg-btn, .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
+        requestAnimationFrame(() => syncSegmentedGlass(_txSeg, true));
+      }
       document.getElementById('txAccLbl').textContent = val === 'هزینه' ? 'برداشت از کارت' : 'واریز به کارت';
       const sb = document.getElementById('txSubmitBtn');
       if (sb && !document.getElementById('txEditId').value) sb.textContent = val === 'هزینه' ? 'ثبت خرج' : 'ثبت درآمد';
@@ -7230,16 +7380,22 @@
       return Math.round((target - today) / 86400000);
     }
     function setTasksSubTab(tab) {
-      document.getElementById('segTaskWorks').classList.toggle('active', tab === 'works');
-      document.getElementById('segTaskReminders').classList.toggle('active', tab === 'reminders');
-      document.getElementById('tasksWorksPane').style.display = tab === 'works' ? 'block' : 'none';
-      document.getElementById('tasksRemindersPane').style.display = tab === 'reminders' ? 'block' : 'none';
-      if (tab === 'reminders') renderReminders();
+      const t = tab === 'reminders' ? 'reminders' : 'works';
+      document.getElementById('segTaskWorks').classList.toggle('active', t === 'works');
+      document.getElementById('segTaskReminders').classList.toggle('active', t === 'reminders');
+      document.getElementById('tasksWorksPane').style.display = t === 'works' ? 'block' : 'none';
+      document.getElementById('tasksRemindersPane').style.display = t === 'reminders' ? 'block' : 'none';
+      if (t === 'reminders') renderReminders();
+      syncSegForBtn(document.getElementById(t === 'reminders' ? 'segTaskReminders' : 'segTaskWorks'), true);
     }
     function setRemKind(kind) {
       const k = kind === 'fin' ? 'fin' : 'cal';
       const inp = document.getElementById('remKind'); if (inp) inp.value = k;
-      document.querySelectorAll('#remKindPills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === k));
+      const _rkSeg = document.getElementById('remKindPills');
+      if (_rkSeg) {
+        _rkSeg.querySelectorAll('.seg-btn, .pill').forEach(p => p.classList.toggle('active', p.dataset.val === k));
+        requestAnimationFrame(() => syncSegmentedGlass(_rkSeg, true));
+      }
       const isFin = k === 'fin';
       ['remLinkWrap', 'remAmtWrap', 'remCardWrap', 'remLockWrap'].forEach(id => {
         const el = document.getElementById(id);
