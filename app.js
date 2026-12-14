@@ -414,10 +414,65 @@
     }
     function showToast(msg) {
       const el = document.getElementById('toast');
+      if (!el) return;
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window._tTimer);
       window._tTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+    window.__lastVoiceUndoFn = null;
+    function triggerVoiceUndo() {
+      const fn = window.__lastVoiceUndoFn;
+      window.__lastVoiceUndoFn = null;
+      const el = document.getElementById('toast');
+      if (el) el.classList.remove('show');
+      if (typeof fn === 'function') fn();
+    }
+    function _revertEnqueuedTx(txId) {
+      const wasQueued = offlineQueue.some(op => op.payload && op.payload.id === txId);
+      if (wasQueued) {
+        offlineQueue = offlineQueue.filter(op => !(op.payload && op.payload.id === txId));
+      } else if (config.apiUrl && config.secretKey) {
+        enqueueOp('deleteTransaction', { id: txId }, '');
+        return;
+      }
+      if (serverSnapshot && Array.isArray(serverSnapshot.transactions)) {
+        serverSnapshot.transactions = serverSnapshot.transactions.filter(t => t.id !== txId);
+      }
+      rebuildState(); saveStorage(); renderAll();
+    }
+    function _revertEnqueuedPayment(payId) {
+      const wasQueued = offlineQueue.some(op => op.payload && op.payload.id === payId);
+      if (wasQueued) {
+        offlineQueue = offlineQueue.filter(op => !(op.payload && op.payload.id === payId));
+      } else if (config.apiUrl && config.secretKey) {
+        enqueueOp('deletePayment', { id: payId }, '');
+        return;
+      }
+      if (serverSnapshot) {
+        if (Array.isArray(serverSnapshot.payments)) {
+          serverSnapshot.payments = serverSnapshot.payments.filter(x => x.id !== payId);
+        }
+        if (Array.isArray(serverSnapshot.transactions)) {
+          serverSnapshot.transactions = serverSnapshot.transactions.filter(t => t.refId !== payId);
+        }
+      }
+      rebuildState(); saveStorage(); renderAll();
+      if (activeClientId && document.getElementById('clientDetailSheet') && document.getElementById('clientDetailSheet').classList.contains('open')) {
+        renderClientDetail();
+      }
+    }
+    function showUndoToast(msg, undoFn) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      window.__lastVoiceUndoFn = undoFn;
+      el.innerHTML = '<span>' + escapeHtml(msg) + '</span><button type="button" class="toast-undo-btn" onclick="triggerVoiceUndo()">بازگشت</button>';
+      el.classList.add('show');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => {
+        el.classList.remove('show');
+        window.__lastVoiceUndoFn = null;
+      }, 5200);
     }
 
     function detectIranBankKey(name, cardNum) {
@@ -5111,19 +5166,26 @@
             const inf = b._inf;
             const idJs = escJsAttr(b.id);
             const isLocked = b.locked !== false && !inf.finished;
+            const _curM = monthKeyFromDate(todayJalali());
+            const _paidPart = typeof billPaidPartialForMonth === 'function' ? billPaidPartialForMonth(b, _curM) : 0;
+            const _remPart = typeof billRemainingForMonth === 'function' ? billRemainingForMonth(b, _curM) : (Number(b.amount) || 0);
+            const _hasPartial = !inf.finished && !inf.paid && _paidPart > 0 && _remPart > 0;
+            const _dispAmt = _hasPartial ? _remPart : b.amount;
             const col = inf.finished ? 'var(--success)' : (inf.notStarted ? 'var(--primary)' : (inf.paid ? 'var(--success)' : (inf.daysLeft <= 0 ? 'var(--danger)' : (inf.daysLeft <= 3 ? 'var(--warn)' : 'var(--primary)'))));
             return '<div class="row-card fintech-item"' + (inf.finished ? ' style="opacity:.68;"' : '') + '>' +
               '<div class="fintech-item-top" style="align-items:center;">' +
                 '<div class="fintech-item-body tappable-body" onclick="openBillActionSheet(\'' + idJs + '\')" role="button" tabindex="0">' +
                   '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(b.title) + '</span>' + (isLocked ? LOCK_ICON_SVG : '') + '</div>' +
                   '<div class="fintech-item-sub" style="color:' + col + ';font-weight:600;">' + escapeHtml(billDueTag(inf)) + '</div>' +
+                  (_hasPartial ? '<div class="bill-partial-meta">پرداخت‌شده: ' + maskAmt(fmtShortToman(_paidPart)) + ' • مانده: ' + maskAmt(fmtShortToman(_remPart)) + '</div>' : '') +
                 '</div>' +
                 '<div class="task-row-end">' +
-                  '<div class="fintech-item-amt" style="color:' + (inf.paid || inf.finished ? 'var(--muted)' : 'var(--warn)') + ';">' + maskAmt(fmt(b.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
+                  '<div class="fintech-item-amt" style="color:' + (inf.paid || inf.finished ? 'var(--muted)' : 'var(--warn)') + ';">' + maskAmt(fmt(_dispAmt)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
                   '<div class="row-more-wrap">' +
                     '<button type="button" class="row-more-btn" aria-label="گزینه‌های قسط" onclick="toggleRowMoreMenu(this, event)">⋯</button>' +
                     '<div class="row-more-menu">' +
-                      (!inf.finished && !inf.paid ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); payLockedBill(\'' + idJs + '\')">ثبت پرداخت</button>' : '') +
+                      (!inf.finished && !inf.paid ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); payLockedBill(\'' + idJs + '\')">ثبت پرداخت کامل</button>' : '') +
+                      (!inf.finished && !inf.paid ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); promptPartialBillPay(\'' + idJs + '\')">پرداخت بخشی</button>' : '') +
                       (!inf.finished && inf.paid ? '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); unpayLockedBill(\'' + idJs + '\')">لغو پرداخت</button>' : '') +
                       '<button type="button" class="row-more-item" onclick="closeAllRowMoreMenus(); editLockedBill(\'' + idJs + '\')">ویرایش</button>' +
                       '<button type="button" class="row-more-item danger" onclick="closeAllRowMoreMenus(); deleteLockedBill(\'' + idJs + '\')">حذف</button>' +
@@ -7708,7 +7770,7 @@
       });
       getLockedBills().forEach(b => {
         const inf = billDueInfo(b);
-        if (!inf.paid && inf.daysLeft <= 2) alerts.push({ d: inf.daysLeft, title: b.title, amount: (b.amount || 0) * inf.overdueMonths, act: "switchView('wallet'); setWalletSubTab('plan');" });
+        if (!inf.paid && inf.daysLeft <= 2) { const _remCur = typeof billRemainingForMonth === 'function' ? billRemainingForMonth(b, curM) : (b.amount || 0); const _dueA = inf.overdueMonths > 1 ? ((b.amount || 0) * (inf.overdueMonths - 1) + _remCur) : _remCur; alerts.push({ d: inf.daysLeft, title: b.title, amount: _dueA, act: "switchView('wallet'); setWalletSubTab('plan');" }); }
       });
       getDebts().filter(d => !d.settled && d.dueDate && daysUntilJalali(d.dueDate) <= 2).forEach(d => {
         alerts.push({ d: daysUntilJalali(d.dueDate), title: (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + d.person, amount: d.amount || 0, act: "switchView('wallet'); setWalletSubTab('plan');" });
@@ -8267,6 +8329,148 @@
         const val = code.slice(8);
         copyText(val, 'مبلغ ' + fmt(Number(val) || 0) + ' تومان کپی شد');
       }
+      else if (code.startsWith('execPartialBill:')) {
+        const parts = code.split(':');
+        const bid = parts[1];
+        const paidAmt = Math.max(0, Math.round(Number(parts[2]) || 0));
+        const selEl = document.getElementById('vcCardPick');
+        const cardName = (selEl && selEl.value) ? selEl.value : decodeURIComponent(parts[3] || '');
+        const bills = getLockedBills();
+        const prevBillsSnap = JSON.parse(JSON.stringify(bills));
+        const b = bills.find(x => x.id === bid);
+        if (b && paidAmt > 0) {
+          const ym = monthKeyFromDate(todayJalali());
+          const prevPaid = billPaidPartialForMonth(b, ym);
+          const fullAmt = Number(b.amount) || 0;
+          const totalPaid = prevPaid + paidAmt;
+          const rem = Math.max(0, fullAmt - totalPaid);
+          const useCard = cardName || b.card || ((getOrderedCards(state.accounts.filter(a => !a.archived))[0] || {}).name || 'بلو');
+          const txId = genId('tx');
+          const prevQLen = offlineQueue.length;
+          enqueueOp('addTransaction', {
+            id: txId, date: todayJalali(), type: 'هزینه',
+            category: 'قسط و قبض', amount: paidAmt,
+            fromAccount: useCard, toAccount: '',
+            notes: (rem === 0 ? 'تسویه قسط ' : 'پرداخت جزئی قسط ') + (b.title || '') + (rem > 0 ? (' (مانده: ' + fmt(rem) + ' ت)') : '')
+          }, '');
+          if (rem === 0) {
+            if (!b.paidMonths || typeof b.paidMonths !== 'object') b.paidMonths = {};
+            b.paidMonths[ym] = txId;
+            if (b.partialPaid && typeof b.partialPaid === 'object') delete b.partialPaid[ym];
+          } else {
+            if (!b.partialPaid || typeof b.partialPaid !== 'object') b.partialPaid = {};
+            b.partialPaid[ym] = totalPaid;
+          }
+          saveLockedBills(bills);
+          renderAll();
+          const msg = rem === 0
+            ? ('قسط «' + b.title + '» تسویه شد')
+            : (fmt(paidAmt) + ' ت از «' + b.title + '» کسر شد • مانده: ' + fmt(rem) + ' ت');
+          showUndoToast(msg, () => {
+            saveLockedBills(prevBillsSnap);
+            _revertEnqueuedTx(txId);
+            showToast('پرداخت جزئی قسط لغو شد');
+          });
+        }
+      }
+      else if (code.startsWith('execPartialClient:')) {
+        const parts = code.split(':');
+        const cid = parts[1];
+        const payAmt = Math.max(0, Math.round(Number(parts[2]) || 0));
+        const selEl = document.getElementById('vcCardPick');
+        const cardName = (selEl && selEl.value) ? selEl.value : decodeURIComponent(parts[3] || '');
+        const client = (state.clients || []).find(c => c.id === cid);
+        if (client && payAmt > 0) {
+          const prevBal = Number(client.balance) || 0;
+          const newBal = Math.max(0, prevBal - payAmt);
+          const useCard = cardName || ((getOrderedCards(state.accounts.filter(a => !a.archived))[0] || {}).name || 'بلو');
+          const payId = genId('pay');
+          enqueueOp('addPayment', {
+            id: payId, date: todayJalali(), client: client.name,
+            linkedTxId: genId('tx'), amount: payAmt, toAccount: useCard,
+            notes: newBal > 0 ? ('دریافتی جزئی (مانده: ' + fmt(newBal) + ' ت)') : 'تسویه کامل'
+          }, '');
+          renderAll();
+          showUndoToast(fmt(payAmt) + ' ت از «' + client.name + '» ثبت شد • مانده: ' + fmt(newBal) + ' ت', () => {
+            _revertEnqueuedPayment(payId);
+            showToast('دریافتی کارفرما لغو شد');
+          });
+        }
+      }
+      else if (code.startsWith('execPartialDebt:')) {
+        const parts = code.split(':');
+        const did = parts[1];
+        const payAmt = Math.max(0, Math.round(Number(parts[2]) || 0));
+        const selEl = document.getElementById('vcCardPick');
+        const cardName = (selEl && selEl.value) ? selEl.value : decodeURIComponent(parts[3] || '');
+        const debts = getDebts();
+        const prevDebtsSnap = JSON.parse(JSON.stringify(debts));
+        const d = debts.find(x => x.id === did);
+        if (d && payAmt > 0) {
+          const prevAmt = Number(d.amount) || 0;
+          const rem = Math.max(0, prevAmt - payAmt);
+          const isOwedToMe = d.type === 'owed_to_me';
+          const useCard = cardName || d.card || ((getOrderedCards(state.accounts.filter(a => !a.archived))[0] || {}).name || 'بلو');
+          const txId = genId('tx');
+          enqueueOp('addTransaction', {
+            id: txId, date: todayJalali(),
+            type: isOwedToMe ? 'درآمد' : 'هزینه',
+            category: isOwedToMe ? 'بازگشت قرض' : 'پرداخت قرض',
+            amount: payAmt,
+            fromAccount: isOwedToMe ? '' : useCard,
+            toAccount: isOwedToMe ? useCard : '',
+            notes: (isOwedToMe ? 'دریافت جزئی طلب از ' : 'پرداخت جزئی بدهی به ') + (d.person || '') + (rem > 0 ? (' (مانده: ' + fmt(rem) + ' ت)') : ' (تسویه)')
+          }, '');
+          if (rem === 0) {
+            d.settled = true;
+            d.settledDate = todayJalali();
+          } else {
+            d.amount = rem;
+          }
+          saveDebts(debts);
+          renderAll();
+          const msg = rem === 0
+            ? ('حساب با «' + d.person + '» تسویه شد')
+            : (fmt(payAmt) + ' ت ثبت شد • مانده با «' + d.person + '»: ' + fmt(rem) + ' ت');
+          showUndoToast(msg, () => {
+            saveDebts(prevDebtsSnap);
+            _revertEnqueuedTx(txId);
+            showToast('ثبت قرض/طلب لغو شد');
+          });
+        }
+      }
+      else if (code.startsWith('execGoalDeposit:')) {
+        const parts = code.split(':');
+        const gid = parts[1];
+        const addAmt = Math.max(0, Math.round(Number(parts[2]) || 0));
+        const goals = getGoals();
+        const prevGoalsSnap = JSON.parse(JSON.stringify(goals));
+        const g = goals.find(x => x.id === gid);
+        if (g && addAmt > 0) {
+          g.savedAmount = (Number(g.savedAmount) || 0) + addAmt;
+          saveGoals(goals);
+          renderAll();
+          const rem = Math.max(0, (Number(g.target) || 0) - g.savedAmount);
+          showUndoToast(fmt(addAmt) + ' ت به هدف «' + g.title + '» اضافه شد' + (rem > 0 ? (' • مانده: ' + fmt(rem) + ' ت') : ' 🎉'), () => {
+            saveGoals(prevGoalsSnap);
+            renderAll();
+            showToast('واریز به هدف لغو شد');
+          });
+        }
+      }
+    }
+
+    function promptPartialBillPay(billId) {
+      const b = getLockedBills().find(x => x.id === billId);
+      if (!b) return;
+      const ym = monthKeyFromDate(todayJalali());
+      const rem = billRemainingForMonth(b, ym);
+      if (rem <= 0) { showToast('این قسط برای این ماه تسویه شده است'); return; }
+      const raw = prompt('مبلغ پرداخت جزئی برای «' + b.title + '» (مانده این ماه: ' + fmt(rem) + ' تومان):', String(Math.round(rem / 2)));
+      if (!raw) return;
+      const amt = Math.round(Number(toEn(raw).replace(/[^\d.]/g, '')) || 0);
+      if (amt <= 0) { showToast('مبلغ معتبر وارد کن'); return; }
+      runVoiceQaAction('execPartialBill:' + b.id + ':' + amt + ':' + encodeURIComponent(b.card || ''));
     }
 
     function parsePersianTargetDate(rawTxt) {
@@ -8328,8 +8532,9 @@
     }
 
 
-    // ==================== v1.0.3: ماشین حساب هوشمند و تحلیلگر مالی دستیار صوتی ====================
+    // ==================== v1.0.4: ماشین حساب صوتی دقیق (فارسی گفتاری، فرمول LTR، پاسخ کوتاه، فالوآپ کامل) ====================
     window.__lastCalcAmount = 0;
+    window.__inCalcFollowup = false;
 
     function _safeEvalMathExpr(exprStr) {
       const tokens = [];
@@ -8402,10 +8607,17 @@
     function _persianWordsToDigits(str) {
       if (!str) return '';
       let s = toEn(normFa(String(str)))
+        .replace(/\u200c/g, ' ')
         .replace(/٫/g, '.')
+        .replace(/[،,٬_]/g, '')
+        // Split glued Persian words like "سه‌میلیون", "دومیلیون", "پنج‌هزار", "صدتومن"
+        .replace(/(یک|دو|سه|چهار|پنج|شش|شیش|هفت|هشت|نه|ده|صد|دویست|سیصد|چهارصد|پانصد|پونصد)(میلیارد|میلیون|ملیون|هزار|تومان|تومن|درصد)/g, '$1 $2')
+        .replace(/(\d+(?:\.\d+)?)(میلیارد|میلیون|ملیون|هزار|تومان|تومن|درصد)/g, '$1 $2')
         .replace(/پونصد/g, 'پانصد')
+        .replace(/دوصد/g, 'دویست')
         .replace(/شیشصد/g, 'ششصد')
         .replace(/شیش/g, 'شش')
+        .replace(/چار/g, 'چهار')
         .replace(/هیجده/g, 'هجده')
         .replace(/هفده/g, 'هفده');
 
@@ -8416,11 +8628,10 @@
         'بیست': 20, 'سی': 30, 'چهل': 40, 'پنجاه': 50, 'شصت': 60, 'هفتاد': 70, 'هشتاد': 80, 'نود': 90,
         'صد': 100, 'یکصد': 100, 'دویست': 200, 'سیصد': 300, 'چهارصد': 400, 'پانصد': 500, 'ششصد': 600, 'هفتصد': 700, 'هشتصد': 800, 'نهصد': 900
       };
-      // Protect fraction idioms like "یک سوم" and "یک چهارم"
+      // Protect fraction idioms
       s = s.replace(/یک\s*سوم/g, '__FRAC_1_3__').replace(/یک\s*چهارم/g, '__FRAC_1_4__');
 
-      // Tokenize by spaces, preserving punctuation
-      const toks = s.split(/\s+/);
+      const toks = s.split(/\s+/).filter(Boolean);
       const out = [];
       let i = 0;
       while (i < toks.length) {
@@ -8437,8 +8648,7 @@
               }
               if (Object.prototype.hasOwnProperty.call(map, toks[j + 1])) {
                 const nxt = map[toks[j + 1]];
-                // Only combine descending place values (e.g. 200 + 50 + 5), not two separate numbers
-                if (nxt < acc || (acc >= 100 && nxt < 100) || (acc >= 20 && acc < 100 && nxt < 10)) {
+                if ((acc >= 100 && nxt < 100) || (acc >= 20 && acc < 100 && nxt < 10) || (acc >= 100 && acc % 100 >= 20 && nxt < 10)) {
                   acc += nxt;
                   j += 2;
                   continue;
@@ -8465,47 +8675,85 @@
         }
       }
       return out.join(' ')
-        .replace(/(\d+)\s+و\s+نیم/g, (_, n) => String(parseFloat(n) + 0.5))
+        .replace(/(\d+(?:\.\d+)?)\s+و\s+نیم/g, (_, n) => String(parseFloat(n) + 0.5))
         .replace(/__FRAC_1_3__/g, 'یک سوم')
         .replace(/__FRAC_1_4__/g, 'یک چهارم');
     }
 
+    // Converts every Persian compound monetary amount inside a string into an exact numeric token!
+    // Handles: "3 میلیون و 450 هزار و 500", "3 میلیون و 200", "3 میلیون و نیم", "250 هزار و 500", "250 تومن" -> 250000
+    function _collapsePersianAmountsInExpr(str) {
+      let s = _persianWordsToDigits(str);
+      // 1) "X میلیارد و Y میلیون و Z هزار"
+      s = s.replace(/(\d+(?:\.\d+)?)\s*میلیارد\s*و\s*(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)\s*و\s*(\d+(?:\.\d+)?)\s*هزار(?:\s*(?:تومان|تومن|تون))?/g,
+        (_, b, m, k) => String(Math.round(parseFloat(b)*1e9 + parseFloat(m)*1e6 + parseFloat(k)*1e3)));
+      // 2) "X میلیارد و Y میلیون" or "X میلیارد و Y"
+      s = s.replace(/(\d+(?:\.\d+)?)\s*میلیارد\s*و\s*(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)?(?:\s*(?:تومان|تومن|تون))?/g,
+        (_, b, m) => {
+          const mv = parseFloat(m);
+          return String(Math.round(parseFloat(b)*1e9 + (mv < 1000 ? mv*1e6 : mv)));
+        });
+      // 3) "X میلیون و نیم"
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)\s*و\s*(?:نیم|0\.5)(?:\s*(?:تومان|تومن|تون))?/g,
+        (_, m) => String(Math.round((parseFloat(m) + 0.5) * 1e6)));
+      // 4) "X میلیون و Y هزار و Z" (e.g. 3 میلیون و 450 هزار و 500)
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)\s*و\s*(\d+(?:\.\d+)?)\s*هزار\s*و\s*(\d+(?:\.\d+)?)(?:\s*(?:تومان|تومن|تون))?/g,
+        (_, m, k, r) => String(Math.round(parseFloat(m)*1e6 + parseFloat(k)*1e3 + parseFloat(r))));
+      // 5) "X میلیون و Y هزار" OR colloquial "X میلیون و Y" (e.g. 3 میلیون و 450 منهای 2 میلیون و 180)
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)\s*و\s*(\d+(?:\.\d+)?)(?:\s*هزار)?(?:\s*(?:تومان|تومن|تون|تومنی))?/g,
+        (_, m, k) => {
+          const kv = parseFloat(k);
+          return String(Math.round(parseFloat(m)*1e6 + (kv < 1000 ? kv*1e3 : kv)));
+        });
+      // 6) "X هزار و Y" (e.g. 250 هزار و 500)
+      s = s.replace(/(\d+(?:\.\d+)?)\s*هزار\s*و\s*(\d+(?:\.\d+)?)(?:\s*(?:تومان|تومن|تون|تومنی))?/g,
+        (_, k, r) => String(Math.round(parseFloat(k)*1e3 + parseFloat(r))));
+      // 7) Single-unit amounts: میلیارد / میلیون / هزار
+      s = s.replace(/(\d+(?:\.\d+)?)\s*میلیارد(?:\s*(?:تومان|تومن|تون|تومنی))?/g, (_, n) => String(Math.round(parseFloat(n)*1e9)));
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)(?:\s*(?:تومان|تومن|تون|تومنی))?/g, (_, n) => String(Math.round(parseFloat(n)*1e6)));
+      s = s.replace(/(\d+(?:\.\d+)?)\s*هزار(?:\s*(?:تومان|تومن|تون|تومنی))?/g, (_, n) => String(Math.round(parseFloat(n)*1e3)));
+      // 8) Colloquial Persian "X تومن / تومان" where X < 5000 means X*1000 (consistent with extractPersianAmount!)
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:تومان|تومن|تون|تومنی)/g, (_, n) => {
+        const v = parseFloat(n);
+        return String(v < 5000 ? Math.round(v * 1000) : Math.round(v));
+      });
+      return s;
+    }
+
     function _parseVoiceCalcNumberToken(raw) {
       if (!raw) return NaN;
-      let s = _persianWordsToDigits(raw).replace(/[،,٬_]/g, '').replace(/(?:تومان|تومن|ریال)/g, '').trim();
-      if (!s) return NaN;
-      // Contextual Jib balances
       const totalBal = typeof getActiveTotalBalance === 'function' ? getActiveTotalBalance() : 0;
       const totalLocked = typeof getTotalLockedThisMonth === 'function' ? getTotalLockedThisMonth() : 0;
       const spendable = Math.max(0, totalBal - totalLocked);
       const da = typeof computeDailyAllowance === 'function' ? computeDailyAllowance() : { remaining: 0, daily: 0 };
-      if (/^(?:موجودیم|کل\s*موجودی|موجودی\s*کل|موجودی)$/.test(s)) return totalBal;
-      if (/^(?:قابل\s*خرجم|موجودی\s*قابل\s*خرج|قابل\s*خرج)$/.test(s)) return spendable;
-      if (/^(?:مانده\s*امروز|سهمیه\s*امروز|بودجه\s*امروز)$/.test(s)) return Math.max(0, da.remaining || 0);
-      if (/^(?:همین|نتیجه|قبلی|این\s*مبلغ)$/.test(s) && window.__lastCalcAmount > 0) return window.__lastCalcAmount;
 
-      // Compound "X میلیون و Y هزار"
-      const comp = s.match(/^(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)\s*و\s*(\d+(?:\.\d+)?)\s*(?:هزار)?$/);
-      if (comp) {
-        const m = parseFloat(comp[1]) * 1e6;
-        const k = parseFloat(comp[2]);
-        return m + (k < 1000 ? k * 1000 : k);
-      }
-      const mBill = s.match(/^(\d+(?:\.\d+)?)\s*میلیارد$/);
-      if (mBill) return parseFloat(mBill[1]) * 1e9;
-      const mMil = s.match(/^(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)$/);
-      if (mMil) return parseFloat(mMil[1]) * 1e6;
-      const mThou = s.match(/^(\d+(?:\.\d+)?)\s*هزار$/);
-      if (mThou) return parseFloat(mThou[1]) * 1e3;
-      if (/^\d+(?:\.\d+)?$/.test(s)) return parseFloat(s);
-      if (typeof extractPersianAmount === 'function') {
-        const v = extractPersianAmount(s);
-        if (v > 0) return v;
-      }
+      const sRaw = _persianWordsToDigits(raw).trim();
+      if (/^(?:موجودیم|کل\s*موجودی|موجودی\s*کل|موجودی)$/.test(sRaw)) return totalBal;
+      if (/^(?:قابل\s*خرجم|موجودی\s*قابل\s*خرج|قابل\s*خرج)$/.test(sRaw)) return spendable;
+      if (/^(?:مانده\s*امروز|سهمیه\s*امروز|بودجه\s*امروز)$/.test(sRaw)) return Math.max(0, da.remaining || 0);
+      if (/^(?:همین|نتیجه|قبلی|این\s*مبلغ)$/.test(sRaw) && window.__lastCalcAmount > 0) return window.__lastCalcAmount;
+
+      const collapsed = _collapsePersianAmountsInExpr(raw).replace(/(?:ریال|عدد|دونه|دانه)/g, '').trim();
+      if (/^\d+(?:\.\d+)?$/.test(collapsed)) return parseFloat(collapsed);
       return NaN;
     }
 
-    function _buildVoiceCalcAnalysis(amount, formulaDisplay, extraNote) {
+    function _formatLtrFormula(exprAscii, resultVal) {
+      const pretty = exprAscii
+        .replace(/\d+(?:\.\d+)?/g, (m) => {
+          const n = parseFloat(m);
+          return Number.isFinite(n) ? (Number.isInteger(n) ? fmt(n) : toFa(n)) : m;
+        })
+        .replace(/\*/g, ' × ')
+        .replace(/\//g, ' ÷ ')
+        .replace(/\+/g, ' + ')
+        .replace(/-/g, ' − ')
+        .replace(/\s+/g, ' ').trim();
+      const resStr = (resultVal < 0 ? '−' : '') + fmt(Math.round(Math.abs(resultVal)));
+      return pretty + ' = ' + resStr;
+    }
+
+    function _buildVoiceCalcAnalysis(amount, ltrFormula, extraShortNote) {
       const rounded = Math.round(amount);
       const absAmt = Math.abs(rounded);
       window.__lastCalcAmount = absAmt;
@@ -8513,47 +8761,43 @@
       const totalBal = typeof getActiveTotalBalance === 'function' ? getActiveTotalBalance() : 0;
       const totalLocked = typeof getTotalLockedThisMonth === 'function' ? getTotalLockedThisMonth() : 0;
       const spendable = Math.max(0, totalBal - totalLocked);
-      const da = typeof computeDailyAllowance === 'function' ? computeDailyAllowance() : { daily: 0, remaining: 0, daysLeft: 1 };
+      const da = typeof computeDailyAllowance === 'function' ? computeDailyAllowance() : { daily: 0, remaining: 0 };
 
-      const lines = [];
-      lines.push('🧮 نتیجه محاسبه: ' + (rounded < 0 ? '−' : '') + fmt(absAmt) + ' تومان');
-      if (formulaDisplay) lines.push('فرمول: ' + formulaDisplay);
-      if (extraNote) lines.push(extraNote);
+      const resNum = (rounded < 0 ? '−' : '') + fmt(absAmt);
+      const insights = [];
+      let isWarn = false;
 
-      // Financial analysis against user's live Jib state
-      if (absAmt > 0 && (totalBal > 0 || spendable > 0)) {
-        const analysis = [];
-        if (spendable > 0) {
+      if (extraShortNote) insights.push(extraShortNote);
+      if (absAmt > 0 && spendable > 0) {
+        if (absAmt <= spendable) {
           const pct = (absAmt / spendable) * 100;
           const pctStr = pct >= 10 ? toFa(Math.round(pct)) : toFa(Number(pct.toFixed(1)));
-          if (absAmt <= spendable) {
-            analysis.push('• معادل ' + pctStr + '٪ از موجودی قابل خرجت (' + fmtShortToman(spendable) + ') — با کسرش ' + fmt(spendable - absAmt) + ' تومان قابل خرج می‌مونه.');
-          } else {
-            analysis.push('• ⚠️ این مبلغ ' + fmt(absAmt - spendable) + ' تومان بیشتر از موجودی قابل خرجت (' + fmtShortToman(spendable) + ') هست.');
+          let part = pctStr + '٪ قابل خرج';
+          if (da && da.remaining > 0 && absAmt <= da.remaining) {
+            part += ' • مانده امروز: ' + fmt(da.remaining - absAmt) + ' ت';
+          } else if (da && da.daily > 0) {
+            const daysEq = absAmt / da.daily;
+            part += ' • معادل ' + toFa(Number(daysEq.toFixed(1))) + ' روز بودجه';
           }
-        }
-        if (da && da.daily > 0) {
-          const daysEq = absAmt / da.daily;
-          if (da.remaining > 0 && absAmt <= da.remaining) {
-            analysis.push('• از مانده امروزت (' + fmt(da.remaining) + ' ت) پوشش داده میشه و ' + fmt(da.remaining - absAmt) + ' تومان برای امروز باقی می‌مونه.');
-          } else if (daysEq >= 0.5) {
-            analysis.push('• معادل سهمیه ' + toFa(Number(daysEq.toFixed(1))) + ' روز از بودجه روزانه‌ات (' + fmtShortToman(da.daily) + ' در روز) هست.');
-          }
-        }
-        if (totalBal > 0) {
-          analysis.push('• اگر درآمد یا پس‌انداز باشه، کل موجودیت به ' + fmt(totalBal + absAmt) + ' تومان می‌رسه.');
-        }
-        if (analysis.length) {
-          lines.push('');
-          lines.push('📊 تحلیل روی جیب تو:');
-          lines.push(...analysis);
+          insights.push(part);
+        } else {
+          isWarn = true;
+          insights.push('⚠️ ' + fmt(absAmt - spendable) + ' ت بیشتر از قابل خرجت');
         }
       }
 
-      if (absAmt > 0) {
-        lines.push('');
-        lines.push('این مبلغ رو چیکار می‌خوای بکنی؟ (می‌تونی روی یکی از گزینه‌ها بزنی یا صوتی بگی «همین رو خرج بزن»)');
-      }
+      const insightStr = insights.join(' • ');
+      const plainAnswer = ['🧮 ' + resNum + ' تومان', ltrFormula, insightStr].filter(Boolean).join('\n');
+
+      const html =
+        '<div class="vc-card">' +
+          '<div class="vc-top">' +
+            '<span class="vc-badge">🧮 ماشین‌حساب</span>' +
+            '<div class="vc-hero-val">' + escapeHtml(resNum) + '<span class="vc-unit">تومان</span></div>' +
+          '</div>' +
+          (ltrFormula ? '<div class="calc-formula-ltr" dir="ltr">' + escapeHtml(ltrFormula) + '</div>' : '') +
+          (insightStr ? '<div class="calc-insight-line' + (isWarn ? ' warn' : '') + '">' + escapeHtml(insightStr) + '</div>' : '') +
+        '</div>';
 
       const actions = absAmt > 0 ? [
         { label: 'ثبت هزینه', code: 'calcTx:expense:' + absAmt },
@@ -8561,37 +8805,458 @@
         { label: 'انتقال کارت', code: 'calcTransfer:' + absAmt },
         { label: 'یادآور / قسط', code: 'calcReminder:' + absAmt },
         { label: 'قرض / دنگ', code: 'calcDebt:' + absAmt },
-        { label: 'کپی مبلغ', code: 'copyAmt:' + absAmt }
+        { label: 'کپی', code: 'copyAmt:' + absAmt }
       ] : [];
 
-      return { kind: 'qa', answer: lines.join('\n'), actions };
+      return { kind: 'qa', answer: plainAnswer, html, actions };
+    }
+
+    function _normPhoneticFa(str) {
+      return normFa(String(str || ''))
+        .replace(/\u200c/g, '')
+        .replace(/ماه\s*بی/g, 'ماوی')
+        .replace(/[صث]/g, 'س')
+        .replace(/[ذضظ]/g, 'ز')
+        .replace(/ط/g, 'ت')
+        .replace(/ق/g, 'غ')
+        .replace(/ح/g, 'ه')
+        .replace(/[آاع]/g, 'ا')
+        .replace(/ب/g, 'و')
+        .replace(/\s+/g, '');
+    }
+
+    function _levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => i);
+      for (let j = 1; j <= n; j++) {
+        let prev = dp[0];
+        dp[0] = j;
+        for (let i = 1; i <= m; i++) {
+          const tmp = dp[i];
+          dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+          prev = tmp;
+        }
+      }
+      return dp[m];
+    }
+
+    function _findPhoneticEntity(utterance, items, getName) {
+      if (!items || !items.length) return null;
+      const uNorm = normFa(utterance);
+      // 1) Exact substring match
+      const exact = items.find(it => { const nm = normFa(getName(it) || ''); return nm.length >= 2 && uNorm.includes(nm); });
+      if (exact) return exact;
+      // 2) Existing fuzzyFindName
+      const names = items.map(it => getName(it) || '').filter(Boolean);
+      if (typeof fuzzyFindName === 'function') {
+        const fz = fuzzyFindName(uNorm, names);
+        if (fz) {
+          const hit = items.find(it => getName(it) === fz);
+          if (hit) return hit;
+        }
+      }
+      // 3) Phonetic Persian matching (handles "ماه بی ماساژ" -> "ماوی ماساژ" etc.)
+      const uPhon = _normPhoneticFa(utterance);
+      let best = null, bestScore = 0;
+      for (const it of items) {
+        const rawNm = getName(it) || '';
+        const nmPhon = _normPhoneticFa(rawNm);
+        if (nmPhon.length < 3) continue;
+        if (uPhon.includes(nmPhon)) return it;
+        // Sliding window comparison over uPhon
+        const wLen = nmPhon.length;
+        for (let k = 0; k <= Math.max(0, uPhon.length - wLen); k++) {
+          const sub = uPhon.slice(k, k + wLen);
+          const dist = _levenshtein(nmPhon, sub);
+          const sim = 1 - (dist / Math.max(wLen, 1));
+          if (sim > bestScore) { bestScore = sim; best = it; }
+        }
+      }
+      return bestScore >= 0.72 ? best : null;
+    }
+
+    function _renderPartialSettlementCard(opts) {
+      const { badgeText, badgeCls, entityName, prevAmt, paidAmt, newRem, deltaLbl, prevLbl, remLbl, ctaLabel, ctaCode, ctaCls, pctPaid, subNote, selectedCard, showCardPicker, isPositiveDelta } = opts;
+      window.__lastCalcAmount = paidAmt;
+      const opSign = isPositiveDelta ? '+' : '−';
+      const ltrFormula = fmt(prevAmt) + ' ' + opSign + ' ' + fmt(paidAmt) + ' = ' + fmt(newRem);
+      const pct = Math.max(0, Math.min(100, Math.round(pctPaid || 0)));
+
+      let cardPickerHtml = '';
+      if (showCardPicker) {
+        const activeAccs = getOrderedCards(state.accounts.filter(a => !a.archived));
+        if (activeAccs.length > 0) {
+          const optsHtml = activeAccs.map(a =>
+            '<option value="' + escapeHtml(a.name) + '"' + (a.name === selectedCard ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>'
+          ).join('');
+          cardPickerHtml =
+            '<div class="vc-card-pick-row">' +
+              '<span>کارت بانکی:</span>' +
+              '<select id="vcCardPick" class="vc-card-select">' + optsHtml + '</select>' +
+            '</div>';
+        }
+      }
+
+      const html =
+        '<div class="vc-card">' +
+          '<div class="vc-top">' +
+            '<span class="vc-badge ' + escapeHtml(badgeCls || '') + '">' + escapeHtml(badgeText) + '</span>' +
+            '<span class="vc-entity-name">' + escapeHtml(entityName) + '</span>' +
+          '</div>' +
+          '<div class="vc-delta-grid">' +
+            '<div class="vc-stat-cell"><span class="vc-stat-lbl">' + escapeHtml(prevLbl) + '</span><span class="vc-stat-num">' + fmt(prevAmt) + '</span></div>' +
+            '<div class="vc-stat-cell"><span class="vc-stat-lbl">' + escapeHtml(deltaLbl) + '</span><span class="vc-stat-num pos">' + opSign + fmt(paidAmt) + '</span></div>' +
+            '<div class="vc-stat-cell"><span class="vc-stat-lbl">' + escapeHtml(remLbl) + '</span><span class="vc-stat-num acc">' + fmt(newRem) + '</span></div>' +
+          '</div>' +
+          '<div class="vc-prog-wrap">' +
+            '<div class="vc-prog-track"><div class="vc-prog-fill" style="width:' + pct + '%;"></div></div>' +
+            '<span class="vc-prog-pct">' + toFa(pct) + '٪</span>' +
+          '</div>' +
+          '<div class="calc-formula-ltr" dir="ltr">' + escapeHtml(ltrFormula) + '</div>' +
+          cardPickerHtml +
+          (subNote ? '<div class="calc-insight-line">' + escapeHtml(subNote) + '</div>' : '') +
+          '<button type="button" class="vc-primary-btn ' + escapeHtml(ctaCls || '') + '" onclick="runVoiceQaAction(\'' + escJsAttr(ctaCode) + '\')">' + escapeHtml(ctaLabel) + '</button>' +
+        '</div>';
+      const plainAnswer = badgeText + ' (' + entityName + ')\n' + ltrFormula;
+      return { kind: 'qa', answer: plainAnswer, html, actions: [] };
+    }
+
+    // ==================== v1.0.6: محاسبات هوشمند روی قسط‌ها، کارفرماها، قرض‌ها، اشتراک‌ها و اهداف (با تطبیق فونتیک و Undo) ====================
+    function parseVoiceEntityMath(rawTxt, defCard, matchedAcc) {
+      if (!rawTxt) return null;
+      const orig = normFa(rawTxt).trim();
+      const s = _collapsePersianAmountsInExpr(orig);
+      const amtMatches = s.match(/\d+(?:\.\d+)?/g) || [];
+      const nums = amtMatches.map(Number).filter(n => Number.isFinite(n) && n > 0);
+      const payAmt = nums.length ? Math.round(nums[nums.length - 1]) : 0;
+      const useCard = matchedAcc || defCard || 'بلو';
+
+      // ---------- 1) پرداخت جزئی قسط این ماه (شامل «مابقی / بقیه قسط ...») ----------
+      const wantsRestOfBill = /(?:مابقی|بقیه|باقیمانده|باقی\s*مانده|کل\s*مانده)/.test(orig);
+      const isBillPayIntent = /(?:قسط|اقساط|وام|اجاره)/.test(orig) && (payAmt > 0 || wantsRestOfBill) && /(?:دادم|پرداخت|واریز|زدم|ریختم|کم\s*کن|کسر\s*کن|بابت|تسویه)/.test(orig)
+        && !/(?:ویرایش|تغییر|اضافه\s*کن|جدید|بساز|حذف)/.test(orig);
+      if (isBillPayIntent && typeof getLockedBills === 'function') {
+        const curM = monthKeyFromDate(todayJalali());
+        const activeBills = getLockedBills().filter(b => !billIsFinished(b) && billRemainingForMonth(b, curM) > 0);
+        if (activeBills.length) {
+          const bill = _findPhoneticEntity(orig, activeBills, b => b.title) || (activeBills.length === 1 ? activeBills[0] : null);
+          if (bill) {
+            const fullAmt = Number(bill.amount) || 0;
+            const prevRem = billRemainingForMonth(bill, curM);
+            let actualPaid = wantsRestOfBill && payAmt <= 0 ? prevRem : payAmt;
+            if (nums.length >= 2) {
+              const nonFull = nums.filter(n => Math.abs(n - fullAmt) > 100);
+              if (nonFull.length) actualPaid = Math.round(nonFull[nonFull.length - 1]);
+            }
+            if (actualPaid > 0) {
+              const newRem = Math.max(0, prevRem - actualPaid);
+              const totalPaidNow = (fullAmt - prevRem) + actualPaid;
+              const pct = fullAmt > 0 ? Math.min(100, (totalPaidNow / fullAmt) * 100) : 100;
+              const accInTitle = matchedAcc && normFa(bill.title || '').includes(normFa(matchedAcc));
+              const billCard = (!accInTitle && matchedAcc) ? matchedAcc : (bill.card || useCard);
+              return _renderPartialSettlementCard({
+                badgeText: newRem === 0 ? '✅ تسویه کامل قسط' : '💳 پرداخت جزئی قسط',
+                badgeCls: newRem === 0 ? 'emerald' : 'amber',
+                entityName: bill.title,
+                prevAmt: prevRem,
+                paidAmt: actualPaid,
+                newRem,
+                prevLbl: 'مانده این ماه',
+                deltaLbl: 'پرداختی الان',
+                remLbl: 'مانده جدید',
+                pctPaid: pct,
+                selectedCard: billCard,
+                showCardPicker: true,
+                ctaLabel: 'تایید و ثبت ' + fmt(actualPaid) + ' تومان',
+                ctaCode: 'execPartialBill:' + bill.id + ':' + actualPaid + ':' + encodeURIComponent(billCard),
+                ctaCls: newRem === 0 ? 'emerald' : ''
+              });
+            }
+          }
+        }
+      }
+
+      // ---------- 2) واریز صوتی به هدف پس‌انداز («۵۰۰ تومن به هدف سفر اضافه کن») ----------
+      const isGoalDepositIntent = /(?:هدف|پس‌انداز|پس\s*انداز)/.test(orig) && payAmt > 0 && /(?:اضافه|واریز|کنار\s*بذار|کنار\s*بزار|بریز|بذار|بزار|بزن)/.test(orig)
+        && !/(?:حذف|جدید|بساز|ویرایش)/.test(orig);
+      if (isGoalDepositIntent && typeof getGoals === 'function') {
+        const goals = getGoals().filter(g => g && g.title);
+        const goal = _findPhoneticEntity(orig, goals, g => g.title) || (goals.length === 1 ? goals[0] : null);
+        if (goal) {
+          const prevSaved = Number(goal.savedAmount) || 0;
+          const target = Number(goal.target) || 0;
+          const newSaved = prevSaved + payAmt;
+          const remAfter = Math.max(0, target - newSaved);
+          const pct = target > 0 ? Math.min(100, (newSaved / target) * 100) : 100;
+          return _renderPartialSettlementCard({
+            badgeText: remAfter === 0 ? '🎯 تکمیل هدف!' : '🎯 واریز به هدف',
+            badgeCls: 'purple',
+            entityName: goal.title,
+            prevAmt: prevSaved,
+            paidAmt: payAmt,
+            newRem: newSaved,
+            prevLbl: 'ذخیره قبلی',
+            deltaLbl: 'واریزی',
+            remLbl: 'ذخیره جدید',
+            isPositiveDelta: true,
+            pctPaid: pct,
+            subNote: remAfter > 0 ? ('مانده تا سقف هدف (' + fmtShortToman(target) + '): ' + fmt(remAfter) + ' ت') : 'به سقف هدف رسیدی 🎉',
+            ctaLabel: 'تایید و افزودن ' + fmt(payAmt) + ' تومان',
+            ctaCode: 'execGoalDeposit:' + goal.id + ':' + payAmt,
+            ctaCls: 'emerald'
+          });
+        }
+      }
+
+      // ---------- 3) دریافتی جزئی از کارفرما (با تطبیق فونتیک: «ماه بی ماساژ» -> «ماوی ماساژ») ----------
+      const isClientReceiveIntent = payAmt > 0 && /(?:واریز\s*کرد|بهم\s*داد|به\s*من\s*داد|داد|پرداخت\s*کرد|ریخت|گرفتم|دریافت\s*کردم|از\s*طلب|بابت\s*طلب|تسویه)/.test(orig)
+        && !/(?:به\s*.*\s*قرض|وام|قسط|اجاره|ویرایش|حذف|انتقال)/.test(orig);
+      if (isClientReceiveIntent && Array.isArray(state.clients) && state.clients.length) {
+        const owedClients = state.clients.filter(c => Number(c.balance) > 0);
+        const matchedClientObj = _findPhoneticEntity(orig, owedClients, c => c.name);
+        if (matchedClientObj) {
+          const prevBal = Number(matchedClientObj.balance) || 0;
+          let actualPaid = payAmt;
+          if (nums.length >= 2) {
+            const nonPrev = nums.filter(n => Math.abs(n - prevBal) > 100);
+            if (nonPrev.length) actualPaid = Math.round(nonPrev[nonPrev.length - 1]);
+          }
+          const newRem = Math.max(0, prevBal - actualPaid);
+          const pct = prevBal > 0 ? Math.min(100, (actualPaid / prevBal) * 100) : 100;
+          return _renderPartialSettlementCard({
+            badgeText: newRem === 0 ? '✅ تسویه کامل کارفرما' : '🤝 دریافتی از کارفرما',
+            badgeCls: 'emerald',
+            entityName: matchedClientObj.name,
+            prevAmt: prevBal,
+            paidAmt: actualPaid,
+            newRem,
+            prevLbl: 'طلب قبلی',
+            deltaLbl: 'واریزی',
+            remLbl: 'مانده طلب',
+            pctPaid: pct,
+            selectedCard: useCard,
+            showCardPicker: true,
+            ctaLabel: 'تایید و ثبت ' + fmt(actualPaid) + ' تومان',
+            ctaCode: 'execPartialClient:' + matchedClientObj.id + ':' + actualPaid + ':' + encodeURIComponent(useCard),
+            ctaCls: 'emerald'
+          });
+        }
+      }
+
+      // ---------- 4) تسویه جزئی قرض / بدهی / طلب شخصی ----------
+      const isDebtPartialIntent = payAmt > 0 && /(?:داد|بهم\s*داد|پس\s*داد|پس\s*دادم|پرداخت\s*کرد|پرداخت\s*کردم|واریز\s*کرد|گرفتم|کم\s*کن|از\s*بدهی|از\s*طلب|از\s*قرض)/.test(orig)
+        && !/(?:قرض\s*دادم|قرض\s*گرفتم|قسط|وام|ویرایش|حذف)/.test(orig);
+      if (isDebtPartialIntent && typeof getDebts === 'function') {
+        const openDebts = getDebts().filter(d => !d.settled && Number(d.amount) > 0);
+        if (openDebts.length) {
+          const matchedDebt = _findPhoneticEntity(orig, openDebts, d => d.person);
+          if (matchedDebt) {
+            const prevAmt = Number(matchedDebt.amount) || 0;
+            let actualPaid = payAmt;
+            if (nums.length >= 2) {
+              const nonPrev = nums.filter(n => Math.abs(n - prevAmt) > 100);
+              if (nonPrev.length) actualPaid = Math.round(nonPrev[nonPrev.length - 1]);
+            }
+            const newRem = Math.max(0, prevAmt - actualPaid);
+            const isOwedToMe = matchedDebt.type === 'owed_to_me';
+            const pct = prevAmt > 0 ? Math.min(100, (actualPaid / prevAmt) * 100) : 100;
+            const debtCard = matchedAcc || matchedDebt.card || useCard;
+            return _renderPartialSettlementCard({
+              badgeText: newRem === 0 ? '✅ تسویه کامل حساب' : (isOwedToMe ? '💰 دریافت جزئی طلب' : '💸 پرداخت جزئی بدهی'),
+              badgeCls: isOwedToMe ? 'emerald' : 'amber',
+              entityName: matchedDebt.person,
+              prevAmt,
+              paidAmt: actualPaid,
+              newRem,
+              prevLbl: isOwedToMe ? 'طلب قبلی' : 'بدهی قبلی',
+              deltaLbl: isOwedToMe ? 'دریافتی' : 'پرداختی',
+              remLbl: 'مانده جدید',
+              pctPaid: pct,
+              selectedCard: debtCard,
+              showCardPicker: true,
+              ctaLabel: 'تایید و ثبت ' + fmt(actualPaid) + ' تومان',
+              ctaCode: 'execPartialDebt:' + matchedDebt.id + ':' + actualPaid + ':' + encodeURIComponent(debtCard),
+              ctaCls: isOwedToMe ? 'emerald' : ''
+            });
+          }
+        }
+      }
+
+      // ---------- 5) محاسبات جمع و تفریق روی قسط‌ها، اشتراک‌ها، اهداف، طلب‌ها و بدهی‌ها ----------
+      const isSummaryQuery = /(?:جمع|مجموع|کل|چقدر|چقد|چند|تفاوت|اختلاف|چقدر\s*مونده|باقی\s*مانده|باقیمانده|در\s*سال|سالانه|مانده)/.test(orig);
+      if (isSummaryQuery) {
+        const curM = monthKeyFromDate(todayJalali());
+        const wantsBills = /(?:قسط|اقساط|وام)/.test(orig);
+        const wantsSubs = /(?:اشتراک|سرویس)/.test(orig);
+        const wantsGoals = /(?:هدف|اهداف)/.test(orig);
+        const wantsReceivables = /(?:طلب|طلبکار|کارفرما)/.test(orig);
+        const wantsDebts = /(?:بدهی|بدهکار|قرض)/.test(orig);
+
+        // 5a) مانده اهداف پس‌انداز («چقدر مونده تا هدف سفر؟» / «جمع اهدافم چقدره؟»)
+        if (wantsGoals && typeof getGoals === 'function') {
+          const goals = getGoals().filter(g => g && Number(g.target) > 0);
+          const specificGoal = _findPhoneticEntity(orig, goals, g => g.title);
+          if (specificGoal) {
+            const target = Number(specificGoal.target) || 0;
+            const saved = Number(specificGoal.savedAmount) || 0;
+            const rem = Math.max(0, target - saved);
+            const pct = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
+            window.__lastCalcAmount = rem;
+            const ltr = fmt(target) + ' − ' + fmt(saved) + ' = ' + fmt(rem);
+            const html =
+              '<div class="vc-card">' +
+                '<div class="vc-top"><span class="vc-badge purple">🎯 مانده هدف</span><span class="vc-entity-name">' + escapeHtml(specificGoal.title) + '</span></div>' +
+                '<div class="vc-delta-grid">' +
+                  '<div class="vc-stat-cell"><span class="vc-stat-lbl">سقف هدف</span><span class="vc-stat-num">' + fmt(target) + '</span></div>' +
+                  '<div class="vc-stat-cell"><span class="vc-stat-lbl">ذخیره‌شده</span><span class="vc-stat-num pos">' + fmt(saved) + '</span></div>' +
+                  '<div class="vc-stat-cell"><span class="vc-stat-lbl">مانده</span><span class="vc-stat-num acc">' + fmt(rem) + '</span></div>' +
+                '</div>' +
+                '<div class="vc-prog-wrap"><div class="vc-prog-track"><div class="vc-prog-fill" style="width:' + pct + '%;"></div></div><span class="vc-prog-pct">' + toFa(pct) + '٪</span></div>' +
+                '<div class="calc-formula-ltr" dir="ltr">' + escapeHtml(ltr) + '</div>' +
+              '</div>';
+            return { kind: 'qa', answer: 'مانده تا هدف «' + specificGoal.title + '»: ' + fmt(rem) + ' تومان', html, actions: [{ label: 'صفحه اهداف', code: 'openPlan' }, { label: 'کپی', code: 'copyAmt:' + rem }] };
+          }
+          const totTarget = goals.reduce((s, g) => s + (Number(g.target) || 0), 0);
+          const totSaved = goals.reduce((s, g) => s + (Number(g.savedAmount) || 0), 0);
+          const totRem = Math.max(0, totTarget - totSaved);
+          window.__lastCalcAmount = totRem;
+          const ltr = fmt(totTarget) + ' − ' + fmt(totSaved) + ' = ' + fmt(totRem);
+          const html =
+            '<div class="vc-card">' +
+              '<div class="vc-top"><span class="vc-badge purple">🎯 جمع کل اهداف</span><div class="vc-hero-val">' + fmt(totRem) + '<span class="vc-unit">تومان مانده</span></div></div>' +
+              '<div class="calc-formula-ltr" dir="ltr">' + escapeHtml(ltr) + '</div>' +
+              '<div class="calc-insight-line">ذخیره‌شده: ' + fmt(totSaved) + ' ت از ' + fmt(totTarget) + ' ت (' + toFa(goals.length) + ' هدف)</div>' +
+            '</div>';
+          return { kind: 'qa', answer: 'مانده کل اهداف: ' + fmt(totRem) + ' تومان', html, actions: [{ label: 'صفحه اهداف', code: 'openPlan' }, { label: 'کپی', code: 'copyAmt:' + totRem }] };
+        }
+
+        // 5b) جمع قسط‌ها + اشتراک‌ها
+        if (wantsBills || wantsSubs) {
+          const activeBills = typeof getLockedBills === 'function' ? getLockedBills().filter(b => !billIsFinished(b)) : [];
+          const billsRem = activeBills.reduce((s, b) => s + billRemainingForMonth(b, curM), 0);
+          const subsTot = typeof getSubsTotalsToman === 'function' ? (getSubsTotalsToman().monthly || 0) : 0;
+
+          if (wantsBills && wantsSubs) {
+            const sumAll = billsRem + subsTot;
+            window.__lastCalcAmount = sumAll;
+            const ltr = fmt(billsRem) + ' + ' + fmt(subsTot) + ' = ' + fmt(sumAll);
+            const html =
+              '<div class="vc-card">' +
+                '<div class="vc-top"><span class="vc-badge purple">📊 جمع قسط و اشتراک</span><div class="vc-hero-val">' + fmt(sumAll) + '<span class="vc-unit">تومان</span></div></div>' +
+                '<div class="vc-sub-list">' +
+                  '<div class="vc-sub-row"><span>مانده اقساط این ماه (' + toFa(activeBills.length) + ')</span><span class="vc-sub-val">' + fmt(billsRem) + ' ت</span></div>' +
+                  '<div class="vc-sub-row"><span>اشتراک‌های فعال ماهانه</span><span class="vc-sub-val">' + fmt(subsTot) + ' ت</span></div>' +
+                '</div>' +
+                '<div class="calc-formula-ltr" dir="ltr">' + escapeHtml(ltr) + '</div>' +
+                '<div class="calc-insight-line">جمع سالانه اشتراک‌ها: ' + fmt(subsTot * 12) + ' ت</div>' +
+              '</div>';
+            return { kind: 'qa', answer: 'جمع قسط‌ها و اشتراک‌ها: ' + fmt(sumAll) + ' تومان', html, actions: [{ label: 'مشاهده اقساط', code: 'openPlan' }, { label: 'اشتراک‌ها', code: 'openSubs' }, { label: 'کپی', code: 'copyAmt:' + sumAll }] };
+          }
+          if (wantsBills && !wantsSubs) {
+            window.__lastCalcAmount = billsRem;
+            const unpaidList = activeBills.filter(b => billRemainingForMonth(b, curM) > 0);
+            const rowsHtml = unpaidList.slice(0, 4).map(b =>
+              '<div class="vc-sub-row"><span>' + escapeHtml(b.title || 'قسط') + '</span><span class="vc-sub-val">' + fmt(billRemainingForMonth(b, curM)) + ' ت</span></div>'
+            ).join('');
+            const html =
+              '<div class="vc-card">' +
+                '<div class="vc-top"><span class="vc-badge amber">💳 مانده اقساط این ماه</span><div class="vc-hero-val">' + fmt(billsRem) + '<span class="vc-unit">تومان</span></div></div>' +
+                (rowsHtml ? '<div class="vc-sub-list">' + rowsHtml + '</div>' : '<div class="calc-insight-line">همه اقساط این ماه تسویه شده 🎉</div>') +
+              '</div>';
+            return { kind: 'qa', answer: 'مانده اقساط این ماه: ' + fmt(billsRem) + ' تومان', html, actions: [{ label: 'صفحه اقساط', code: 'openPlan' }, { label: 'کپی', code: 'copyAmt:' + billsRem }] };
+          }
+          if (wantsSubs && !wantsBills) {
+            const annual = subsTot * 12;
+            const showAnnual = /(?:سال|سالانه|۱۲\s*ماه)/.test(orig);
+            const heroV = showAnnual ? annual : subsTot;
+            window.__lastCalcAmount = heroV;
+            const ltr = fmt(subsTot) + ' × ۱۲ = ' + fmt(annual);
+            const html =
+              '<div class="vc-card">' +
+                '<div class="vc-top"><span class="vc-badge purple">🔁 ' + (showAnnual ? 'اشتراک سالانه' : 'اشتراک ماهانه') + '</span><div class="vc-hero-val">' + fmt(heroV) + '<span class="vc-unit">تومان</span></div></div>' +
+                '<div class="calc-formula-ltr" dir="ltr">' + escapeHtml(ltr) + '</div>' +
+                '<div class="calc-insight-line">ماهانه ' + fmt(subsTot) + ' ت • سالانه ' + fmt(annual) + ' ت</div>' +
+              '</div>';
+            return { kind: 'qa', answer: 'جمع اشتراک‌ها: ' + fmt(heroV) + ' تومان', html, actions: [{ label: 'مشاهده اشتراک‌ها', code: 'openSubs' }, { label: 'کپی', code: 'copyAmt:' + heroV }] };
+          }
+        }
+
+        // 5c) جمع طلب‌ها و بدهی‌ها و تفاوت خالص
+        if (wantsReceivables || wantsDebts) {
+          const clientOwed = (state.clients || []).filter(c => Number(c.balance) > 0).reduce((s, c) => s + Number(c.balance), 0);
+          const openDebts = typeof getDebts === 'function' ? getDebts().filter(d => !d.settled) : [];
+          const personalOwedToMe = openDebts.filter(d => d.type === 'owed_to_me').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+          const personalOwedByMe = openDebts.filter(d => d.type === 'owed_by_me').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+          const totalRec = clientOwed + personalOwedToMe;
+          const net = totalRec - personalOwedByMe;
+
+          const isNet = (wantsReceivables && wantsDebts) || /(?:تفاوت|اختلاف|خالص)/.test(orig);
+          const heroV = isNet ? net : (wantsReceivables ? totalRec : personalOwedByMe);
+          window.__lastCalcAmount = Math.abs(heroV);
+          const ltr = fmt(totalRec) + ' − ' + fmt(personalOwedByMe) + ' = ' + (net < 0 ? '−' : '') + fmt(Math.abs(net));
+          const html =
+            '<div class="vc-card">' +
+              '<div class="vc-top"><span class="vc-badge ' + (heroV >= 0 ? 'emerald' : 'amber') + '">⚖️ ' + (isNet ? 'خالص طلب و بدهی' : (wantsReceivables ? 'جمع کل طلب‌ها' : 'جمع کل بدهی‌ها')) + '</span><div class="vc-hero-val">' + (heroV < 0 ? '−' : '') + fmt(Math.abs(heroV)) + '<span class="vc-unit">تومان</span></div></div>' +
+              '<div class="vc-delta-grid">' +
+                '<div class="vc-stat-cell"><span class="vc-stat-lbl">طلب کارفرما</span><span class="vc-stat-num pos">' + fmt(clientOwed) + '</span></div>' +
+                '<div class="vc-stat-cell"><span class="vc-stat-lbl">طلب شخصی</span><span class="vc-stat-num pos">' + fmt(personalOwedToMe) + '</span></div>' +
+                '<div class="vc-stat-cell"><span class="vc-stat-lbl">بدهی‌ها</span><span class="vc-stat-num neg">' + fmt(personalOwedByMe) + '</span></div>' +
+              '</div>' +
+              (isNet ? '<div class="calc-formula-ltr" dir="ltr">' + escapeHtml(ltr) + '</div>' : '') +
+            '</div>';
+          return { kind: 'qa', answer: 'خالص طلب و بدهی: ' + fmt(Math.abs(heroV)) + ' تومان', html, actions: [{ label: 'کارفرماها', code: 'openClients' }, { label: 'کپی', code: 'copyAmt:' + Math.abs(heroV) }] };
+        }
+      }
+
+      return null;
     }
 
     function parseVoiceCalculator(rawTxt) {
-      if (!rawTxt) return null;
+      if (!rawTxt || window.__inCalcFollowup) return null;
       const orig = normFa(rawTxt).trim();
       const s0 = _persianWordsToDigits(orig);
 
-      // Guard: skip Jalali dates (1405/09/23) and 16-digit card numbers (6219-8619-1234-5678)
+      // Guard: skip Jalali dates and 16-digit card numbers
       if (/^\s*1[34]\d{2}[\/\-.]\d{1,2}[\/\-.]\d{1,2}\s*$/.test(s0)) return null;
       if (/\b\d{4}[\s-]\d{4}[\s-]\d{4}[\s-]\d{4}\b/.test(s0)) return null;
 
-      // 0) Follow-up direct execution on last calculated amount («همین رو خرج بزن», «اینو درآمد ثبت کن»)
-      if (window.__lastCalcAmount > 0 && /(?:همین|این\s*مبلغ|اینو|نتیجه|مبلغ\s*قبلی)/.test(s0)) {
+      // 0) Follow-up execution on last calculated amount («همین رو خرج کافه از بلو بزن», «اینو قرض به علی بزن», «همین رو خرج بزن»)
+      const hasLastRef = window.__lastCalcAmount > 0 && /(?:همین|این\s*مبلغ|اینو|نتیجه|مبلغ\s*قبلی)/.test(s0);
+      if (hasLastRef) {
         const lastA = window.__lastCalcAmount;
-        const isMathFollow = /(?:درصد|تقسیم|ضرب|به\s*علاوه|بعلاوه|منهای|منها|تخفیف|مالیات|[+\-*/×÷%])/.test(s0);
+        const isMathFollow = /(?:درصد|تقسیم|ضرب|به\s*علاوه|بعلاوه|به\s*اضافه|منهای|منها|تخفیف|مالیات|[+\-*/×÷%])/.test(s0);
         if (!isMathFollow) {
+          // Check if user gave rich details (category, card, client, person, date, etc.) -> delegate to full voice parser!
+          const stripped = s0
+            .replace(/(?:همین\s*رو|همینو|همین|این\s*مبلغ\s*رو|این\s*مبلغ|اینو|نتیجه\s*رو|نتیجه|مبلغ\s*قبلی\s*رو|مبلغ\s*قبلی)/g, '')
+            .replace(/(?:ثبت\s*کن|بزن|بذار|بزار|اضافه\s*کن|انجام\s*بده|کن|رو|را|به\s*عنوان|خرج|هزینه|خرید|پرداخت|درآمد|واریز|دریافت|انتقال|بده|کارت\s*به\s*کارت|قسط|یادآور|یادآوری|قرض|دنگ|بدهی|طلب)/g, '')
+            .replace(/\s+/g, ' ').trim();
+
+          if (stripped.length >= 2) {
+            const expanded = orig.replace(/(?:همین\s*رو|همینو|همین|این\s*مبلغ\s*رو|این\s*مبلغ|اینو|نتیجه\s*رو|نتیجه|مبلغ\s*قبلی\s*رو|مبلغ\s*قبلی)/g, String(lastA) + ' تومان ');
+            window.__inCalcFollowup = true;
+            try {
+              const delegated = parseSingleVoiceClause(expanded);
+              if (delegated) return delegated;
+            } finally {
+              window.__inCalcFollowup = false;
+            }
+          }
+
+          // Short generic follow-up -> open exact prefilled sheet
           if (/(?:خرج|هزینه|خرید|پرداخت)/.test(s0)) {
             setTimeout(() => runVoiceQaAction('calcTx:expense:' + lastA), 60);
-            return { kind: 'qa', answer: 'فرم ثبت هزینه با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
+            return { kind: 'qa', answer: 'فرم هزینه با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
           }
           if (/(?:درآمد|واریز|دریافت)/.test(s0)) {
             setTimeout(() => runVoiceQaAction('calcTx:income:' + lastA), 60);
-            return { kind: 'qa', answer: 'فرم ثبت درآمد با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
+            return { kind: 'qa', answer: 'فرم درآمد با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
           }
           if (/(?:انتقال|کارت\s*به\s*کارت)/.test(s0)) {
             setTimeout(() => runVoiceQaAction('calcTransfer:' + lastA), 60);
-            return { kind: 'qa', answer: 'فرم انتقال بین کارت‌ها با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
+            return { kind: 'qa', answer: 'فرم انتقال با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
           }
           if (/(?:قسط|یادآور|یادآوری)/.test(s0)) {
             setTimeout(() => runVoiceQaAction('calcReminder:' + lastA), 60);
@@ -8604,17 +9269,12 @@
         }
       }
 
-      // Check if this is a calculator / math / what-if query
-      const hasMathOp = /[+*×÷/%]|\d\s*-\s*\d|(?:به\s*علاوه|بعلاوه|به\s*اضافه|منهای|منها|ضربدر|ضرب\s*در|تقسیم\s*بر|تقسیم\s*به|قسمت\s*بر|درصد|تخفیف|مالیات|ارزش\s*افزوده|نفری\s*چقدر|بین\s*\d+\s*نفر|\d+\s*تا\s*\d+)/.test(s0);
-      const hasWhatIf = /(?:اگه|اگر|با\s*کسر).*(?:خرج\s*کنم|بدم|کم\s*کنم).*(?:چقدر|چند|میمونه|می‌مونه|باقی)/.test(s0)
+      // Detect math / calculator / what-if intent
+      const hasStrongMathOp = /[+*×÷/%]|\d\s*[−-]\s*\d|(?:به\s*علاوه|بعلاوه|به\s*اضافه|با\s*اضافه|جمع\s*کن\s*با|جمع\s*با|منهای|منها|کم\s*کن\s*از|کسر\s*کن\s*از|ازش\s*کم\s*کن|ضربدر|ضرب\s*در|ضرب\s*کن\s*در|تقسیم\s*بر|تقسیم\s*به|تقسیم\s*کن\s*بر|قسمت\s*بر|درصد|بین\s*\d+\s*نفر|\d+\s*تا\s*\d+)/.test(s0);
+      const hasWhatIf = /(?:اگه|اگر|با\s*کسر).*(?:خرج\s*کنم|بدم|کم\s*کنم|بخرم).*(?:چقدر|چند|میمونه|می‌مونه|باقی)/.test(s0)
         || /(?:نصف|یک\s*سوم|یک\s*چهارم|دوبرابر|دو\s*برابر|سه\s*برابر).*(?:موجودیم|قابل\s*خرجم|مانده\s*امروز|همین|نتیجه)/.test(s0);
-      const hasCalcTrigger = /(?:حساب\s*کن|محاسبه\s*کن|ماشین\s*حساب|چقدر\s*میشه|چقد\s*میشه|چند\s*میشه|میشه\s*چقدر|میشه\s*چند)/.test(s0);
 
-      if (!hasMathOp && !hasWhatIf) return null;
-      // Avoid hijacking normal transactions that only mention "تخفیف" without a % or math question
-      if (!hasCalcTrigger && !hasWhatIf && !/[+*×÷/%]|(?:به\s*علاوه|بعلاوه|منهای|منها|ضربدر|ضرب\s*در|تقسیم\s*بر|تقسیم\s*به|درصد|بین\s*\d+\s*نفر|\d+\s*تا\s*\d+)/.test(s0)) {
-        return null;
-      }
+      if (!hasStrongMathOp && !hasWhatIf) return null;
 
       const totalBal = typeof getActiveTotalBalance === 'function' ? getActiveTotalBalance() : 0;
       const totalLocked = typeof getTotalLockedThisMonth === 'function' ? getTotalLockedThisMonth() : 0;
@@ -8627,12 +9287,8 @@
         if (Number.isFinite(subAmt) && subAmt > 0) {
           const base = /موجودیم|کل\s*موجودی/.test(s0) ? totalBal : spendable;
           const rem = base - subAmt;
-          const lbl = /موجودیم|کل\s*موجودی/.test(s0) ? 'موجودی کل' : 'موجودی قابل خرج';
-          return _buildVoiceCalcAnalysis(
-            rem,
-            fmt(base) + ' − ' + fmt(subAmt) + ' = ' + (rem < 0 ? '−' : '') + fmt(Math.abs(rem)) + ' تومان',
-            'پس از کسر ' + fmt(subAmt) + ' تومان از ' + lbl + '، این مبلغ باقی می‌ماند.'
-          );
+          const lbl = /موجودیم|کل\s*موجودی/.test(s0) ? 'موجودی کل' : 'قابل خرج';
+          return _buildVoiceCalcAnalysis(rem, _formatLtrFormula(base + ' - ' + subAmt, rem), 'مانده ' + lbl);
         }
       }
 
@@ -8645,59 +9301,50 @@
         const base = _parseVoiceCalcNumberToken(fracM[2]);
         if (Number.isFinite(base) && base > 0) {
           const res = base * mult;
-          return _buildVoiceCalcAnalysis(res, fracM[1] + ' × ' + fmt(base) + ' = ' + fmt(Math.round(res)) + ' تومان', '');
+          const divLbl = mult < 1 ? (base + ' / ' + Math.round(1/mult)) : (base + ' * ' + mult);
+          return _buildVoiceCalcAnalysis(res, _formatLtrFormula(divLbl, res), '');
         }
       }
 
-      // Clean filler words for expression parsing
+      // Clean filler words
       let clean = s0
-        .replace(/(?:لطفاً|لطفا|برام|بگو|حساب\s*کن|محاسبه\s*کن|ماشین\s*حساب|چقدر\s*میشه|چقد\s*میشه|چند\s*میشه|میشه\s*چقدر|میشه\s*چند|میشه|میشود|بشه|کن|بزن|\?|؟)/g, ' ')
+        .replace(/(?:لطفاً|لطفا|برام|بگو|حساب\s*کن|محاسبه\s*کن|ماشین\s*حساب|چقدر\s*میشه|چقد\s*میشه|چند\s*میشه|میشه\s*چقدر|میشه\s*چند|چقدره|چنده|چقدر\s*است|چند\s*است|چقدر|چقد|میشه|میشود|بشه|بکن|کن|بزن|کلا|جمعاً|کلش|تقریبا|تقریباً|دیگه|\?|؟)/g, ' ')
         .replace(/\s+/g, ' ').trim();
 
-      // Prepend last calculated amount for chained follow-up ("تقسیم بر ۲", "ضربدر ۳", "۲۰ درصدش", "به علاوه ۵۰۰ هزار")
+      // Prepend last calculated amount for chained math ("تقسیم بر ۲", "ضربدر ۳", "۲۰ درصدش", "به علاوه ۵۰۰ هزار")
       if (window.__lastCalcAmount > 0) {
-        if (/^(?:تقسیم\s*بر|تقسیم\s*به|ضربدر|ضرب\s*در|به\s*علاوه|بعلاوه|به\s*اضافه|منهای|منها|[+\-*/×÷])/.test(clean)) {
+        if (/^(?:تقسیم\s*بر|تقسیم\s*به|ضربدر|ضرب\s*در|به\s*علاوه|بعلاوه|به\s*اضافه|منهای|منها|[+\-−*/×÷])/.test(clean)) {
           clean = String(window.__lastCalcAmount) + ' ' + clean;
         } else if (/^(\d+(?:\.\d+)?)\s*(?:درصدش|%\s*ش)/.test(clean)) {
           clean = clean.replace(/(?:درصدش|%\s*ش)/, ' درصد ' + String(window.__lastCalcAmount));
         }
       }
 
-      // 3) Split per-person: "۵ میلیون بین ۴ نفر" / "دنگ ۲ میلیون بین ۳ نفر" / "۲ میلیون تقسیم بر ۴ نفر"
+      // 3) Split per-person: "۵ میلیون بین ۴ نفر" / "دنگ ۳ میلیون و ۲۰۰ بین ۴ نفر"
       const splitM = clean.match(/(?:دنگ\s*)?(.+?)\s*(?:بین|تقسیم\s*بر|تقسیم\s*به|÷|\/)\s*(\d+(?:\.\d+)?)\s*نفر/);
       if (splitM) {
         const tot = _parseVoiceCalcNumberToken(splitM[1]);
         const ppl = parseFloat(splitM[2]);
         if (Number.isFinite(tot) && tot > 0 && Number.isFinite(ppl) && ppl > 0) {
           const each = tot / ppl;
-          return _buildVoiceCalcAnalysis(
-            each,
-            fmt(Math.round(tot)) + ' ÷ ' + toFa(ppl) + ' نفر = ' + fmt(Math.round(each)) + ' تومان',
-            '👥 سهم هر نفر از ' + fmt(Math.round(tot)) + ' تومان برای ' + toFa(ppl) + ' نفر'
-          );
+          return _buildVoiceCalcAnalysis(each, _formatLtrFormula(Math.round(tot) + ' / ' + ppl, each), 'سهم هر نفر از ' + toFa(ppl) + ' نفر');
         }
       }
 
-      // 4) Percentage discount / tax / plain percentage
-      // 4a) "P درصد تخفیف روی X" OR "X با P درصد تخفیف" OR "X منهای P درصد"
+      // 4) Percentages: discount / tax / plain %
       let discP = NaN, discBase = NaN;
       let dm = clean.match(/(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*تخفیف\s*(?:روی|از|برای)?\s*(.+)/);
       if (dm) { discP = parseFloat(dm[1]); discBase = _parseVoiceCalcNumberToken(dm[2]); }
       if (!Number.isFinite(discBase)) {
-        dm = clean.match(/(.+?)\s*(?:با|منهای|منها|-)\s*(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*(?:تخفیف)?$/);
-        if (dm && /(?:تخفیف|منهای|منها|-)/.test(clean)) { discBase = _parseVoiceCalcNumberToken(dm[1]); discP = parseFloat(dm[2]); }
+        dm = clean.match(/(.+?)\s*(?:با|منهای|منها|−|-)\s*(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*(?:تخفیف)?$/);
+        if (dm && /(?:تخفیف|منهای|منها|−|-)/.test(clean)) { discBase = _parseVoiceCalcNumberToken(dm[1]); discP = parseFloat(dm[2]); }
       }
       if (Number.isFinite(discP) && Number.isFinite(discBase) && discBase > 0) {
         const diff = discBase * (discP / 100);
         const finalV = discBase - diff;
-        return _buildVoiceCalcAnalysis(
-          finalV,
-          fmt(Math.round(discBase)) + ' − ' + toFa(discP) + '٪ = ' + fmt(Math.round(finalV)) + ' تومان',
-          '🏷️ مقدار تخفیف (' + toFa(discP) + '٪): ' + fmt(Math.round(diff)) + ' تومان'
-        );
+        return _buildVoiceCalcAnalysis(finalV, _formatLtrFormula(Math.round(discBase) + ' - ' + Math.round(diff), finalV), 'تخفیف ' + toFa(discP) + '٪: ' + fmt(Math.round(diff)) + ' ت');
       }
 
-      // 4b) "X با P درصد مالیات / ارزش افزوده / سود" OR "X به علاوه P درصد"
       let taxP = NaN, taxBase = NaN;
       let tm = clean.match(/(.+?)\s*(?:با|به\s*علاوه|بعلاوه|به\s*اضافه|\+)\s*(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*(?:مالیات|ارزش\s*افزوده|سود|کارمزد)?$/);
       if (tm) { taxBase = _parseVoiceCalcNumberToken(tm[1]); taxP = parseFloat(tm[2]); }
@@ -8708,68 +9355,54 @@
       if (Number.isFinite(taxP) && Number.isFinite(taxBase) && taxBase > 0) {
         const add = taxBase * (taxP / 100);
         const finalV = taxBase + add;
-        return _buildVoiceCalcAnalysis(
-          finalV,
-          fmt(Math.round(taxBase)) + ' + ' + toFa(taxP) + '٪ = ' + fmt(Math.round(finalV)) + ' تومان',
-          '➕ مبلغ افزوده‌شده (' + toFa(taxP) + '٪): ' + fmt(Math.round(add)) + ' تومان'
-        );
+        return _buildVoiceCalcAnalysis(finalV, _formatLtrFormula(Math.round(taxBase) + ' + ' + Math.round(add), finalV), 'افزوده ' + toFa(taxP) + '٪: ' + fmt(Math.round(add)) + ' ت');
       }
 
-      // 4c) Plain percentage: "P درصد از X" / "P درصد X"
       const pm = clean.match(/(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*(?:از|روی)?\s*(.+)/);
       if (pm) {
         const pVal = parseFloat(pm[1]);
         const base = _parseVoiceCalcNumberToken(pm[2]);
         if (Number.isFinite(pVal) && Number.isFinite(base) && base > 0) {
           const res = base * (pVal / 100);
-          return _buildVoiceCalcAnalysis(
-            res,
-            toFa(pVal) + '٪ × ' + fmt(Math.round(base)) + ' = ' + fmt(Math.round(res)) + ' تومان',
-            'باقی‌مانده (' + toFa(100 - pVal) + '٪): ' + fmt(Math.round(base - res)) + ' تومان'
-          );
+          return _buildVoiceCalcAnalysis(res, fmt(Math.round(base)) + ' × ' + toFa(pVal) + '٪ = ' + fmt(Math.round(res)), 'مانده (' + toFa(100 - pVal) + '٪): ' + fmt(Math.round(base - res)) + ' ت');
         }
       }
 
-      // 5) General arithmetic expression (supports Persian multipliers, "۳ تا ۲۵۰ هزار + ۱۵۰ تومن", etc.)
+      // 5) General arithmetic expression with full Persian compound-amount collapsing!
+      // Step 5a: Substitute live balance variables
       let expr = clean
-        .replace(/[،,٬_]/g, '')
         .replace(/موجودیم|کل\s*موجودی|موجودی\s*کل/g, String(totalBal))
         .replace(/قابل\s*خرجم|موجودی\s*قابل\s*خرج/g, String(spendable))
-        .replace(/(?:همین|نتیجه)/g, window.__lastCalcAmount > 0 ? String(window.__lastCalcAmount) : '')
-        // "N تا M" -> "N * M"
+        .replace(/(?:همین|نتیجه)/g, window.__lastCalcAmount > 0 ? String(window.__lastCalcAmount) : '');
+
+      // Step 5b: Collapse ALL compound Persian monetary amounts ("سه میلیون و چهارصد و پنجاه هزار", "دو میلیون و دویست", "۲۵۰ تومن")
+      expr = _collapsePersianAmountsInExpr(expr);
+
+      // Step 5c: Replace spoken operators & "N تا M"
+      expr = expr
         .replace(/(\d+(?:\.\d+)?)\s*تا\s*(\d)/g, '$1 * $2')
-        // Compound "X میلیون و Y هزار" -> "(X*1000000 + Y*1000)"
-        .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)\s*و\s*(\d+(?:\.\d+)?)\s*هزار/g, '($1*1000000+$2*1000)')
-        .replace(/(\d+(?:\.\d+)?)\s*میلیارد/g, '($1*1000000000)')
-        .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)/g, '($1*1000000)')
-        .replace(/(\d+(?:\.\d+)?)\s*هزار/g, '($1*1000)')
-        // Spoken math operators
-        .replace(/(?:به\s*علاوه|بعلاوه|به\s*اضافه|جمع\s*با|جمع\s*کن\s*با)/g, '+')
-        .replace(/(?:منهای|منها|کم\s*کن\s*از|کسر\s*کن\s*از)/g, '-')
+        .replace(/(?:به\s*علاوه|بعلاوه|به\s*اضافه|با\s*اضافه|جمع\s*کن\s*با|جمع\s*با)/g, '+')
+        .replace(/(?:منهای|منها|کم\s*کن\s*از|کسر\s*کن\s*از|ازش\s*کم\s*کن|−)/g, '-')
         .replace(/(?:ضربدر|ضرب\s*در|ضرب\s*کن\s*در|برابر|×)/g, '*')
         .replace(/(?:تقسیم\s*بر|تقسیم\s*به|تقسیم\s*کن\s*بر|قسمت\s*بر|÷)/g, '/')
-        .replace(/(?:تومان|تومن|ریال|عدد|دونه|دانه|ماه|روز|نفر|تایی)/g, ' ')
+        .replace(/(?:تومان|تومن|تون|تومنی|ریال|عدد|دونه|دانه|ماه|روز|نفر|تایی|از|رو|را)/g, ' ')
         .replace(/\s+/g, ' ').trim();
 
-      // Must contain at least one binary math operator and only valid math characters
-      if (!/[+\-*/]/.test(expr)) return null;
-      if (!/^[\d.+\-*/()\s]+$/.test(expr)) return null;
+      if (/[+\-*/]/.test(expr) && /^[\d.+\-*/()\s]+$/.test(expr)) {
+        const val = _safeEvalMathExpr(expr);
+        if (Number.isFinite(val)) {
+          return _buildVoiceCalcAnalysis(val, _formatLtrFormula(expr, val), '');
+        }
+      }
 
-      const val = _safeEvalMathExpr(expr);
-      if (!Number.isFinite(val)) return null;
-
-      // Pretty formula for display
-      const prettyFormula = expr
-        .replace(/\((\d+(?:\.\d+)?)\*1000000000\)/g, (_, n) => toFa(n) + ' میلیارد')
-        .replace(/\((\d+(?:\.\d+)?)\*1000000\)/g, (_, n) => toFa(n) + ' میلیون')
-        .replace(/\((\d+(?:\.\d+)?)\*1000\)/g, (_, n) => toFa(n) + ' هزار')
-        .replace(/\*/g, ' × ')
-        .replace(/\//g, ' ÷ ')
-        .replace(/\+/g, ' + ')
-        .replace(/-/g, ' − ')
-        .replace(/\s+/g, ' ').trim();
-
-      return _buildVoiceCalcAnalysis(val, toFa(prettyFormula) + ' = ' + (val < 0 ? '−' : '') + fmt(Math.round(Math.abs(val))) + ' تومان', '');
+      // Guard: if user explicitly spoke a math operator (منهای / به علاوه / ضربدر / تقسیم بر), NEVER fall through and log a bogus expense!
+      if (/(?:منهای|منها|به\s*علاوه|بعلاوه|ضربدر|ضرب\s*در|تقسیم\s*بر|تقسیم\s*به|[+×÷])/.test(s0)) {
+        return {
+          kind: 'qa',
+          answer: 'عبارت ریاضی کامل نبود؛ مثلاً بگو «۳ میلیون و ۴۵۰ منهای ۲ میلیون و ۲۰۰» یا «۳ تا ۲۵۰ تومن».'
+        };
+      }
+      return null;
     }
 
     function parseSingleVoiceClause(rawClause) {
@@ -8795,10 +9428,14 @@
       const defCard = matchedAcc || accList[0] || 'بلو';
 
 
-      // -۳.۹۸) v1.0.3: ماشین حساب هوشمند و تحلیلگر مالی صوتی
+      // -۳.۹۸) v1.0.5: محاسبات هوشمند روی قسط‌ها، کارفرماها، قرض‌ها، اشتراک‌ها + ماشین حساب صوتی
       if (typeof parseVoiceCalculator === 'function') {
         const _vc = parseVoiceCalculator(rawClause);
         if (_vc) return _vc;
+      }
+      if (typeof parseVoiceEntityMath === 'function') {
+        const _vem = parseVoiceEntityMath(rawClause, defCard, matchedAcc);
+        if (_vem) return _vem;
       }
 
       // -۳.۹۵) v64: ویرایش عمومی صوتی (قسط، اشتراک، کار، یادآور، تراکنش)
@@ -9797,7 +10434,7 @@
       const qaItem = results.find(r => r.kind === 'qa');
       if (qaItem) {
         if (qaBox) {
-          const ansHtml = '<div style="white-space:pre-line;line-height:1.75;text-align:right;">' + escapeHtml(qaItem.answer) + '</div>';
+          const ansHtml = qaItem.html ? qaItem.html : ('<div style="white-space:pre-line;line-height:1.75;text-align:right;">' + escapeHtml(qaItem.answer) + '</div>');
           const actsHtml = (qaItem.actions && qaItem.actions.length)
             ? '<div class="qa-actions-row">' + qaItem.actions.map(a =>
                 '<button type="button" class="qa-act-chip" onclick="runVoiceQaAction(\'' + escJsAttr(a.code) + '\')">' + escapeHtml(a.label) + '</button>'
@@ -10495,9 +11132,21 @@
       if (info.daysLeft === 0) return 'سررسید امروز';
       return toFa(info.daysLeft) + ' روز تا ' + toFa(info.dueDate);
     }
+    function billPaidPartialForMonth(b, ym) {
+      if (!b || !ym) return 0;
+      if (isBillPaid(b, ym)) return Number(b.amount) || 0;
+      const pMap = b.partialPaid && typeof b.partialPaid === 'object' ? b.partialPaid : {};
+      return Math.max(0, Math.min(Number(b.amount) || 0, Number(pMap[ym]) || 0));
+    }
+    function billRemainingForMonth(b, ym) {
+      const full = Number(b && b.amount) || 0;
+      return Math.max(0, full - billPaidPartialForMonth(b, ym));
+    }
     function billLockedAmount(b) {
       if (b.locked === false || !isCardActiveName(b.card)) return 0;
-      return (Number(b.amount) || 0) * billUnpaidMonths(b).length;
+      const unpaid = billUnpaidMonths(b);
+      if (!unpaid.length) return 0;
+      return unpaid.reduce((s, ym) => s + billRemainingForMonth(b, ym), 0);
     }
     function getActiveLockedBills() {
       return getLockedBills().filter(b => b.locked !== false && billUnpaidMonths(b).length > 0);
