@@ -1059,7 +1059,7 @@
       document.body.classList.remove('light', 'amoled', 'navy');
       if (m !== 'dark') document.body.classList.add(m);
       try { localStorage.setItem('cutkif_theme', m); } catch (e) {}
-      const bgCol = m === 'amoled' ? '#000000' : (m === 'light' ? '#F6F6F4' : (m === 'navy' ? '#0B1430' : '#0A0C11'));
+      const bgCol = m === 'amoled' ? '#000000' : (m === 'light' ? '#F6F6F4' : (m === 'navy' ? '#0C121C' : '#0A0C11'));
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', bgCol);
       document.documentElement.setAttribute('data-theme', m);
@@ -1122,27 +1122,175 @@
         x = Math.round(btnRect.left - navRect.left);
         w = Math.round(btnRect.width);
       }
-      const moved = _navGlassLastX !== null && Math.abs(_navGlassLastX - x) > 4;
+      const dist = _navGlassLastX !== null ? Math.abs(_navGlassLastX - x) : 0;
+      const moved = dist > 4;
       _navGlassLastX = x;
+      ensureLiquidGlassFilter(w, Math.max(46, Math.round(pill.offsetHeight || 50)));
       if (animate === false) {
         pill.classList.add('no-anim');
       } else if (moved) {
+        const stretchX = Math.min(1.18, 1.07 + dist / 900);
+        pill.style.setProperty('--lg-sx', stretchX.toFixed(3));
         pill.classList.remove('gliding');
         void pill.offsetWidth;
         pill.classList.add('gliding');
         if (_navGlassTimer) clearTimeout(_navGlassTimer);
-        _navGlassTimer = setTimeout(() => pill.classList.remove('gliding'), 260);
+        _navGlassTimer = setTimeout(() => pill.classList.remove('gliding'), 430);
       }
       pill.style.width = w + 'px';
       pill.style.setProperty('--pill-x', x + 'px');
-      pill.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+      /* position driven by --pill-x so scale stays dead-center */
       pill.style.opacity = '1';
       if (animate === false) {
         requestAnimationFrame(() => pill.classList.remove('no-anim'));
       }
     }
 
-    function syncSegmentedGlass(seg) {
+    let _lgLastKey = '';
+    function ensureLiquidGlassFilter(w, h) {
+      if (typeof document === 'undefined' || !w || !h) return;
+      const key = w + 'x' + h;
+      if (_lgLastKey === key && document.getElementById('jibLiquidGlassFilter')) return;
+      _lgLastKey = key;
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        if (!ctx) return;
+        const img = ctx.createImageData(w, h);
+        const d = img.data;
+        const r = Math.min(w, h) / 2;
+        const bezel = Math.min(11, r * 0.44);
+        const hx = w / 2 - r;
+        const hy = h / 2 - r;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const px = x - w / 2;
+            const py = y - h / 2;
+            const qx = Math.max(0, Math.abs(px) - hx);
+            const qy = Math.max(0, Math.abs(py) - hy);
+            const distFromCenterArc = Math.hypot(qx, qy);
+            const sdf = distFromCenterArc - r; // <= 0 inside capsule
+            let dx = 0, dy = 0;
+            if (sdf <= 0 && sdf > -bezel) {
+              // Convex glass bezel: strongest refraction near rim, 0 in flat center
+              const t = 1 - (-sdf / bezel); // 0 at inner edge, 1 at outer rim
+              const mag = Math.pow(t, 1.85);
+              let nx = 0, ny = 0;
+              if (distFromCenterArc > 0.001) {
+                nx = (qx / distFromCenterArc) * (px < 0 ? -1 : 1);
+                ny = (qy / distFromCenterArc) * (py < 0 ? -1 : 1);
+              } else {
+                ny = py < 0 ? -1 : 1;
+              }
+              dx = -nx * mag;
+              dy = -ny * mag;
+            }
+            const idx = (y * w + x) * 4;
+            d[idx]     = Math.max(0, Math.min(255, Math.round(128 + dx * 127)));
+            d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + dy * 127)));
+            d[idx + 2] = 128;
+            d[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const dataUrl = cv.toDataURL('image/png');
+        let svg = document.getElementById('jibLiquidGlassSvg');
+        if (!svg) {
+          svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.id = 'jibLiquidGlassSvg';
+          svg.setAttribute('aria-hidden', 'true');
+          svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none;overflow:hidden;';
+          document.body.appendChild(svg);
+        }
+        svg.innerHTML =
+          '<defs><filter id="jibLiquidGlassFilter" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">' +
+            '<feImage href="' + dataUrl + '" x="0" y="0" width="' + w + '" height="' + h + '" result="dispMap" preserveAspectRatio="none"/>' +
+            '<feDisplacementMap in="SourceGraphic" in2="dispMap" scale="5.5" xChannelSelector="R" yChannelSelector="G" result="dispR"/>' +
+            '<feColorMatrix in="dispR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chanR"/>' +
+            '<feDisplacementMap in="SourceGraphic" in2="dispMap" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="dispG"/>' +
+            '<feColorMatrix in="dispG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chanG"/>' +
+            '<feDisplacementMap in="SourceGraphic" in2="dispMap" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="dispB"/>' +
+            '<feColorMatrix in="dispB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chanB"/>' +
+            '<feBlend in="chanR" in2="chanG" mode="screen" result="rg"/>' +
+            '<feBlend in="rg" in2="chanB" mode="screen"/>' +
+          '</filter></defs>';
+        // Enable SVG backdrop-filter refraction only in Chromium (where backdrop-filter: url() renders natively)
+        if (/Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent)) {
+          document.documentElement.classList.add('has-lg-refract');
+        }
+      } catch (_) {}
+    }
+
+    // iOS 26 Liquid Glass press-to-inflate & drag-to-slide across bottom tabs
+    (function initLiquidGlassDrag() {
+      if (typeof document === 'undefined') return;
+      document.addEventListener('DOMContentLoaded', () => {
+        const nav = document.getElementById('bottomNav');
+        const pill = document.getElementById('navGlassPill');
+        if (!nav || !pill) return;
+        let dragging = false, startX = 0, movedEnough = false, hoverBtn = null, rafId = 0, lastClientX = 0;
+        let cachedNavRect = null, cachedPillW = 64;
+        const navBtns = () => Array.from(nav.querySelectorAll('.nav-btn'));
+        function btnAtX(clientX) {
+          let best = null, bestD = 1e9;
+          navBtns().forEach(b => {
+            const r = b.getBoundingClientRect();
+            const c = r.left + r.width / 2;
+            const d = Math.abs(clientX - c);
+            if (d < bestD) { bestD = d; best = b; }
+          });
+          return best;
+        }
+        nav.addEventListener('pointerdown', (e) => {
+          if (window.innerWidth >= 1024) return;
+          if (e.target.closest('.fab-center')) return;
+          if (!e.target.closest('.nav-btn')) return;
+          dragging = true;
+          movedEnough = false;
+          startX = e.clientX;
+          lastClientX = e.clientX;
+          cachedNavRect = nav.getBoundingClientRect();
+          cachedPillW = pill.offsetWidth || 64;
+          hoverBtn = e.target.closest('.nav-btn');
+          pill.classList.add('is-pressed');
+        }, { passive: true });
+        window.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          lastClientX = e.clientX;
+          if (Math.abs(lastClientX - startX) > 10) movedEnough = true;
+          if (!movedEnough) return;
+          if (rafId) return;
+          rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            if (!dragging || !cachedNavRect) return;
+            const minX = 6, maxX = Math.max(6, cachedNavRect.width - cachedPillW - 6);
+            const targetX = Math.max(minX, Math.min(maxX, lastClientX - cachedNavRect.left - cachedPillW / 2));
+            pill.classList.add('is-dragging');
+            pill.style.setProperty('--pill-x', targetX.toFixed(1) + 'px');
+            const rel = (lastClientX - cachedNavRect.left) / Math.max(1, cachedNavRect.width);
+            pill.style.setProperty('--lg-angle', Math.round(150 + rel * 120) + 'deg');
+            hoverBtn = btnAtX(lastClientX);
+          });
+        }, { passive: true });
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          pill.classList.remove('is-pressed', 'is-dragging');
+          pill.style.removeProperty('--lg-angle');
+          if (movedEnough && hoverBtn) {
+            hoverBtn.click();
+          } else {
+            updateNavGlassPill(true);
+          }
+        };
+        window.addEventListener('pointerup', endDrag, { passive: true });
+        window.addEventListener('pointercancel', endDrag, { passive: true });
+      });
+    })();
+
+    function syncSegmentedGlass(seg, animate) {
       if (!seg) return;
       const active = seg.querySelector('.seg-btn.active, .hero-safe-opt.active, .set-tab-pill.active');
       let lens = seg.querySelector(':scope > .seg-glass-pill');
@@ -1161,17 +1309,100 @@
       if (!btnRect.width || !segRect.width) return;
       const x = Math.round(btnRect.left - segRect.left);
       const w = Math.round(btnRect.width);
-      const prevX = lens.dataset && lens.dataset.gx ? Number(lens.dataset.gx) : null;
-      if (prevX !== null && Math.abs(prevX - x) > 4) {
+      const prevX = lens.dataset && lens.dataset.gx !== undefined ? Number(lens.dataset.gx) : null;
+      const dist = prevX !== null ? Math.abs(prevX - x) : 0;
+      const isInitial = prevX === null || animate === false;
+      if (isInitial) {
+        lens.classList.add('no-anim');
+      } else if (dist > 4) {
+        const stretchX = Math.min(1.12, 1.05 + dist / 1200);
+        lens.style.setProperty('--lg-sx', stretchX.toFixed(3));
+        lens.classList.remove('is-moving');
+        void lens.offsetWidth;
         lens.classList.add('is-moving');
         clearTimeout(lens._mTimer);
-        lens._mTimer = setTimeout(() => lens.classList.remove('is-moving'), 240);
+        lens._mTimer = setTimeout(() => lens.classList.remove('is-moving'), 410);
       }
       if (lens.dataset) lens.dataset.gx = String(x);
       lens.style.width = w + 'px';
-      lens.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+      lens.style.setProperty('--seg-x', x + 'px');
       lens.style.opacity = '1';
+      if (isInitial) {
+        requestAnimationFrame(() => lens.classList.remove('no-anim'));
+      }
     }
+
+    // Delegated Apple Liquid Glass press-to-inflate & rAF drag-to-slide for all segmented controls
+    (function initSegmentedGlassDrag() {
+      if (typeof document === 'undefined') return;
+      let activeSeg = null, activeLens = null, dragging = false, startX = 0, movedEnough = false;
+      let hoverBtn = null, rafId = 0, lastClientX = 0, cachedSegRect = null, cachedLensW = 48;
+      const segSelector = '.segmented, .hero-safe-seg, .settings-tab-grid';
+      const btnSelector = '.seg-btn, .hero-safe-opt, .set-tab-pill';
+      function btnAtX(seg, clientX) {
+        let best = null, bestD = 1e9;
+        seg.querySelectorAll(btnSelector).forEach(b => {
+          const r = b.getBoundingClientRect();
+          const d = Math.abs(clientX - (r.left + r.width / 2));
+          if (d < bestD) { bestD = d; best = b; }
+        });
+        return best;
+      }
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest(btnSelector) : null;
+        if (!btn) return;
+        const seg = btn.closest(segSelector);
+        if (!seg) return;
+        const lens = seg.querySelector(':scope > .seg-glass-pill');
+        if (!lens) return;
+        activeSeg = seg;
+        activeLens = lens;
+        dragging = true;
+        movedEnough = false;
+        startX = e.clientX;
+        lastClientX = e.clientX;
+        cachedSegRect = seg.getBoundingClientRect();
+        cachedLensW = lens.offsetWidth || btn.offsetWidth || 48;
+        hoverBtn = btn;
+        lens.classList.add('is-pressed');
+      }, { passive: true });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging || !activeSeg || !activeLens) return;
+        lastClientX = e.clientX;
+        if (Math.abs(lastClientX - startX) > 8) movedEnough = true;
+        if (!movedEnough) return;
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (!dragging || !cachedSegRect || !activeLens || !activeSeg) return;
+          const minX = 3, maxX = Math.max(3, cachedSegRect.width - cachedLensW - 3);
+          const targetX = Math.max(minX, Math.min(maxX, lastClientX - cachedSegRect.left - cachedLensW / 2));
+          activeLens.classList.add('is-dragging');
+          activeLens.style.setProperty('--seg-x', targetX.toFixed(1) + 'px');
+          const rel = (lastClientX - cachedSegRect.left) / Math.max(1, cachedSegRect.width);
+          activeLens.style.setProperty('--lg-angle', Math.round(150 + rel * 120) + 'deg');
+          hoverBtn = btnAtX(activeSeg, lastClientX);
+        });
+      }, { passive: true });
+      const endSegDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        const seg = activeSeg, lens = activeLens, btn = hoverBtn, moved = movedEnough;
+        activeSeg = null; activeLens = null; hoverBtn = null;
+        if (lens) {
+          lens.classList.remove('is-pressed', 'is-dragging');
+          lens.style.removeProperty('--lg-angle');
+        }
+        if (moved && btn && !btn.classList.contains('active')) {
+          btn.click();
+        } else if (seg) {
+          syncSegmentedGlass(seg, true);
+        }
+      };
+      window.addEventListener('pointerup', endSegDrag, { passive: true });
+      window.addEventListener('pointercancel', endSegDrag, { passive: true });
+    })();
 
     function syncAllSegmentedGlass(root) {
       const scope = root || document;
@@ -5039,26 +5270,26 @@
         if (Math.min(mDays, Math.max(1, Number(b.payDay || b.dueDay) || 15)) === jd) {
           const isPaid = isBillPaid(b, calYm);
           const kLbl = isPaid ? '✓ قسط پرداخت‌شده' : (b.locked === false ? 'قسط' : 'قسط قفل‌شده');
-          bills.push({ kind: kLbl, isPaid: isPaid, isCompany: false, title: b.title + ' (' + b.card + ')', amount: b.amount });
+          bills.push({ id: b.id, navKind: 'bill', kind: kLbl, isPaid: isPaid, isCompany: false, title: b.title + ' (' + b.card + ')', amount: b.amount });
         }
       });
       getSubs().filter(s => s.active !== false).forEach(s => {
-        if (Math.min(mDays, Math.max(1, Number(s.renewDay) || 1)) === jd) bills.push({ kind: s.companyCovered ? 'اشتراک شرکتی' : 'اشتراک', isCompany: !!s.companyCovered, title: s.title + (s.currency !== 'IRT' ? ('، ' + formatSubOrigPrice(s)) : ''), amount: s.companyCovered ? 0 : subAmountToToman(s) });
+        if (Math.min(mDays, Math.max(1, Number(s.renewDay) || 1)) === jd) bills.push({ id: s.id, navKind: 'sub', kind: s.companyCovered ? 'اشتراک شرکتی' : 'اشتراک', isCompany: !!s.companyCovered, title: s.title + (s.currency !== 'IRT' ? ('، ' + formatSubOrigPrice(s)) : ''), amount: s.companyCovered ? 0 : subAmountToToman(s) });
       });
       const tasks = [];
       (state.workItems || []).forEach(w => {
         if (w.dueDate === dStr && w.status !== 'تحویل شده' && w.status !== 'انجام شده' && w.status !== 'لغو شده') {
-          tasks.push({ kind: 'تحویل کار', title: w.title + ' (' + w.client + ')', amount: w.amount || 0 });
+          tasks.push({ id: w.id, navKind: 'work', kind: 'تحویل کار', title: w.title + ' (' + w.client + ')', amount: w.amount || 0 });
         }
       });
       getReminders().forEach(r => {
         if (r.dueDate === dStr && !r.done && !remMergedIntoBill(r)) {
           const isCal = r.kind === 'calendar' || (!(Number(r.amount) > 0) && !r.linkedBillId && !r.linkedDebtId);
-          tasks.push({ kind: isCal ? 'یادآور تقویمی' : 'یادآور مالی', isCal: isCal, title: r.title, amount: isCal ? 0 : (r.amount || 0) });
+          tasks.push({ id: r.id, navKind: 'reminder', kind: isCal ? 'یادآور تقویمی' : 'یادآور مالی', isCal: isCal, title: r.title, amount: isCal ? 0 : (r.amount || 0) });
         }
       });
       getDebts().filter(d => !d.settled && d.dueDate === dStr).forEach(d => {
-        tasks.push({ kind: d.type === 'owed_to_me' ? 'طلب' : 'بدهی', title: (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + d.person, amount: d.amount || 0 });
+        tasks.push({ id: d.id, navKind: 'debt', kind: d.type === 'owed_to_me' ? 'طلب' : 'بدهی', title: (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + d.person, amount: d.amount || 0 });
       });
       const txs = (state.transactions || []).filter(t => t.date === dStr);
       return { bills, tasks, txs };
@@ -5114,52 +5345,54 @@
           toFa(mcalSelectedDay) + ' ' + (JALALI_MONTHS[mcalMonth - 1] || '') + ' ' + toFa(mcalYear) +
           (showGreg ? ('، ' + formatGregorianDayShort(sgy, sgm, sgd)) : '');
         const rows = [];
-        const mcalRow = (badgeTxt, badgeCol, titleTxt, amtHtml) => (
-          '<div class="row-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;">' +
+        const chevSvg = '<svg class="mcal-ev-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+        const mcalRow = (badgeTxt, badgeCol, titleTxt, amtHtml, navKind, itemId) => (
+          '<button type="button" class="row-card mcal-ev-btn" onclick="jumpFromMiniCal(\'' + escJsAttr(navKind || '') + '\', \'' + escJsAttr(itemId || '') + '\')">' +
             '<div class="mcal-ev-main">' +
               '<span class="mcal-ev-badge" style="color:' + badgeCol + ';">' + escapeHtml(badgeTxt) + '</span> ' +
               '<span class="mcal-ev-title">' + escapeHtml(titleTxt) + '</span>' +
             '</div>' +
-            (amtHtml || '') +
-          '</div>'
+            '<span class="mcal-ev-end">' + (amtHtml || '') + chevSvg + '</span>' +
+          '</button>'
         );
         selEv.bills.forEach(b => rows.push(mcalRow(
           b.kind,
           b.isPaid ? 'var(--success)' : (b.isCompany ? 'var(--primary)' : 'var(--danger)'),
           b.title,
-          '<strong style="font-size:12px;white-space:nowrap;' + ((b.isCompany || b.isPaid) ? 'color:var(--muted);' : '') + '">' + (b.isCompany ? 'سهم تو: ۰ ت' : (maskAmt(fmt(b.amount)) + ' ت')) + '</strong>'
+          '<strong style="font-size:12px;white-space:nowrap;' + ((b.isCompany || b.isPaid) ? 'color:var(--muted);' : '') + '">' + (b.isCompany ? 'سهم تو: ۰ ت' : (maskAmt(fmt(b.amount)) + ' ت')) + '</strong>',
+          b.navKind, b.id
         )));
         selEv.tasks.forEach(tk => rows.push(mcalRow(
           tk.kind,
           tk.isCal ? 'var(--accent-cyan, var(--primary))' : 'var(--warn)',
           tk.title,
-          tk.amount ? '<strong style="font-size:12px;white-space:nowrap;">' + maskAmt(fmt(tk.amount)) + ' ت</strong>' : ''
+          tk.amount ? '<strong style="font-size:12px;white-space:nowrap;">' + maskAmt(fmt(tk.amount)) + ' ت</strong>' : '',
+          tk.navKind, tk.id
         )));
         const zeroAmt = '<strong style="font-size:12px;white-space:nowrap;color:var(--muted);">۰ ت</strong>';
         selEv.txs.forEach(tx => {
           const link = getCompanyLinkInfo(tx);
           if (link && link.role === 'paid') {
             if (link.status === 'reimbursed' && link.covered >= tx.amount) {
-              rows.push(mcalRow('تسویه شرکتی', 'var(--primary)', 'اشتراک ' + link.title + ' — پرداخت و بازپرداخت شد (نه خرج، نه درآمد)', zeroAmt));
+              rows.push(mcalRow('تسویه شرکتی', 'var(--primary)', 'اشتراک ' + link.title + ' — پرداخت و بازپرداخت شد (نه خرج، نه درآمد)', zeroAmt, 'tx', tx.id));
             } else if (link.status === 'awaiting' || link.status === 'reimbursed') {
               const rest = tx.amount - link.covered;
-              rows.push(mcalRow('طلب از شرکت', 'var(--primary)', 'اشتراک ' + link.title + ' — منتظر بازپرداخت (' + maskAmt(fmt(link.status === 'awaiting' ? tx.amount : tx.amount - link.reimbSum)) + ' ت)', rest > 0 ? '<strong style="font-size:12px;white-space:nowrap;color:var(--danger);">−' + maskAmt(fmt(rest)) + ' ت</strong>' : zeroAmt));
+              rows.push(mcalRow('طلب از شرکت', 'var(--primary)', 'اشتراک ' + link.title + ' — منتظر بازپرداخت (' + maskAmt(fmt(link.status === 'awaiting' ? tx.amount : tx.amount - link.reimbSum)) + ' ت)', rest > 0 ? '<strong style="font-size:12px;white-space:nowrap;color:var(--danger);">−' + maskAmt(fmt(rest)) + ' ت</strong>' : zeroAmt, 'tx', tx.id));
             } else {
-              rows.push(mcalRow('هزینه', 'var(--danger)', tx.notes || tx.category, '<strong style="font-size:12px;white-space:nowrap;color:var(--danger);">−' + maskAmt(fmt(tx.amount)) + ' ت</strong>'));
+              rows.push(mcalRow('هزینه', 'var(--danger)', tx.notes || tx.category, '<strong style="font-size:12px;white-space:nowrap;color:var(--danger);">−' + maskAmt(fmt(tx.amount)) + ' ت</strong>', 'tx', tx.id));
             }
             return;
           }
           if (link && link.role === 'reimb') {
-            // اگر پرداختش هم همین روز است، همان یک ردیف «تسویه شرکتی» کافی است
             if (selEv.txs.some(x => x.id === link.paidTxId)) return;
-            rows.push(mcalRow('بازپرداخت شرکت', 'var(--primary)', 'اشتراک ' + link.title + ' (جبران پرداخت قبلی)', zeroAmt));
+            rows.push(mcalRow('بازپرداخت شرکت', 'var(--primary)', 'اشتراک ' + link.title + ' (جبران پرداخت قبلی)', zeroAmt, 'tx', tx.id));
             return;
           }
           const isReimbTx = isReimbursementTx(tx);
           const lbl = isReimbTx ? 'بازپرداخت' : tx.type;
           const col = isReimbTx ? 'var(--primary)' : (tx.type === 'درآمد' ? 'var(--success)' : (tx.type === 'انتقال' ? 'var(--primary)' : 'var(--danger)'));
           const sign = isReimbTx ? '↺ ' : (tx.type === 'درآمد' ? '+' : (tx.type === 'انتقال' ? '⇄ ' : '−'));
-          rows.push(mcalRow(lbl, col, tx.notes || tx.category, '<strong style="font-size:12px;white-space:nowrap;color:' + col + ';">' + sign + maskAmt(fmt(tx.amount)) + ' ت</strong>'));
+          rows.push(mcalRow(lbl, col, tx.notes || tx.category, '<strong style="font-size:12px;white-space:nowrap;color:' + col + ';">' + sign + maskAmt(fmt(tx.amount)) + ' ت</strong>', 'tx', tx.id));
         });
         const selHol = typeof getIranHoliday === 'function' ? getIranHoliday(mcalYear, mcalMonth, mcalSelectedDay) : '';
         const holBadge = selHol ? (' <span class="mcal-hol-pill">' + escapeHtml(selHol) + '</span>') : '';
@@ -5168,6 +5401,45 @@
           : '';
         detEl.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>رویدادهای ' + selTitle + '</span>' + holBadge + '</div><button type="button" class="mini-btn" style="color:var(--accent-cyan, var(--primary));" onclick="openCalendarReminderForDay(' + mcalYear + ',' + mcalMonth + ',' + mcalSelectedDay + ')">+ یادآوری این روز</button></div>' + holBillWarn +
           (rows.length ? '<div class="tx-group-box">' + rows.join('') + '</div>' : '<div class="card empty-state" style="padding:12px;font-size:12px;">موردی برای این روز ثبت نشده است.</div>');
+      }
+    }
+
+
+    function jumpFromMiniCal(navKind, itemId) {
+      closeSheet('miniCalSheet');
+      const scrollTarget = (sel) => setTimeout(() => {
+        const el = document.querySelector(sel);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+      if (navKind === 'bill') {
+        switchView('wallet');
+        if (typeof setWalletSubTab === 'function') setWalletSubTab('plan');
+        if (typeof togglePlanSection === 'function') togglePlanSection('bills', true);
+        scrollTarget('#walletBillsInline');
+      } else if (navKind === 'sub') {
+        switchView('wallet');
+        if (typeof setWalletSubTab === 'function') setWalletSubTab('subs');
+        scrollTarget('#walletSubsInline');
+      } else if (navKind === 'debt') {
+        switchView('wallet');
+        if (typeof setWalletSubTab === 'function') setWalletSubTab('plan');
+        if (typeof togglePlanSection === 'function') togglePlanSection('debts', true);
+        scrollTarget('#walletDebtsInline');
+      } else if (navKind === 'reminder') {
+        switchView('tasks');
+        if (typeof setTasksSubTab === 'function') setTasksSubTab('reminders');
+        scrollTarget('#remindersList');
+      } else if (navKind === 'work') {
+        switchView('tasks');
+        if (typeof setTasksSubTab === 'function') setTasksSubTab('works');
+        scrollTarget('#worksList');
+      } else if (navKind === 'tx') {
+        switchView('home');
+        if (itemId && typeof openTxDetailSheet === 'function') {
+          setTimeout(() => openTxDetailSheet(itemId), 140);
+        } else {
+          scrollTarget('#recentTxList');
+        }
       }
     }
 
@@ -6986,7 +7258,13 @@
       const dStr = jy + '/' + pad2(jm) + '/' + pad2(jd);
       openReminderModal('cal', dStr);
     }
+    let editingReminderId = null;
     function openReminderModal(defaultKind, defaultDate) {
+      editingReminderId = null;
+      const tHead = document.getElementById('remSheetTitle');
+      if (tHead) tHead.textContent = 'ثبت یادآور';
+      const sBtn = document.getElementById('remSubmitBtn');
+      if (sBtn) sBtn.textContent = 'ذخیره یادآور';
       document.getElementById('remTitle').value = '';
       document.getElementById('remAmount').value = '';
       document.getElementById('remDueDate').value = defaultDate || todayJalali();
@@ -7016,6 +7294,33 @@
       }
       openSheet('reminderSheet');
     }
+
+    function openEditReminderModal(id) {
+      const r = getReminders().find(x => x.id === id);
+      if (!r) return;
+      const isFin = r.kind === 'financial' || (Number(r.amount) > 0) || !!r.linkedBillId || !!r.linkedWorkId;
+      openReminderModal(isFin ? 'fin' : 'cal', r.dueDate || todayJalali());
+      editingReminderId = r.id;
+      const tHead = document.getElementById('remSheetTitle');
+      if (tHead) tHead.textContent = isFin ? 'ویرایش یادآور مالی' : 'ویرایش یادآوری تقویمی';
+      const sBtn = document.getElementById('remSubmitBtn');
+      if (sBtn) sBtn.textContent = 'ذخیره تغییرات';
+      document.getElementById('remTitle').value = r.title || '';
+      document.getElementById('remDueDate').value = r.dueDate || todayJalali();
+      document.getElementById('remAmount').value = r.amount > 0 ? fmt(r.amount) : '';
+      const sel = document.getElementById('remCard');
+      if (sel && r.card) sel.value = r.card;
+      const rl = document.getElementById('remLocked');
+      if (rl) rl.checked = !!r.locked;
+      const linkSel = document.getElementById('remLinkRef');
+      if (linkSel) {
+        if (r.linkedBillId) linkSel.value = 'lb:' + r.linkedBillId;
+        else if (r.linkedDebtId) linkSel.value = 'debt:' + r.linkedDebtId;
+        else if (r.linkedWorkId) linkSel.value = 'work:' + r.linkedWorkId;
+        else linkSel.value = '';
+      }
+    }
+
     function onRemLinkRefChange() {
       const linkSel = document.getElementById('remLinkRef');
       const val = linkSel ? linkSel.value : '';
@@ -7101,14 +7406,23 @@
       if (!dueDate) return showToast('تاریخ معتبر نیست (مثلاً ۱۴۰۵/۰۹/۱۵)');
       if (kind === 'calendar') {
         const list = getReminders();
-        list.push({ id: genId('rem'), kind: 'calendar', title, amount: 0, dueDate, card: '', locked: false, linkedBillId: '', linkedDebtId: '', linkedWorkId: '', done: false, autoMerged: false });
+        if (editingReminderId) {
+          const idx = list.findIndex(x => x.id === editingReminderId);
+          if (idx >= 0) {
+            list[idx] = Object.assign({}, list[idx], { kind: 'calendar', title, amount: 0, dueDate, card: '', locked: false, linkedBillId: '', linkedDebtId: '', linkedWorkId: '', autoMerged: false });
+          }
+        } else {
+          list.push({ id: genId('rem'), kind: 'calendar', title, amount: 0, dueDate, card: '', locked: false, linkedBillId: '', linkedDebtId: '', linkedWorkId: '', done: false, autoMerged: false });
+        }
+        const wasEdit = !!editingReminderId;
+        editingReminderId = null;
         saveReminders(list);
         closeSheet('reminderSheet');
         renderHome();
         renderHomeDueBanner();
         renderReminders();
         if (document.getElementById('miniCalSheet') && document.getElementById('miniCalSheet').classList.contains('open')) renderMiniCal();
-        return showToast('یادآوری تقویمی ثبت شد');
+        return showToast(wasEdit ? 'یادآوری تقویمی ویرایش شد' : 'یادآوری تقویمی ثبت شد');
       }
       const amount = parseNum(document.getElementById('remAmount').value);
       const card = document.getElementById('remCard').value;
@@ -7132,17 +7446,30 @@
         }
       }
       const list = getReminders();
-      list.push({ id: genId('rem'), kind: 'financial', title, amount, dueDate, card, locked, linkedBillId, linkedDebtId: '', linkedWorkId, done: false, autoMerged: !!linkedBillId });
+      const wasEdit = !!editingReminderId;
+      if (editingReminderId) {
+        const idx = list.findIndex(x => x.id === editingReminderId);
+        if (idx >= 0) {
+          list[idx] = Object.assign({}, list[idx], { kind: 'financial', title, amount, dueDate, card, locked, linkedBillId, linkedDebtId: '', linkedWorkId, autoMerged: !!linkedBillId });
+        }
+      } else {
+        list.push({ id: genId('rem'), kind: 'financial', title, amount, dueDate, card, locked, linkedBillId, linkedDebtId: '', linkedWorkId, done: false, autoMerged: !!linkedBillId });
+      }
+      editingReminderId = null;
       saveReminders(list);
       closeSheet('reminderSheet');
       renderHome();
+      if (typeof dirtyViews !== 'undefined') { dirtyViews.home = true; dirtyViews.wallet = true; dirtyViews.tasks = true; dirtyViews.clients = true; }
       renderHomeDueBanner();
       renderReminders();
       if (typeof renderLockedBills === 'function') renderLockedBills();
       if (typeof renderGoals === 'function') renderGoals();
+      if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
+      if (typeof renderWalletSubsPane === 'function') renderWalletSubsPane();
+      if (typeof renderWallet === 'function') renderWallet();
+      if (typeof renderWorks === 'function') renderWorks();
       if (document.getElementById('miniCalSheet') && document.getElementById('miniCalSheet').classList.contains('open') && typeof renderMiniCal === 'function') renderMiniCal();
-      if (document.getElementById('miniCalSheet') && document.getElementById('miniCalSheet').classList.contains('open')) renderMiniCal();
-      showToast(linkedBillId ? 'یادآور داخل همان قسط ماهانه ادغام شد' : ((linkedWorkId ? 'یادآور متصل به کار ثبت شد' : 'یادآور مالی ثبت شد')));
+      showToast(wasEdit ? 'یادآور ویرایش شد' : (linkedBillId ? 'یادآور داخل همان قسط ماهانه ادغام شد' : ((linkedWorkId ? 'یادآور متصل به کار ثبت شد' : 'یادآور مالی ثبت شد'))));
     }
     function markReminderPaid(id, logExpense) {
       const list = getReminders();
@@ -7224,22 +7551,25 @@
       if (!alerts.length) { el.innerHTML = ''; return; }
       alerts.sort((a, b) => a.d - b.d);
       const whenOf = d => d < 0 ? (toFa(Math.abs(d)) + ' روز عقب') : (d === 0 ? 'امروز' : (d === 1 ? 'فردا' : (toFa(d) + ' روز دیگر')));
+      const totalDueAmt = alerts.reduce((s, a) => s + (Number(a.amount) || 0), 0);
       el.innerHTML =
-        '<div class="due-panel">' +
-          '<div class="due-panel-head">' +
-            '<span class="due-panel-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>سررسیدهای نزدیک</span>' +
-            '<span class="due-panel-count">' + toFa(alerts.length) + ' مورد</span>' +
+        '<div class="due-panel due-compact">' +
+          '<div class="due-compact-head">' +
+            '<span class="due-panel-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>سررسیدهای نزدیک<span class="due-count-badge">' + toFa(alerts.length) + '</span></span>' +
+            (totalDueAmt > 0 ? '<span class="due-total-sum">' + maskAmt(fmt(totalDueAmt)) + ' <small>ت</small></span>' : '') +
           '</div>' +
-          '<div class="due-list">' + alerts.map(a => {
+          '<div class="due-strip-scroll">' + alerts.map(a => {
             const st = a.d < 0 ? 'late' : (a.d === 0 ? 'today' : 'soon');
-            return '<button type="button" class="due-row ' + st + '" onclick="' + a.act + '">' +
-              '<span class="due-row-bar" aria-hidden="true"></span>' +
-              '<span class="due-row-main">' +
-                '<span class="due-row-title">' + escapeHtml(a.title) + '</span>' +
-                '<span class="due-row-pill">' + whenOf(a.d) + '</span>' +
-              '</span>' +
-              (a.amount > 0 ? '<strong class="due-row-amt">' + maskAmt(fmt(a.amount)) + ' <small>ت</small></strong>' : '') +
-              '<svg class="due-row-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
+            return '<button type="button" class="due-mini-card ' + st + '" onclick="' + a.act + '">' +
+              '<div class="due-mini-top">' +
+                '<span class="due-mini-dot" aria-hidden="true"></span>' +
+                '<span class="due-mini-title">' + escapeHtml(a.title) + '</span>' +
+                '<svg class="due-mini-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
+              '</div>' +
+              '<div class="due-mini-bot">' +
+                '<span class="due-mini-when">' + whenOf(a.d) + '</span>' +
+                (a.amount > 0 ? '<strong class="due-mini-amt">' + maskAmt(fmt(a.amount)) + ' <small>ت</small></strong>' : '<span class="due-mini-amt muted">یادآور</span>') +
+              '</div>' +
             '</button>';
           }).join('') + '</div>' +
         '</div>';
@@ -7347,6 +7677,7 @@
         '</div>' +
         '<div class="bas-btn-stack">' +
           (r.amount > 0 ? '<button type="button" class="btn btn-primary btn-sm" onclick="closeSheet(\'remActionSheet\'); markReminderPaid(\'' + ridJs + '\', true)">پرداخت شد + ثبت خرج</button>' : '') +
+          '<button type="button" class="btn btn-soft btn-sm" onclick="closeSheet(\'remActionSheet\'); openEditReminderModal(\'' + ridJs + '\')">ویرایش یادآور</button>' +
           '<button type="button" class="btn btn-soft btn-sm" onclick="closeSheet(\'remActionSheet\'); markReminderPaid(\'' + ridJs + '\', false)">تیک انجام شد</button>' +
           '<button type="button" class="btn btn-danger-soft btn-sm" onclick="closeSheet(\'remActionSheet\'); deleteReminder(\'' + ridJs + '\')">حذف یادآور</button>' +
         '</div>';
@@ -11044,6 +11375,24 @@
         if (changes.renewDay > 0 && changes.renewDay !== Number(target.renewDay || 1)) {
           diffLines.push({ field: 'روز تمدید', before: 'روز ' + toFa(target.renewDay || 1), after: 'روز ' + toFa(changes.renewDay) });
         }
+      } else if (entityType === 'goal') {
+        if (changes.targetAmount > 0 && changes.targetAmount !== Number(target.targetAmount || 0)) {
+          diffLines.push({ field: 'مبلغ هدف', before: fmt(target.targetAmount || 0) + ' تومان', after: fmt(changes.targetAmount) + ' تومان' });
+        }
+        if (changes.savedAmount >= 0 && changes.savedAmount !== undefined && changes.savedAmount !== Number(target.savedAmount || 0)) {
+          diffLines.push({ field: 'پس‌انداز فعلی', before: fmt(target.savedAmount || 0) + ' تومان', after: fmt(changes.savedAmount) + ' تومان' });
+        }
+      } else if (entityType === 'debt') {
+        if (changes.amount > 0 && changes.amount !== Number(target.amount || 0)) {
+          diffLines.push({ field: target.type === 'owed_to_me' ? 'مبلغ طلب' : 'مبلغ بدهی', before: fmt(target.amount || 0) + ' تومان', after: fmt(changes.amount) + ' تومان' });
+        }
+        if (changes.dueDate && changes.dueDate !== (target.dueDate || '')) {
+          diffLines.push({ field: 'تاریخ سررسید', before: target.dueDate ? toFa(target.dueDate) : 'نداشت', after: toFa(changes.dueDate) });
+        }
+      } else if (entityType === 'card') {
+        if (changes.currentBalance !== undefined && changes.currentBalance !== Number(target.currentBalance || 0)) {
+          diffLines.push({ field: 'موجودی کارت', before: fmt(target.currentBalance || 0) + ' تومان', after: fmt(changes.currentBalance) + ' تومان' });
+        }
       } else if (entityType === 'work') {
         if (changes.dueDate) {
           diffLines.push({ field: 'مهلت تحویل', before: target.dueDate ? toFa(target.dueDate) : 'نداشت', after: toFa(changes.dueDate) });
@@ -11055,11 +11404,14 @@
           diffLines.push({ field: 'مبلغ کار', before: fmt(target.amount) + ' تومان', after: fmt(changes.amount) + ' تومان' });
         }
       } else if (entityType === 'reminder') {
-        if (changes.dueDate) {
+        if (changes.dueDate && changes.dueDate !== (target.dueDate || '')) {
           diffLines.push({ field: 'تاریخ یادآور', before: toFa(target.dueDate || 'نداشت'), after: toFa(changes.dueDate) });
         }
         if (changes.amount > 0 && changes.amount !== Number(target.amount)) {
           diffLines.push({ field: 'مبلغ یادآور', before: fmt(target.amount) + ' تومان', after: fmt(changes.amount) + ' تومان' });
+        }
+        if (changes.title && changes.title !== target.title) {
+          diffLines.push({ field: 'عنوان یادآور', before: target.title || '', after: changes.title });
         }
       } else if (entityType === 'tx') {
         if (changes.amount > 0 && changes.amount !== Number(target.amount)) {
@@ -11071,8 +11423,13 @@
 
     function matchEntitiesByKeyword(list, queryTxt, labelFn) {
       const q = normFa(queryTxt).replace(/\s+/g, ' ').trim();
-      if (!q) return [];
-      const stop = new Set(['رو','را','بکن','کن','ببر','تغییر','بده','به','از','روی','در','قسط','اقساط','اشتراک','کار','پروژه','ویدیو','یادآور','تراکنش','روز','مهلت','تحویل','شد','شده','تومان','تومن','میلیون','هزار','دلار','یورو','دیروز','امروز']);
+      if (!q || !list || !list.length) return [];
+      const stop = new Set([
+        'رو','را','بکن','بکنش','کن','ببر','ببرش','تغییر','تغییرش','بده','به','از','روی','در','بشه','شد','کردم','بذار','بزار','بزن',
+        'ویرایش','اصلاح','آپدیت','عوض','تنظیم','قسط','اقساط','قسطم','اشتراک','سرویس','کار','پروژه','ویدیو','یادآور','یادآوری','یاداور','یاداوری',
+        'تراکنش','هدف','پس‌انداز','پس','انداز','بدهی','طلب','قرض','دنگ','کارت','حساب','موجودی','موجودی‌ش','مبلغ','مبلغش','قیمت','قیمتش',
+        'روز','تاریخ','سررسید','سررسیدش','مهلت','تحویل','شده','تمدید','تومان','تومن','میلیون','هزار','دلار','یورو','دیروز','امروز','فردا','یکی','از'
+      ]);
       const tokens = q.split(/\s+/).filter(w => w.length >= 2 && !stop.has(w) && !/^\d+$/.test(toEn(w)));
       if (!tokens.length) return [];
       const scored = list.map(item => {
@@ -11086,19 +11443,28 @@
       return scored.filter(x => x.score >= topScore * 0.7).map(x => x.item);
     }
 
+    function resolveVoiceEditMatches(list, txt, labelFn) {
+      const m = matchEntitiesByKeyword(list, txt, labelFn);
+      if (m.length) return m;
+      // اگر نام دقیق گفته نشده ولی موجودی فعال وجود دارد: اگر ۱ مورد است مستقیم انتخاب کن، وگرنه فهرست انتخاب بده
+      return list.length ? list.slice(0, 6) : [];
+    }
+
     function parseVoiceEditCommand(txt, d, amt, accList) {
-      const hasEditVerb = /(?:رو\s*بکن|را\s*بکن|بکن(?:ش)?|ببر(?:ش)?|تغییر\s*بده|عوض\s*کن|آپدیت\s*کن|ویرایش\s*کن|بذار\s*روی?|تحویل\s*شد|تحویل\s*دادم)/.test(txt);
+      const hasEditVerb = /(?:رو\s*بکن|را\s*بکن|بکن(?:ش)?|بشه|ببر(?:ش)?|تغییر(?:ش)?\s*بده|عوض\s*کن|آپدیت\s*کن|ویرایش(?:\s*کن)?|اصلاح(?:\s*کن)?|تنظیم\s*کن|بذار(?:\s*روی?)?|بزار(?:\s*روی?)?|بزن\s*روی?|تحویل\s*شد|تحویل\s*دادم)/.test(txt);
       if (!hasEditVerb) return null;
       if (/(?:آخرین|اخری|تراکنش\s*قبلی)/.test(txt)) return null; // handled by existing editLastTx
 
-      // ۱) ویرایش قسط («قسط مهر رو بکن ۵ میلیون» / «روز قسط گوشی رو بکن ۱۰ام»)
+      // ۱) ویرایش قسط («مبلغ قسط لپ‌تاپ رو بکن ۵ میلیون» / «روز قسط وام رو بکن ۱۰ام»)
       if (/(?:قسط|اقساط)/.test(txt) && !/(?:ثبت\s*کن|اضافه\s*کن|جدید|قفل\s*کن)/.test(txt)) {
-        const bills = getLockedBills();
-        const isDayEdit = /(?:روز\s*قسط|سررسید|ام\b|روز\s*\d)/.test(txt);
-        const newDay = isDayEdit ? parseVoiceDayOfMonth(txt) : 0;
-        const newAmt = !isDayEdit && amt > 0 ? amt : 0;
+        const bills = getLockedBills().filter(b => !billIsFinished(b));
+        if (!bills.length) return null;
+        const hasDayCue = /(?:روز\s*قسط|روز\s*سررسید|سررسیدش?|روز\s*\d|\b\d{1,2}\s*(?:ام|م)\b)/.test(toEn(normFa(txt)));
+        const newDay = hasDayCue ? parseVoiceDayOfMonth(txt) : 0;
+        // اگر هم مبلغ هست هم روز، یا فقط مبلغ: مراقب باشیم عدد روز به عنوان مبلغ اشتباه نشود
+        const newAmt = (amt >= 1000 || (amt > 0 && !hasDayCue)) ? amt : 0;
         if (!newDay && !newAmt) return null;
-        const matches = matchEntitiesByKeyword(bills, txt, b => (b.title || '') + ' ' + (b.card || ''));
+        const matches = resolveVoiceEditMatches(bills, txt, b => (b.title || '') + ' ' + (b.card || ''));
         if (!matches.length) return null;
         const changes = {};
         if (newAmt > 0) changes.amount = newAmt;
@@ -11107,14 +11473,15 @@
           const b = matches[0];
           const diffLines = buildVoiceEditDiff('bill', b, changes);
           if (!diffLines.length) return null;
-          return { kind: 'editItem', entityType: 'bill', entityTitle: 'ویرایش قسط', targetId: b.id, targetLabel: b.title + ' (' + (b.card || '') + ')', changes, diffLines, needsChoice: false };
+          return { kind: 'editItem', entityType: 'bill', entityTitle: 'ویرایش قسط', targetId: b.id, targetLabel: b.title + (b.card ? (' (' + b.card + ')') : ''), changes, diffLines, needsChoice: false };
         }
         return { kind: 'editItem', entityType: 'bill', entityTitle: 'ویرایش قسط', targetId: '', targetLabel: '', changes, diffLines: [], needsChoice: true, candidates: matches.slice(0, 6).map(b => ({ id: b.id, label: b.title + ' — ' + fmt(b.amount) + ' ت (روز ' + toFa(b.payDay || 15) + ')' })) };
       }
 
-      // ۲) ویرایش اشتراک («اشتراک کلاد رو بکن ۲۵ دلار»)
+      // ۲) ویرایش اشتراک («اشتراک کلاد رو بکن ۲۵ دلار» / «مبلغ اشتراک نتفلیکس بشه ۵۰۰ هزار»)
       if (/(?:اشتراک|سرویس)/.test(txt) && !/(?:ثبت\s*کن|اضافه\s*کن|جدید|پرداخت)/.test(txt)) {
-        const subs = getSubs();
+        const subs = getSubs().filter(s => s.active !== false);
+        if (!subs.length) return null;
         let newAmt = 0, newCur = '';
         const fxM = toEn(txt).match(/(\d+(?:\.\d+)?)\s*(دلار|یورو|\$|€)/);
         if (fxM) {
@@ -11123,9 +11490,10 @@
         } else if (amt > 0) {
           newAmt = amt; newCur = 'IRT';
         }
-        const newDay = /(?:روز|تمدید)/.test(txt) ? parseVoiceDayOfMonth(txt) : 0;
+        const hasDayCue = /(?:روز|تمدید|\b\d{1,2}\s*(?:ام|م)\b)/.test(toEn(normFa(txt)));
+        const newDay = hasDayCue ? parseVoiceDayOfMonth(txt) : 0;
         if (!newAmt && !newDay) return null;
-        const matches = matchEntitiesByKeyword(subs, txt, s => s.title || '');
+        const matches = resolveVoiceEditMatches(subs, txt, s => s.title || '');
         if (!matches.length) return null;
         const changes = {};
         if (newAmt > 0) { changes.amount = newAmt; if (newCur) changes.currency = newCur; }
@@ -11139,20 +11507,71 @@
         return { kind: 'editItem', entityType: 'sub', entityTitle: 'ویرایش اشتراک', targetId: '', targetLabel: '', changes, diffLines: [], needsChoice: true, candidates: matches.slice(0, 6).map(s => ({ id: s.id, label: s.title + ' — ' + formatSubOrigPrice(s) })) };
       }
 
-      // ۳) ویرایش کار / پروژه («مهلت کار توپ تنیس رو بکن پنجشنبه» / «کار توپ تنیس تحویل شد»)
-      if (/(?:مهلت\s*کار|تحویل\s*کار|^کار\s+|ویدیو|پروژه)/.test(txt) && !/(?:ثبت\s*کن|جدید)/.test(txt)) {
-        // v68: وضعیت استاندارد «تحویل شده» (با فاصله)؛ قبلاً «تحویل‌شده» ذخیره می‌شد و کار باز می‌ماند
+      // ۳) ویرایش هدف و پس‌انداز («هدف دوربین رو بکن ۱۰۰ میلیون» / «پس‌انداز دوربین بشه ۴۰ میلیون»)
+      if (/(?:هدف|پس‌انداز|پس\s*انداز)/.test(txt) && !/(?:ثبت\s*کن|اضافه\s*کن|جدید|بساز)/.test(txt) && amt > 0) {
+        const goals = getGoals();
+        if (!goals.length) return null;
+        const isSaved = /(?:پس‌انداز|پس\s*انداز|ذخیره|جمع\s*شده)/.test(txt) && !/(?:مبلغ\s*هدف|سقف\s*هدف)/.test(txt);
+        const changes = isSaved ? { savedAmount: amt } : { targetAmount: amt };
+        const matches = resolveVoiceEditMatches(goals, txt, g => g.title || g.name || '');
+        if (!matches.length) return null;
+        if (matches.length === 1) {
+          const g = matches[0];
+          const diffLines = buildVoiceEditDiff('goal', g, changes);
+          if (!diffLines.length) return null;
+          return { kind: 'editItem', entityType: 'goal', entityTitle: 'ویرایش هدف', targetId: g.id, targetLabel: g.title || g.name || 'هدف', changes, diffLines, needsChoice: false };
+        }
+        return { kind: 'editItem', entityType: 'goal', entityTitle: 'ویرایش هدف', targetId: '', targetLabel: '', changes, diffLines: [], needsChoice: true, candidates: matches.slice(0, 6).map(g => ({ id: g.id, label: (g.title || g.name || 'هدف') + ' — ' + fmt(g.savedAmount || 0) + ' / ' + fmt(g.targetAmount || 0) + ' ت' })) };
+      }
+
+      // ۴) ویرایش قرض و دنگ / بدهی و طلب («بدهی به همکار رو بکن ۳ میلیون» / «سررسید طلب ...»)
+      if (/(?:بدهی|طلب|قرض|دنگ)/.test(txt) && !/(?:ثبت\s*کن|اضافه\s*کن|جدید|تسویه)/.test(txt)) {
+        const debts = getDebts().filter(x => !x.settled);
+        if (!debts.length) return null;
+        const changes = {};
+        const newDate = parseVoiceExplicitJalaliDate(txt);
+        if (newDate) changes.dueDate = newDate;
+        if (amt > 0) changes.amount = amt;
+        if (!Object.keys(changes).length) return null;
+        const matches = resolveVoiceEditMatches(debts, txt, x => (x.person || '') + ' ' + (x.notes || ''));
+        if (!matches.length) return null;
+        if (matches.length === 1) {
+          const x = matches[0];
+          const diffLines = buildVoiceEditDiff('debt', x, changes);
+          if (!diffLines.length) return null;
+          return { kind: 'editItem', entityType: 'debt', entityTitle: x.type === 'owed_to_me' ? 'ویرایش طلب' : 'ویرایش بدهی', targetId: x.id, targetLabel: debtDueTitle(x), changes, diffLines, needsChoice: false };
+        }
+        return { kind: 'editItem', entityType: 'debt', entityTitle: 'ویرایش بدهی/طلب', targetId: '', targetLabel: '', changes, diffLines: [], needsChoice: true, candidates: matches.slice(0, 6).map(x => ({ id: x.id, label: debtDueTitle(x) + ' — ' + fmt(x.amount) + ' ت' })) };
+      }
+
+      // ۵) ویرایش موجودی کارت («موجودی کارت بلو رو بکن ۵۰ میلیون»)
+      if (/(?:موجودی\s*کارت|موجودی\s*حساب|موجودی)/.test(txt) && amt >= 0 && /(?:کارت|حساب|بلو|ملت|ملی|سامان|پاسارگاد|تجارت|صادرات|سپه|پارسیان|کشاورزی|رسالت|مهر|شهر|آینده|رفاه|اقتصاد)/.test(txt)) {
+        const accs = (state.accounts || []).filter(a => !a.archived);
+        if (!accs.length) return null;
+        const matches = resolveVoiceEditMatches(accs, txt, a => (a.name || '') + ' ' + (a.notes || ''));
+        if (!matches.length) return null;
+        const changes = { currentBalance: amt };
+        if (matches.length === 1) {
+          const a = matches[0];
+          const diffLines = buildVoiceEditDiff('card', a, changes);
+          if (!diffLines.length) return null;
+          return { kind: 'editItem', entityType: 'card', entityTitle: 'ویرایش موجودی کارت', targetId: a.id, targetLabel: a.name, changes, diffLines, needsChoice: false };
+        }
+        return { kind: 'editItem', entityType: 'card', entityTitle: 'ویرایش موجودی کارت', targetId: '', targetLabel: '', changes, diffLines: [], needsChoice: true, candidates: matches.slice(0, 6).map(a => ({ id: a.id, label: a.name + ' — ' + fmt(a.currentBalance || 0) + ' ت' })) };
+      }
+
+      // ۶) ویرایش کار / پروژه («مهلت کار ... رو بکن پنجشنبه» / «مبلغ کار ... رو بکن ۴ میلیون»)
+      if (/(?:مهلت\s*کار|تحویل\s*کار|مبلغ\s*کار|^کار\s+|ویدیو|پروژه)/.test(txt) && !/(?:ثبت\s*کن|جدید)/.test(txt)) {
         const isDeliverCmd = /(?:تحویل\s*شد|تحویل\s*دادم)/.test(txt);
         const works = (state.workItems || []).filter(w => isDeliverCmd ? isWorkOpen(w) : !isWorkCanceled(w));
         const changes = {};
         if (isDeliverCmd) changes.status = 'تحویل شده';
         const newDate = parseVoiceExplicitJalaliDate(txt);
-        if (newDate && /(?:مهلت|ددلاین|تحویل|بکن|ببر)/.test(txt) && !changes.status) changes.dueDate = newDate;
-        if (amt > 0 && /(?:مبلغ|قیمت|هزینه|بکن)/.test(txt) && !changes.dueDate) changes.amount = amt;
+        if (newDate && /(?:مهلت|ددلاین|تحویل|بکن|ببر|تغییر|ویرایش)/.test(txt) && !changes.status) changes.dueDate = newDate;
+        if (amt > 0 && /(?:مبلغ|قیمت|هزینه|بکن|بشه|تغییر|ویرایش)/.test(txt)) changes.amount = amt;
         if (!Object.keys(changes).length) return null;
-        // «ویدیو کاوه تحویل شد» = تحویل همه کارهای در جریان کارفرما (deliverClient)، نه ویرایش یک کار
         if (changes.status && !matchEntitiesByKeyword(works, txt, w => (w.title || '')).length) return null;
-        const matches = matchEntitiesByKeyword(works, txt, w => (w.title || '') + ' ' + (w.client || ''));
+        const matches = resolveVoiceEditMatches(works, txt, w => (w.title || '') + ' ' + (w.client || ''));
         if (!matches.length) return null;
         if (matches.length === 1) {
           const w = matches[0];
@@ -11163,15 +11582,16 @@
         return { kind: 'editItem', entityType: 'work', entityTitle: 'ویرایش کار', targetId: '', targetLabel: '', changes, diffLines: [], needsChoice: true, candidates: matches.slice(0, 6).map(w => ({ id: w.id, label: (w.title || w.type) + ' — ' + (w.client || '') })) };
       }
 
-      // ۴) ویرایش یادآور («یادآور اجاره رو ببر ۵ دی»)
-      if (/(?:یادآور|یاداوری)/.test(txt) && !/(?:ثبت\s*کن|جدید|اضافه\s*کن)/.test(txt)) {
+      // ۷) ویرایش یادآور تقویمی یا مالی («یادآوری دندان‌پزشکی رو ببر ۵ دی» / «مبلغ یادآور ...»)
+      if (/(?:یادآور|یادآوری|یاداور|یاداوری)/.test(txt) && !/(?:ثبت\s*کن|جدید|اضافه\s*کن)/.test(txt)) {
         const rems = getReminders().filter(r => !r.done);
+        if (!rems.length) return null;
         const changes = {};
         const newDate = parseVoiceExplicitJalaliDate(txt);
         if (newDate) changes.dueDate = newDate;
         if (amt > 0 && !newDate) changes.amount = amt;
         if (!Object.keys(changes).length) return null;
-        const matches = matchEntitiesByKeyword(rems, txt, r => r.title || '');
+        const matches = resolveVoiceEditMatches(rems, txt, r => r.title || '');
         if (!matches.length) return null;
         if (matches.length === 1) {
           const r = matches[0];
@@ -11182,12 +11602,12 @@
         return { kind: 'editItem', entityType: 'reminder', entityTitle: 'ویرایش یادآور', targetId: '', targetLabel: '', changes, diffLines: [], needsChoice: true, candidates: matches.slice(0, 6).map(r => ({ id: r.id, label: r.title + ' — ' + toFa(r.dueDate || '') })) };
       }
 
-      // ۵) ویرایش تراکنش («تراکنش دیروز ۲۵۰ رو بکن ۳۰۰»)
-      if (/(?:تراکنش|خرج|هزینه)/.test(txt) && /(?:رو\s*بکن|را\s*بکن|بکن|تغییر\s*بده)/.test(txt)) {
-        const parts = txt.split(/(?:رو\s*بکن|را\s*بکن|بکن|تغییر\s*بده\s*به)/);
+      // ۸) ویرایش تراکنش («تراکنش دیروز ۲۵۰ رو بکن ۳۰۰»)
+      if (/(?:تراکنش|خرج|هزینه)/.test(txt) && /(?:رو\s*بکن|را\s*بکن|بکن|بشه|تغییر\s*بده|ویرایش)/.test(txt)) {
+        const parts = txt.split(/(?:رو\s*بکن|را\s*بکن|بکن|بشه|تغییر\s*بده\s*به|به)/);
         if (parts.length >= 2) {
           const oldAmt = extractPersianAmount(parts[0].replace(/(?:پریروز|دیروز|امروز)/g, ' '));
-          const newAmt = extractPersianAmount(parts[1]);
+          const newAmt = extractPersianAmount(parts[parts.length - 1]);
           if (newAmt > 0 && oldAmt > 0 && oldAmt !== newAmt) {
             const wantDate = /(?:دیروز|امروز|پریروز)/.test(parts[0]) ? detectVoiceDate(parts[0]) : '';
             const txs = (state.transactions || []).filter(t => {
@@ -11214,8 +11634,11 @@
       const it = aiParsedItems[idx];
       if (!it || it.kind !== 'editItem') return;
       let target = null, label = '';
-      if (it.entityType === 'bill') { target = getLockedBills().find(x => x.id === candId); if (target) label = target.title + ' (' + (target.card || '') + ')'; }
+      if (it.entityType === 'bill') { target = getLockedBills().find(x => x.id === candId); if (target) label = target.title + (target.card ? (' (' + target.card + ')') : ''); }
       else if (it.entityType === 'sub') { target = getSubs().find(x => x.id === candId); if (target) label = target.title; }
+      else if (it.entityType === 'goal') { target = getGoals().find(x => x.id === candId); if (target) label = target.title || target.name || 'هدف'; }
+      else if (it.entityType === 'debt') { target = getDebts().find(x => x.id === candId); if (target) label = debtDueTitle(target); }
+      else if (it.entityType === 'card') { target = (state.accounts || []).find(x => x.id === candId); if (target) label = target.name; }
       else if (it.entityType === 'work') { target = (state.workItems || []).find(x => x.id === candId); if (target) label = (target.title || target.type) + ' (' + (target.client || '') + ')'; }
       else if (it.entityType === 'reminder') { target = getReminders().find(x => x.id === candId); if (target) label = target.title; }
       else if (it.entityType === 'tx') { target = (state.transactions || []).find(x => x.id === candId); if (target) label = (target.notes || target.category) + ' (' + toFa(target.date) + ')'; }
@@ -11248,6 +11671,39 @@
         saveSubs(list);
         return true;
       }
+      if (it.entityType === 'goal') {
+        const list = getGoals();
+        const g = list.find(x => x.id === it.targetId);
+        if (!g) return false;
+        if (ch.targetAmount > 0) g.targetAmount = ch.targetAmount;
+        if (ch.savedAmount !== undefined && ch.savedAmount >= 0) g.savedAmount = ch.savedAmount;
+        saveGoals(list);
+        return true;
+      }
+      if (it.entityType === 'debt') {
+        const list = getDebts();
+        const d = list.find(x => x.id === it.targetId);
+        if (!d) return false;
+        if (ch.amount > 0) d.amount = ch.amount;
+        if (ch.dueDate) d.dueDate = ch.dueDate;
+        saveDebts(list);
+        return true;
+      }
+      if (it.entityType === 'card') {
+        const acc = (state.accounts || []).find(x => x.id === it.targetId);
+        if (!acc) return false;
+        const delta = (Number(ch.currentBalance) || 0) - (Number(acc.currentBalance) || 0);
+        const newInit = (Number(acc.initialBalance) || 0) + delta;
+        enqueueOp('updateAccount', {
+          id: acc.id,
+          name: acc.name,
+          type: acc.type || 'کارت بانکی',
+          initialBalance: newInit,
+          notes: acc.notes || '',
+          cardNumber: acc.cardNumber || ''
+        }, 'موجودی کارت ویرایش شد');
+        return true;
+      }
       if (it.entityType === 'work') {
         const w = (state.workItems || []).find(x => x.id === it.targetId);
         if (!w) return false;
@@ -11268,6 +11724,7 @@
         if (!r) return false;
         if (ch.dueDate) r.dueDate = ch.dueDate;
         if (ch.amount > 0) r.amount = ch.amount;
+        if (ch.title) r.title = ch.title;
         saveReminders(list);
         return true;
       }
