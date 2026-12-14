@@ -376,7 +376,7 @@
           '<div class="bcd-bal' + (bal < 0 ? ' neg' : '') + '">' + maskAmt(fmtSigned(bal)) + ' <span style="font-size:12px;color:var(--muted);">تومان</span></div>' +
           (lk > 0 ? '<div class="row-sub" style="margin-top:4px;">قفل‌شده: ' + maskAmt(fmt(lk)) + ' ت • آزاد: ' + maskAmt(fmt(freeBal)) + ' ت</div>' : '') +
           (holder ? '<div class="row-sub" style="margin-top:3px;">به نام: ' + escapeHtml(holder) + '</div>' : '') +
-          (digits.length >= 4 ? '<div class="row-sub" style="margin-top:4px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;">' + (isPrivacyOn ? ('•••• ' + toFa(digits.slice(-4))) : digits.replace(/(\d{4})(?=\d)/g, '$1 ')) + '</div>' : '') +
+          (digits.length >= 4 ? '<div class="row-sub" style="margin-top:4px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;">' + (isPrivacyOn ? ('•••• ' + digits.slice(-4)) : digits.replace(/(\d{4})(?=\d)/g, '$1 ')) + '</div>' : '') +
         '</div>';
       document.getElementById('bcdActions').innerHTML =
         '<button type="button" class="btn btn-primary btn-sm" onclick="closeSheet(\'bankCardDetailSheet\'); quickCardTxById(\'' + idJs + '\')">+ ثبت تراکنش</button>' +
@@ -1512,31 +1512,40 @@
       window.addEventListener('pointercancel', endSegDrag, { passive: true });
     })();
 
-    // G4: Safe auto-dim of floating mic button when overlapping section header links ("مشاهده همه")
-    (function initMicOverlapDim() {
+    // v1.0.3: Floating voice FAB is 100% visible at rest, gently dims while scrolling, and restores when stationary
+    (function initVoiceFabScrollDim() {
       if (typeof window === 'undefined') return;
-      let t = 0;
-      const check = () => {
-        t = 0;
-        const fab = (document.getElementById('voiceFab') || document.querySelector('.voice-fab'));
-        if (!fab) return;
-        const fr = fab.getBoundingClientRect();
-        if (!fr.width || !fr.height) return;
-        let hit = false;
-        const links = document.querySelectorAll('.view.active .link-btn, .view.active .v55-card-head, .view.active .mini-btn, .view.active .home-client-cta');
-        for (let i = 0; i < links.length; i++) {
-          const r = links[i].getBoundingClientRect();
-          if (r.width && r.height && !(fr.right < r.left - 6 || fr.left > r.right + 6 || fr.bottom < r.top - 6 || fr.top > r.bottom + 6)) {
-            hit = true; break;
-          }
-        }
-        fab.classList.toggle('is-dimmed', hit);
+      let idleTimer = null;
+      const getFab = () => document.getElementById('voiceFab') || document.querySelector('.voice-fab');
+      const setDim = (on) => {
+        const fab = getFab();
+        if (fab) fab.classList.toggle('is-dimmed', !!on);
       };
-      const sched = () => { if (!t) t = requestAnimationFrame(check); };
-      window.__checkMicDim = sched;
-      window.addEventListener('scroll', sched, { passive: true });
-      window.addEventListener('resize', sched, { passive: true });
-      setTimeout(sched, 400);
+      const onScroll = () => {
+        setDim(true);
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          idleTimer = null;
+          setDim(false);
+        }, 480);
+      };
+      const clearNow = () => {
+        if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+        setDim(false);
+      };
+      window.__checkMicDim = clearNow;
+      window.addEventListener('scroll', onScroll, { passive: true });
+      const bindFabTouch = () => {
+        const fab = getFab();
+        if (!fab || fab.dataset.dimBound) return;
+        fab.dataset.dimBound = '1';
+        fab.addEventListener('pointerdown', clearNow, { passive: true });
+        fab.addEventListener('mouseenter', clearNow, { passive: true });
+        setDim(false);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindFabTouch);
+      else bindFabTouch();
+      setTimeout(bindFabTouch, 250);
     })();
 
     document.addEventListener('click', function(ev) {
@@ -5972,7 +5981,7 @@
           const idJs = escapeHtml(a.id).replace(/'/g, "\\'");
           const numTxt = digits.length >= 4
             ? (isPrivacyOn
-                ? ('•••• <strong class="bc-last4">' + toFa(digits.slice(-4)) + '</strong>')
+                ? ('<span class="bc-full-num" dir="ltr">•••• <strong class="bc-last4">' + digits.slice(-4) + '</strong></span>')
                 : ('<span class="bc-full-num">' + digits.replace(/(\d{4})(?=\d)/g, '$1 ') + '</span>'))
             : '';
           const pill = lk > 0
@@ -8231,6 +8240,33 @@
       else if (code === 'openReport') { switchView('wallet'); setWalletSubTab('report'); }
       else if (code.startsWith('cat:')) { switchView('wallet'); setTxFilterCategory(code.slice(4)); }
       else if (code.startsWith('client:')) { switchView('clients'); openClientDetail(code.slice(7)); }
+      else if (code.startsWith('calcTx:')) {
+        const parts = code.split(':');
+        const mode = parts[1] === 'income' ? 'درآمد' : 'هزینه';
+        const val = Math.max(0, Math.round(Number(parts[2]) || 0));
+        openActionForm('tx');
+        setTxType(mode);
+        if (val > 0) { setMoneyInput('txAmount', val); if (typeof updateTxAmountWords === 'function') updateTxAmountWords(); }
+      }
+      else if (code.startsWith('calcTransfer:')) {
+        const val = Math.max(0, Math.round(Number(code.slice(13)) || 0));
+        openActionForm('transfer');
+        if (val > 0) setMoneyInput('trAmount', val);
+      }
+      else if (code.startsWith('calcReminder:')) {
+        const val = Math.max(0, Math.round(Number(code.slice(13)) || 0));
+        openReminderModal('fin', todayJalali());
+        if (val > 0) setMoneyInput('remAmount', val);
+      }
+      else if (code.startsWith('calcDebt:')) {
+        const val = Math.max(0, Math.round(Number(code.slice(9)) || 0));
+        openDebtModal();
+        if (val > 0) setMoneyInput('debtAmount', val);
+      }
+      else if (code.startsWith('copyAmt:')) {
+        const val = code.slice(8);
+        copyText(val, 'مبلغ ' + fmt(Number(val) || 0) + ' تومان کپی شد');
+      }
     }
 
     function parsePersianTargetDate(rawTxt) {
@@ -8291,6 +8327,451 @@
       return null;
     }
 
+
+    // ==================== v1.0.3: ماشین حساب هوشمند و تحلیلگر مالی دستیار صوتی ====================
+    window.__lastCalcAmount = 0;
+
+    function _safeEvalMathExpr(exprStr) {
+      const tokens = [];
+      const s = String(exprStr || '').replace(/\s+/g, '');
+      let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        if ((ch >= '0' && ch <= '9') || ch === '.') {
+          let num = '';
+          let dot = 0;
+          while (i < s.length && ((s[i] >= '0' && s[i] <= '9') || s[i] === '.')) {
+            if (s[i] === '.') { if (++dot > 1) return NaN; }
+            num += s[i++];
+          }
+          const v = parseFloat(num);
+          if (!Number.isFinite(v)) return NaN;
+          tokens.push({ t: 'n', v });
+        } else if ('+-*/()'.includes(ch)) {
+          tokens.push({ t: 'o', v: ch });
+          i++;
+        } else {
+          return NaN;
+        }
+      }
+      if (!tokens.length) return NaN;
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const next = () => tokens[pos++];
+      function parseExpr() {
+        let left = parseTerm();
+        while (peek() && peek().t === 'o' && (peek().v === '+' || peek().v === '-')) {
+          const op = next().v;
+          const right = parseTerm();
+          left = op === '+' ? (left + right) : (left - right);
+        }
+        return left;
+      }
+      function parseTerm() {
+        let left = parseUnary();
+        while (peek() && peek().t === 'o' && (peek().v === '*' || peek().v === '/')) {
+          const op = next().v;
+          const right = parseUnary();
+          if (op === '/') { if (right === 0) return NaN; left = left / right; }
+          else left = left * right;
+        }
+        return left;
+      }
+      function parseUnary() {
+        if (peek() && peek().t === 'o' && peek().v === '-') { next(); return -parseUnary(); }
+        if (peek() && peek().t === 'o' && peek().v === '+') { next(); return parseUnary(); }
+        return parsePrimary();
+      }
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) return NaN;
+        if (tok.t === 'n') { next(); return tok.v; }
+        if (tok.t === 'o' && tok.v === '(') {
+          next();
+          const val = parseExpr();
+          if (!peek() || peek().t !== 'o' || peek().v !== ')') return NaN;
+          next();
+          return val;
+        }
+        return NaN;
+      }
+      const res = parseExpr();
+      return (pos === tokens.length && Number.isFinite(res)) ? res : NaN;
+    }
+
+    function _persianWordsToDigits(str) {
+      if (!str) return '';
+      let s = toEn(normFa(String(str)))
+        .replace(/٫/g, '.')
+        .replace(/پونصد/g, 'پانصد')
+        .replace(/شیشصد/g, 'ششصد')
+        .replace(/شیش/g, 'شش')
+        .replace(/هیجده/g, 'هجده')
+        .replace(/هفده/g, 'هفده');
+
+      const map = {
+        'صفر': 0, 'یک': 1, 'یه': 1, 'دو': 2, 'سه': 3, 'چهار': 4, 'پنج': 5, 'شش': 6, 'هفت': 7, 'هشت': 8, 'نه': 9,
+        'ده': 10, 'یازده': 11, 'دوازده': 12, 'سیزده': 13, 'چهارده': 14, 'پانزده': 15, 'پونزده': 15,
+        'شانزده': 16, 'شونزده': 16, 'هفده': 17, 'هجده': 18, 'نوزده': 19,
+        'بیست': 20, 'سی': 30, 'چهل': 40, 'پنجاه': 50, 'شصت': 60, 'هفتاد': 70, 'هشتاد': 80, 'نود': 90,
+        'صد': 100, 'یکصد': 100, 'دویست': 200, 'سیصد': 300, 'چهارصد': 400, 'پانصد': 500, 'ششصد': 600, 'هفتصد': 700, 'هشتصد': 800, 'نهصد': 900
+      };
+      // Protect fraction idioms like "یک سوم" and "یک چهارم"
+      s = s.replace(/یک\s*سوم/g, '__FRAC_1_3__').replace(/یک\s*چهارم/g, '__FRAC_1_4__');
+
+      // Tokenize by spaces, preserving punctuation
+      const toks = s.split(/\s+/);
+      const out = [];
+      let i = 0;
+      while (i < toks.length) {
+        const w = toks[i];
+        if (Object.prototype.hasOwnProperty.call(map, w)) {
+          let acc = map[w];
+          let j = i + 1;
+          while (j < toks.length) {
+            if (toks[j] === 'و' && j + 1 < toks.length) {
+              if (toks[j + 1] === 'نیم') {
+                acc += 0.5;
+                j += 2;
+                break;
+              }
+              if (Object.prototype.hasOwnProperty.call(map, toks[j + 1])) {
+                const nxt = map[toks[j + 1]];
+                // Only combine descending place values (e.g. 200 + 50 + 5), not two separate numbers
+                if (nxt < acc || (acc >= 100 && nxt < 100) || (acc >= 20 && acc < 100 && nxt < 10)) {
+                  acc += nxt;
+                  j += 2;
+                  continue;
+                }
+              }
+            } else if (Object.prototype.hasOwnProperty.call(map, toks[j])) {
+              const nxt = map[toks[j]];
+              if ((acc >= 100 && nxt < 100) || (acc >= 20 && acc < 100 && nxt < 10)) {
+                acc += nxt;
+                j += 1;
+                continue;
+              }
+            }
+            break;
+          }
+          out.push(String(acc));
+          i = j;
+        } else if (w === 'نیم' && (i === 0 || !/^\d/.test(toks[i - 1]))) {
+          out.push('0.5');
+          i++;
+        } else {
+          out.push(w);
+          i++;
+        }
+      }
+      return out.join(' ')
+        .replace(/(\d+)\s+و\s+نیم/g, (_, n) => String(parseFloat(n) + 0.5))
+        .replace(/__FRAC_1_3__/g, 'یک سوم')
+        .replace(/__FRAC_1_4__/g, 'یک چهارم');
+    }
+
+    function _parseVoiceCalcNumberToken(raw) {
+      if (!raw) return NaN;
+      let s = _persianWordsToDigits(raw).replace(/[،,٬_]/g, '').replace(/(?:تومان|تومن|ریال)/g, '').trim();
+      if (!s) return NaN;
+      // Contextual Jib balances
+      const totalBal = typeof getActiveTotalBalance === 'function' ? getActiveTotalBalance() : 0;
+      const totalLocked = typeof getTotalLockedThisMonth === 'function' ? getTotalLockedThisMonth() : 0;
+      const spendable = Math.max(0, totalBal - totalLocked);
+      const da = typeof computeDailyAllowance === 'function' ? computeDailyAllowance() : { remaining: 0, daily: 0 };
+      if (/^(?:موجودیم|کل\s*موجودی|موجودی\s*کل|موجودی)$/.test(s)) return totalBal;
+      if (/^(?:قابل\s*خرجم|موجودی\s*قابل\s*خرج|قابل\s*خرج)$/.test(s)) return spendable;
+      if (/^(?:مانده\s*امروز|سهمیه\s*امروز|بودجه\s*امروز)$/.test(s)) return Math.max(0, da.remaining || 0);
+      if (/^(?:همین|نتیجه|قبلی|این\s*مبلغ)$/.test(s) && window.__lastCalcAmount > 0) return window.__lastCalcAmount;
+
+      // Compound "X میلیون و Y هزار"
+      const comp = s.match(/^(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)\s*و\s*(\d+(?:\.\d+)?)\s*(?:هزار)?$/);
+      if (comp) {
+        const m = parseFloat(comp[1]) * 1e6;
+        const k = parseFloat(comp[2]);
+        return m + (k < 1000 ? k * 1000 : k);
+      }
+      const mBill = s.match(/^(\d+(?:\.\d+)?)\s*میلیارد$/);
+      if (mBill) return parseFloat(mBill[1]) * 1e9;
+      const mMil = s.match(/^(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)$/);
+      if (mMil) return parseFloat(mMil[1]) * 1e6;
+      const mThou = s.match(/^(\d+(?:\.\d+)?)\s*هزار$/);
+      if (mThou) return parseFloat(mThou[1]) * 1e3;
+      if (/^\d+(?:\.\d+)?$/.test(s)) return parseFloat(s);
+      if (typeof extractPersianAmount === 'function') {
+        const v = extractPersianAmount(s);
+        if (v > 0) return v;
+      }
+      return NaN;
+    }
+
+    function _buildVoiceCalcAnalysis(amount, formulaDisplay, extraNote) {
+      const rounded = Math.round(amount);
+      const absAmt = Math.abs(rounded);
+      window.__lastCalcAmount = absAmt;
+
+      const totalBal = typeof getActiveTotalBalance === 'function' ? getActiveTotalBalance() : 0;
+      const totalLocked = typeof getTotalLockedThisMonth === 'function' ? getTotalLockedThisMonth() : 0;
+      const spendable = Math.max(0, totalBal - totalLocked);
+      const da = typeof computeDailyAllowance === 'function' ? computeDailyAllowance() : { daily: 0, remaining: 0, daysLeft: 1 };
+
+      const lines = [];
+      lines.push('🧮 نتیجه محاسبه: ' + (rounded < 0 ? '−' : '') + fmt(absAmt) + ' تومان');
+      if (formulaDisplay) lines.push('فرمول: ' + formulaDisplay);
+      if (extraNote) lines.push(extraNote);
+
+      // Financial analysis against user's live Jib state
+      if (absAmt > 0 && (totalBal > 0 || spendable > 0)) {
+        const analysis = [];
+        if (spendable > 0) {
+          const pct = (absAmt / spendable) * 100;
+          const pctStr = pct >= 10 ? toFa(Math.round(pct)) : toFa(Number(pct.toFixed(1)));
+          if (absAmt <= spendable) {
+            analysis.push('• معادل ' + pctStr + '٪ از موجودی قابل خرجت (' + fmtShortToman(spendable) + ') — با کسرش ' + fmt(spendable - absAmt) + ' تومان قابل خرج می‌مونه.');
+          } else {
+            analysis.push('• ⚠️ این مبلغ ' + fmt(absAmt - spendable) + ' تومان بیشتر از موجودی قابل خرجت (' + fmtShortToman(spendable) + ') هست.');
+          }
+        }
+        if (da && da.daily > 0) {
+          const daysEq = absAmt / da.daily;
+          if (da.remaining > 0 && absAmt <= da.remaining) {
+            analysis.push('• از مانده امروزت (' + fmt(da.remaining) + ' ت) پوشش داده میشه و ' + fmt(da.remaining - absAmt) + ' تومان برای امروز باقی می‌مونه.');
+          } else if (daysEq >= 0.5) {
+            analysis.push('• معادل سهمیه ' + toFa(Number(daysEq.toFixed(1))) + ' روز از بودجه روزانه‌ات (' + fmtShortToman(da.daily) + ' در روز) هست.');
+          }
+        }
+        if (totalBal > 0) {
+          analysis.push('• اگر درآمد یا پس‌انداز باشه، کل موجودیت به ' + fmt(totalBal + absAmt) + ' تومان می‌رسه.');
+        }
+        if (analysis.length) {
+          lines.push('');
+          lines.push('📊 تحلیل روی جیب تو:');
+          lines.push(...analysis);
+        }
+      }
+
+      if (absAmt > 0) {
+        lines.push('');
+        lines.push('این مبلغ رو چیکار می‌خوای بکنی؟ (می‌تونی روی یکی از گزینه‌ها بزنی یا صوتی بگی «همین رو خرج بزن»)');
+      }
+
+      const actions = absAmt > 0 ? [
+        { label: 'ثبت هزینه', code: 'calcTx:expense:' + absAmt },
+        { label: 'ثبت درآمد', code: 'calcTx:income:' + absAmt },
+        { label: 'انتقال کارت', code: 'calcTransfer:' + absAmt },
+        { label: 'یادآور / قسط', code: 'calcReminder:' + absAmt },
+        { label: 'قرض / دنگ', code: 'calcDebt:' + absAmt },
+        { label: 'کپی مبلغ', code: 'copyAmt:' + absAmt }
+      ] : [];
+
+      return { kind: 'qa', answer: lines.join('\n'), actions };
+    }
+
+    function parseVoiceCalculator(rawTxt) {
+      if (!rawTxt) return null;
+      const orig = normFa(rawTxt).trim();
+      const s0 = _persianWordsToDigits(orig);
+
+      // Guard: skip Jalali dates (1405/09/23) and 16-digit card numbers (6219-8619-1234-5678)
+      if (/^\s*1[34]\d{2}[\/\-.]\d{1,2}[\/\-.]\d{1,2}\s*$/.test(s0)) return null;
+      if (/\b\d{4}[\s-]\d{4}[\s-]\d{4}[\s-]\d{4}\b/.test(s0)) return null;
+
+      // 0) Follow-up direct execution on last calculated amount («همین رو خرج بزن», «اینو درآمد ثبت کن»)
+      if (window.__lastCalcAmount > 0 && /(?:همین|این\s*مبلغ|اینو|نتیجه|مبلغ\s*قبلی)/.test(s0)) {
+        const lastA = window.__lastCalcAmount;
+        const isMathFollow = /(?:درصد|تقسیم|ضرب|به\s*علاوه|بعلاوه|منهای|منها|تخفیف|مالیات|[+\-*/×÷%])/.test(s0);
+        if (!isMathFollow) {
+          if (/(?:خرج|هزینه|خرید|پرداخت)/.test(s0)) {
+            setTimeout(() => runVoiceQaAction('calcTx:expense:' + lastA), 60);
+            return { kind: 'qa', answer: 'فرم ثبت هزینه با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
+          }
+          if (/(?:درآمد|واریز|دریافت)/.test(s0)) {
+            setTimeout(() => runVoiceQaAction('calcTx:income:' + lastA), 60);
+            return { kind: 'qa', answer: 'فرم ثبت درآمد با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
+          }
+          if (/(?:انتقال|کارت\s*به\s*کارت)/.test(s0)) {
+            setTimeout(() => runVoiceQaAction('calcTransfer:' + lastA), 60);
+            return { kind: 'qa', answer: 'فرم انتقال بین کارت‌ها با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
+          }
+          if (/(?:قسط|یادآور|یادآوری)/.test(s0)) {
+            setTimeout(() => runVoiceQaAction('calcReminder:' + lastA), 60);
+            return { kind: 'qa', answer: 'فرم یادآور مالی با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
+          }
+          if (/(?:قرض|دنگ|بدهی|طلب)/.test(s0)) {
+            setTimeout(() => runVoiceQaAction('calcDebt:' + lastA), 60);
+            return { kind: 'qa', answer: 'فرم قرض و دنگ با مبلغ ' + fmt(lastA) + ' تومان باز شد.' };
+          }
+        }
+      }
+
+      // Check if this is a calculator / math / what-if query
+      const hasMathOp = /[+*×÷/%]|\d\s*-\s*\d|(?:به\s*علاوه|بعلاوه|به\s*اضافه|منهای|منها|ضربدر|ضرب\s*در|تقسیم\s*بر|تقسیم\s*به|قسمت\s*بر|درصد|تخفیف|مالیات|ارزش\s*افزوده|نفری\s*چقدر|بین\s*\d+\s*نفر|\d+\s*تا\s*\d+)/.test(s0);
+      const hasWhatIf = /(?:اگه|اگر|با\s*کسر).*(?:خرج\s*کنم|بدم|کم\s*کنم).*(?:چقدر|چند|میمونه|می‌مونه|باقی)/.test(s0)
+        || /(?:نصف|یک\s*سوم|یک\s*چهارم|دوبرابر|دو\s*برابر|سه\s*برابر).*(?:موجودیم|قابل\s*خرجم|مانده\s*امروز|همین|نتیجه)/.test(s0);
+      const hasCalcTrigger = /(?:حساب\s*کن|محاسبه\s*کن|ماشین\s*حساب|چقدر\s*میشه|چقد\s*میشه|چند\s*میشه|میشه\s*چقدر|میشه\s*چند)/.test(s0);
+
+      if (!hasMathOp && !hasWhatIf) return null;
+      // Avoid hijacking normal transactions that only mention "تخفیف" without a % or math question
+      if (!hasCalcTrigger && !hasWhatIf && !/[+*×÷/%]|(?:به\s*علاوه|بعلاوه|منهای|منها|ضربدر|ضرب\s*در|تقسیم\s*بر|تقسیم\s*به|درصد|بین\s*\d+\s*نفر|\d+\s*تا\s*\d+)/.test(s0)) {
+        return null;
+      }
+
+      const totalBal = typeof getActiveTotalBalance === 'function' ? getActiveTotalBalance() : 0;
+      const totalLocked = typeof getTotalLockedThisMonth === 'function' ? getTotalLockedThisMonth() : 0;
+      const spendable = Math.max(0, totalBal - totalLocked);
+
+      // 1) "اگه X خرج کنم چقدر میمونه؟"
+      const whatIfM = s0.match(/(?:اگه|اگر|با\s*کسر)\s+(.+?)\s+(?:خرج\s*کنم|بدم|کم\s*کنم|بخرم)/);
+      if (whatIfM && /(?:چقدر|چند|میمونه|می‌مونه|باقی)/.test(s0)) {
+        const subAmt = _parseVoiceCalcNumberToken(whatIfM[1]);
+        if (Number.isFinite(subAmt) && subAmt > 0) {
+          const base = /موجودیم|کل\s*موجودی/.test(s0) ? totalBal : spendable;
+          const rem = base - subAmt;
+          const lbl = /موجودیم|کل\s*موجودی/.test(s0) ? 'موجودی کل' : 'موجودی قابل خرج';
+          return _buildVoiceCalcAnalysis(
+            rem,
+            fmt(base) + ' − ' + fmt(subAmt) + ' = ' + (rem < 0 ? '−' : '') + fmt(Math.abs(rem)) + ' تومان',
+            'پس از کسر ' + fmt(subAmt) + ' تومان از ' + lbl + '، این مبلغ باقی می‌ماند.'
+          );
+        }
+      }
+
+      // 2) Fractions of live balance ("نصف موجودیم", "یک سوم قابل خرجم")
+      const fracM = s0.match(/(نصف|یک\s*سوم|یک\s*چهارم|دوبرابر|دو\s*برابر|سه\s*برابر)\s*(?:از\s*)?(موجودیم|کل\s*موجودی|موجودی\s*کل|قابل\s*خرجم|موجودی\s*قابل\s*خرج|مانده\s*امروز|همین|نتیجه)/);
+      if (fracM) {
+        const multMap = { 'نصف': 0.5, 'یک سوم': 1/3, 'یک چهارم': 0.25, 'دوبرابر': 2, 'دو برابر': 2, 'سه برابر': 3 };
+        const fk = fracM[1].replace(/\s+/g, ' ');
+        const mult = multMap[fk] || 0.5;
+        const base = _parseVoiceCalcNumberToken(fracM[2]);
+        if (Number.isFinite(base) && base > 0) {
+          const res = base * mult;
+          return _buildVoiceCalcAnalysis(res, fracM[1] + ' × ' + fmt(base) + ' = ' + fmt(Math.round(res)) + ' تومان', '');
+        }
+      }
+
+      // Clean filler words for expression parsing
+      let clean = s0
+        .replace(/(?:لطفاً|لطفا|برام|بگو|حساب\s*کن|محاسبه\s*کن|ماشین\s*حساب|چقدر\s*میشه|چقد\s*میشه|چند\s*میشه|میشه\s*چقدر|میشه\s*چند|میشه|میشود|بشه|کن|بزن|\?|؟)/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+
+      // Prepend last calculated amount for chained follow-up ("تقسیم بر ۲", "ضربدر ۳", "۲۰ درصدش", "به علاوه ۵۰۰ هزار")
+      if (window.__lastCalcAmount > 0) {
+        if (/^(?:تقسیم\s*بر|تقسیم\s*به|ضربدر|ضرب\s*در|به\s*علاوه|بعلاوه|به\s*اضافه|منهای|منها|[+\-*/×÷])/.test(clean)) {
+          clean = String(window.__lastCalcAmount) + ' ' + clean;
+        } else if (/^(\d+(?:\.\d+)?)\s*(?:درصدش|%\s*ش)/.test(clean)) {
+          clean = clean.replace(/(?:درصدش|%\s*ش)/, ' درصد ' + String(window.__lastCalcAmount));
+        }
+      }
+
+      // 3) Split per-person: "۵ میلیون بین ۴ نفر" / "دنگ ۲ میلیون بین ۳ نفر" / "۲ میلیون تقسیم بر ۴ نفر"
+      const splitM = clean.match(/(?:دنگ\s*)?(.+?)\s*(?:بین|تقسیم\s*بر|تقسیم\s*به|÷|\/)\s*(\d+(?:\.\d+)?)\s*نفر/);
+      if (splitM) {
+        const tot = _parseVoiceCalcNumberToken(splitM[1]);
+        const ppl = parseFloat(splitM[2]);
+        if (Number.isFinite(tot) && tot > 0 && Number.isFinite(ppl) && ppl > 0) {
+          const each = tot / ppl;
+          return _buildVoiceCalcAnalysis(
+            each,
+            fmt(Math.round(tot)) + ' ÷ ' + toFa(ppl) + ' نفر = ' + fmt(Math.round(each)) + ' تومان',
+            '👥 سهم هر نفر از ' + fmt(Math.round(tot)) + ' تومان برای ' + toFa(ppl) + ' نفر'
+          );
+        }
+      }
+
+      // 4) Percentage discount / tax / plain percentage
+      // 4a) "P درصد تخفیف روی X" OR "X با P درصد تخفیف" OR "X منهای P درصد"
+      let discP = NaN, discBase = NaN;
+      let dm = clean.match(/(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*تخفیف\s*(?:روی|از|برای)?\s*(.+)/);
+      if (dm) { discP = parseFloat(dm[1]); discBase = _parseVoiceCalcNumberToken(dm[2]); }
+      if (!Number.isFinite(discBase)) {
+        dm = clean.match(/(.+?)\s*(?:با|منهای|منها|-)\s*(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*(?:تخفیف)?$/);
+        if (dm && /(?:تخفیف|منهای|منها|-)/.test(clean)) { discBase = _parseVoiceCalcNumberToken(dm[1]); discP = parseFloat(dm[2]); }
+      }
+      if (Number.isFinite(discP) && Number.isFinite(discBase) && discBase > 0) {
+        const diff = discBase * (discP / 100);
+        const finalV = discBase - diff;
+        return _buildVoiceCalcAnalysis(
+          finalV,
+          fmt(Math.round(discBase)) + ' − ' + toFa(discP) + '٪ = ' + fmt(Math.round(finalV)) + ' تومان',
+          '🏷️ مقدار تخفیف (' + toFa(discP) + '٪): ' + fmt(Math.round(diff)) + ' تومان'
+        );
+      }
+
+      // 4b) "X با P درصد مالیات / ارزش افزوده / سود" OR "X به علاوه P درصد"
+      let taxP = NaN, taxBase = NaN;
+      let tm = clean.match(/(.+?)\s*(?:با|به\s*علاوه|بعلاوه|به\s*اضافه|\+)\s*(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*(?:مالیات|ارزش\s*افزوده|سود|کارمزد)?$/);
+      if (tm) { taxBase = _parseVoiceCalcNumberToken(tm[1]); taxP = parseFloat(tm[2]); }
+      if (!Number.isFinite(taxBase)) {
+        tm = clean.match(/(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*(?:مالیات|ارزش\s*افزوده|سود|کارمزد)\s*(?:روی|از|برای)?\s*(.+)/);
+        if (tm) { taxP = parseFloat(tm[1]); taxBase = _parseVoiceCalcNumberToken(tm[2]); }
+      }
+      if (Number.isFinite(taxP) && Number.isFinite(taxBase) && taxBase > 0) {
+        const add = taxBase * (taxP / 100);
+        const finalV = taxBase + add;
+        return _buildVoiceCalcAnalysis(
+          finalV,
+          fmt(Math.round(taxBase)) + ' + ' + toFa(taxP) + '٪ = ' + fmt(Math.round(finalV)) + ' تومان',
+          '➕ مبلغ افزوده‌شده (' + toFa(taxP) + '٪): ' + fmt(Math.round(add)) + ' تومان'
+        );
+      }
+
+      // 4c) Plain percentage: "P درصد از X" / "P درصد X"
+      const pm = clean.match(/(\d+(?:\.\d+)?)\s*(?:درصد|%)\s*(?:از|روی)?\s*(.+)/);
+      if (pm) {
+        const pVal = parseFloat(pm[1]);
+        const base = _parseVoiceCalcNumberToken(pm[2]);
+        if (Number.isFinite(pVal) && Number.isFinite(base) && base > 0) {
+          const res = base * (pVal / 100);
+          return _buildVoiceCalcAnalysis(
+            res,
+            toFa(pVal) + '٪ × ' + fmt(Math.round(base)) + ' = ' + fmt(Math.round(res)) + ' تومان',
+            'باقی‌مانده (' + toFa(100 - pVal) + '٪): ' + fmt(Math.round(base - res)) + ' تومان'
+          );
+        }
+      }
+
+      // 5) General arithmetic expression (supports Persian multipliers, "۳ تا ۲۵۰ هزار + ۱۵۰ تومن", etc.)
+      let expr = clean
+        .replace(/[،,٬_]/g, '')
+        .replace(/موجودیم|کل\s*موجودی|موجودی\s*کل/g, String(totalBal))
+        .replace(/قابل\s*خرجم|موجودی\s*قابل\s*خرج/g, String(spendable))
+        .replace(/(?:همین|نتیجه)/g, window.__lastCalcAmount > 0 ? String(window.__lastCalcAmount) : '')
+        // "N تا M" -> "N * M"
+        .replace(/(\d+(?:\.\d+)?)\s*تا\s*(\d)/g, '$1 * $2')
+        // Compound "X میلیون و Y هزار" -> "(X*1000000 + Y*1000)"
+        .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)\s*و\s*(\d+(?:\.\d+)?)\s*هزار/g, '($1*1000000+$2*1000)')
+        .replace(/(\d+(?:\.\d+)?)\s*میلیارد/g, '($1*1000000000)')
+        .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)/g, '($1*1000000)')
+        .replace(/(\d+(?:\.\d+)?)\s*هزار/g, '($1*1000)')
+        // Spoken math operators
+        .replace(/(?:به\s*علاوه|بعلاوه|به\s*اضافه|جمع\s*با|جمع\s*کن\s*با)/g, '+')
+        .replace(/(?:منهای|منها|کم\s*کن\s*از|کسر\s*کن\s*از)/g, '-')
+        .replace(/(?:ضربدر|ضرب\s*در|ضرب\s*کن\s*در|برابر|×)/g, '*')
+        .replace(/(?:تقسیم\s*بر|تقسیم\s*به|تقسیم\s*کن\s*بر|قسمت\s*بر|÷)/g, '/')
+        .replace(/(?:تومان|تومن|ریال|عدد|دونه|دانه|ماه|روز|نفر|تایی)/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+
+      // Must contain at least one binary math operator and only valid math characters
+      if (!/[+\-*/]/.test(expr)) return null;
+      if (!/^[\d.+\-*/()\s]+$/.test(expr)) return null;
+
+      const val = _safeEvalMathExpr(expr);
+      if (!Number.isFinite(val)) return null;
+
+      // Pretty formula for display
+      const prettyFormula = expr
+        .replace(/\((\d+(?:\.\d+)?)\*1000000000\)/g, (_, n) => toFa(n) + ' میلیارد')
+        .replace(/\((\d+(?:\.\d+)?)\*1000000\)/g, (_, n) => toFa(n) + ' میلیون')
+        .replace(/\((\d+(?:\.\d+)?)\*1000\)/g, (_, n) => toFa(n) + ' هزار')
+        .replace(/\*/g, ' × ')
+        .replace(/\//g, ' ÷ ')
+        .replace(/\+/g, ' + ')
+        .replace(/-/g, ' − ')
+        .replace(/\s+/g, ' ').trim();
+
+      return _buildVoiceCalcAnalysis(val, toFa(prettyFormula) + ' = ' + (val < 0 ? '−' : '') + fmt(Math.round(Math.abs(val))) + ' تومان', '');
+    }
+
     function parseSingleVoiceClause(rawClause) {
       const txt = normFa(rawClause).replace(/پس\s+انداز/g, 'پس‌انداز').trim();
       if (!txt || txt.length < 3) return null;
@@ -8313,6 +8794,12 @@
       const matchedClient = fuzzyFindName(txt, state.clients.map(c => c.name));
       const defCard = matchedAcc || accList[0] || 'بلو';
 
+
+      // -۳.۹۸) v1.0.3: ماشین حساب هوشمند و تحلیلگر مالی صوتی
+      if (typeof parseVoiceCalculator === 'function') {
+        const _vc = parseVoiceCalculator(rawClause);
+        if (_vc) return _vc;
+      }
 
       // -۳.۹۵) v64: ویرایش عمومی صوتی (قسط، اشتراک، کار، یادآور، تراکنش)
       if (typeof parseVoiceEditCommand === 'function') {
@@ -9310,7 +9797,7 @@
       const qaItem = results.find(r => r.kind === 'qa');
       if (qaItem) {
         if (qaBox) {
-          const ansHtml = '<div style="white-space:pre-line;line-height:1.75;">' + escapeHtml(qaItem.answer) + '</div>';
+          const ansHtml = '<div style="white-space:pre-line;line-height:1.75;text-align:right;">' + escapeHtml(qaItem.answer) + '</div>';
           const actsHtml = (qaItem.actions && qaItem.actions.length)
             ? '<div class="qa-actions-row">' + qaItem.actions.map(a =>
                 '<button type="button" class="qa-act-chip" onclick="runVoiceQaAction(\'' + escJsAttr(a.code) + '\')">' + escapeHtml(a.label) + '</button>'
