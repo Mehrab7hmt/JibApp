@@ -485,7 +485,6 @@
       </div>
 
       <div id="tasksWorksPane">
-        <div id="overtimeSummaryCard"></div>
         <div id="sessionTodayCard"></div>
         <div class="search-filter-row">
           <input type="text" class="input" id="searchWorks" placeholder="جستجو در عنوان، کارفرما یا توضیحات..." oninput="resetWorkPage(); renderWorks()" />
@@ -579,6 +578,16 @@
           <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openDebtModal()">+ قرض / دنگ</button>
         </div>
         <div id="planBody_debts" class="plan-col-body"><div id="walletDebtsInline"></div></div>
+
+        <div id="planOvertimeWrap" class="fixed-salary-only" style="margin-top:16px;">
+          <div class="plan-section-head">
+            <div class="plan-col-left">
+              <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>اضافه‌کاری و ساعت کاری</h3>
+            </div>
+            <button type="button" class="btn-ghost-add" onclick="openOvertimeSheet(null, true)">+ ثبت جدید</button>
+          </div>
+          <div id="overtimeSummaryCard"></div>
+        </div>
       </div>
 
       <div id="walletPaneSubs" style="display:none;">
@@ -881,7 +890,7 @@
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           <span class="qt-title" data-lbl="دریافتی از {org}">دریافتی کارفرما</span><span class="qt-sub">کسر بدهی + واریز به کارت</span>
         </button>
-        <button class="quick-tile" onclick="openActionForm('salary')">
+        <button class="quick-tile fixed-salary-only" onclick="openActionForm('salary')">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
           <span class="qt-title">ثبت حقوق ماهانه</span><span class="qt-sub">واریز حقوق به کارت (مثلاً مهر)</span>
         </button>
@@ -1572,26 +1581,32 @@
           <div class="set-group-title">بودجه ماهانه و درآمد ثابت (اختیاری)</div>
           <div class="set-group-box">
             <div class="set-block">
-              <div class="set-sub" style="margin-bottom:10px;">سقف خرج و هدف پس‌انداز ماهانه‌ات را تنظیم کن. اگر حقوق ثابت هم داری، پایه آن را اینجا ذخیره کن تا موقع ثبت حقوق بتوانی به‌راحتی اضافه‌کار یا کسری اضافه کنی.</div>
-              <div class="two-col" style="margin-bottom:10px;">
-                <div class="field" style="margin-bottom:0;">
-                  <label>پایه حقوق ماهانه</label>
-                  <input type="text" inputmode="numeric" class="input" id="cfgSalaryAmt" dir="ltr" placeholder="مثلاً 25,000,000" oninput="formatMoneyInput(this)" />
+              <div class="set-toggle-row" style="padding:2px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <div>
+                  <div class="set-label">حقوق ثابت و اضافه‌کاری</div>
+                  <div class="set-sub" style="margin:2px 0 0;">اگر حقوق ثابت نداری خاموشش کن تا کل بخش حقوق و اضافه‌کاری از اپ پنهان شود.</div>
                 </div>
-                <div class="field" style="margin-bottom:0;">
-                  <label>کارت واریز حقوق</label>
-                  <select id="cfgSalaryAcc"></select>
-                </div>
+                <button type="button" class="switch on" id="swFixedSalary" onclick="toggleFixedSalaryMode()" aria-label="فعال‌سازی حقوق ثابت و اضافه‌کاری"></button>
               </div>
-              <div class="two-col" style="margin-bottom:12px;">
-                <div class="field" style="margin-bottom:0;">
-                  <label>روز واریز (۱ تا ۳۰)</label>
+              <div id="fixedSalaryFieldsWrap">
+                <div class="two-col" style="margin-bottom:10px;">
+                  <div class="field" style="margin-bottom:0;">
+                    <label>پایه حقوق ماهانه</label>
+                    <input type="text" inputmode="numeric" class="input" id="cfgSalaryAmt" dir="ltr" placeholder="مثلاً 25,000,000" oninput="formatMoneyInput(this)" />
+                  </div>
+                  <div class="field" style="margin-bottom:0;">
+                    <label>کارت واریز حقوق</label>
+                    <select id="cfgSalaryAcc"></select>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:12px;">
+                  <label>روز واریز حقوق (۱ تا ۳۰)</label>
                   <input type="text" inputmode="numeric" class="input" id="cfgSalaryDay" dir="ltr" placeholder="مثلاً 1 یا 5" />
                 </div>
-                <div class="field" style="margin-bottom:0;">
-                  <label>نام برند روی فاکتور</label>
-                  <input type="text" class="input" id="cfgBrandName" placeholder="مثلاً جیب یا نام برندت" />
-                </div>
+              </div>
+              <div class="field" style="margin-bottom:12px;">
+                <label>نام برند روی فاکتور</label>
+                <input type="text" class="input" id="cfgBrandName" placeholder="مثلاً جیب یا نام برندت" />
               </div>
               <div class="two-col" style="margin-bottom:10px;">
                 <div class="field" style="margin-bottom:0;">
@@ -1615,7 +1630,7 @@
                 <button type="button" class="btn btn-primary btn-sm" onclick="saveSalaryConfig()">ذخیره تنظیمات</button>
                 <button type="button" class="btn btn-soft btn-sm" onclick="resetSalaryConfig()">بازگشت به پیش‌فرض</button>
               </div>
-              <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="closeSheet('settingsSheet'); openActionForm('salary');">+ ثبت حقوق این ماه (با اضافه‌کار یا کسری)</button>
+              <button type="button" class="btn btn-soft btn-sm fixed-salary-only" style="width:100%;" onclick="closeSheet('settingsSheet'); openActionForm('salary');">+ ثبت حقوق این ماه (با اضافه‌کار یا کسری)</button>
             </div>
           </div>
         </div>
@@ -1738,7 +1753,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب ۱٫۰٫۹</span>
+            <span>جیب ۱٫۱٫۰</span>
             <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
@@ -1912,27 +1927,55 @@
 
   <!-- ==================== شیت ثبت و گزارش اضافه‌کاری ==================== -->
   <div class="sheet-backdrop" id="overtimeSheet" onclick="backdropClose(event, 'overtimeSheet')">
-    <div class="sheet-box">
+    <div class="sheet-box ot-sheet-box">
       <div class="sheet-handle"></div>
-      <div class="sheet-head">
+      <div class="sheet-head" style="margin-bottom:14px;">
         <h3 class="sheet-title">اضافه‌کاری و ساعت کاری</h3>
-        <button class="mini-btn" onclick="closeSheet('overtimeSheet')">بستن</button>
+        <button type="button" class="mini-btn" onclick="closeSheet('overtimeSheet')">بستن</button>
       </div>
-      <div class="ot-month-bar">
-        <button type="button" class="mini-btn" onclick="shiftOvertimeMonth(-1)" aria-label="ماه قبل">‹</button>
-        <strong id="otMonthLabel" style="font-size:13px;"></strong>
-        <button type="button" class="mini-btn" onclick="shiftOvertimeMonth(1)" aria-label="ماه بعد">›</button>
-      </div>
-      <div id="otMonthStats" class="ot-stats-box"></div>
-      <form onsubmit="submitOvertimeForm(event)" class="ot-form-card">
-        <div class="field"><label>عنوان / شرح کار</label><input type="text" class="input" id="otTitle" placeholder="مثلاً: کار مصاحبه، تدوین..." required /></div>
-        <div class="form-row-2">
-          <div class="field"><label>مدت (ساعت)</label><input type="text" inputmode="decimal" class="input" id="otHours" dir="ltr" placeholder="مثلاً: 2.5" required /></div>
-          <div class="field"><label>تاریخ</label><input type="text" class="input" id="otDate" dir="ltr" placeholder="1405/09/24" /></div>
+
+      <div class="ot-hero">
+        <div class="ot-hero-nav">
+          <button type="button" class="ot-nav-btn" onclick="shiftOvertimeMonth(-1)" aria-label="ماه قبل">‹</button>
+          <strong id="otMonthLabel" class="ot-hero-month"></strong>
+          <button type="button" class="ot-nav-btn" onclick="shiftOvertimeMonth(1)" aria-label="ماه بعد">›</button>
         </div>
-        <button type="submit" class="btn-primary" style="width:100%;">ثبت اضافه‌کاری</button>
+        <div id="otMonthStats" class="ot-hero-total"></div>
+      </div>
+
+      <div class="ot-toolbar" id="otToolbar">
+        <span class="ot-list-heading">ثبت‌های این ماه</span>
+        <button type="button" class="ot-add-toggle-btn" id="otToggleFormBtn" onclick="toggleOvertimeForm()">+ ثبت جدید</button>
+      </div>
+
+      <form onsubmit="submitOvertimeForm(event)" class="ot-form-card" id="otFormWrap" style="display:none;">
+        <input type="hidden" id="otEditId" value="" />
+        <div class="ot-form-head">
+          <span id="otFormTitle" class="ot-form-title">ثبت اضافه‌کاری جدید</span>
+          <button type="button" class="ot-cancel-link" onclick="cancelOvertimeEdit()">بستن فرم</button>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>شرح کار</label>
+          <input type="text" class="input" id="otTitle" placeholder="مثلاً: کار مصاحبه، تدوین..." required />
+        </div>
+        <div class="ot-quick-chips" id="otQuickChips" aria-label="انتخاب سریع ساعت">
+          <button type="button" class="ot-chip" data-h="0.5" onclick="pickOvertimeHours(0.5)">نیم ساعت</button>
+          <button type="button" class="ot-chip" data-h="1" onclick="pickOvertimeHours(1)">۱ ساعت</button>
+          <button type="button" class="ot-chip" data-h="1.5" onclick="pickOvertimeHours(1.5)">۱٫۵ ساعت</button>
+          <button type="button" class="ot-chip" data-h="2" onclick="pickOvertimeHours(2)">۲ ساعت</button>
+          <button type="button" class="ot-chip" data-h="3" onclick="pickOvertimeHours(3)">۳ ساعت</button>
+        </div>
+        <div class="form-row-2" style="margin-bottom:12px;">
+          <div class="field" style="margin-bottom:0;"><label>مدت (ساعت)</label><input type="text" inputmode="decimal" class="input" id="otHours" dir="ltr" placeholder="مثلاً 1.5" oninput="syncOvertimeChipActive()" required /></div>
+          <div class="field" style="margin-bottom:0;"><label>تاریخ</label><input type="text" class="input" id="otDate" dir="ltr" placeholder="1405/09/24" /></div>
+        </div>
+        <div class="ot-form-actions">
+          <button type="submit" class="btn btn-primary" id="otSubmitBtn" style="flex:1;">ثبت اضافه‌کاری</button>
+          <button type="button" class="btn btn-soft" id="otCancelEditBtn" style="display:none;padding:0 16px;" onclick="cancelOvertimeEdit()">انصراف</button>
+        </div>
       </form>
-      <div id="otMonthList" style="margin-top:12px;"></div>
+
+      <div id="otMonthList" class="ot-list-wrap"></div>
     </div>
   </div>
 
