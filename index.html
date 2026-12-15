@@ -579,14 +579,16 @@
         </div>
         <div id="planBody_debts" class="plan-col-body"><div id="walletDebtsInline"></div></div>
 
-        <div id="planOvertimeWrap" class="fixed-salary-only" style="margin-top:16px;">
-          <div class="plan-section-head">
+        <div id="planOvertimeWrap" class="fixed-salary-only">
+          <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('overtime')" style="margin-top:14px;">
             <div class="plan-col-left">
-              <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>اضافه‌کاری و ساعت کاری</h3>
+              <svg class="plan-chev" id="planChev_overtime" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>اضافه‌کاری</h3>
+              <span class="plan-count-pill" id="planCnt_overtime" style="white-space:nowrap;"></span>
             </div>
-            <button type="button" class="btn-ghost-add" onclick="openOvertimeSheet(null, true)">+ ثبت جدید</button>
+            <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openOvertimeSheet(null, true)">+ اضافه‌کاری</button>
           </div>
-          <div id="overtimeSummaryCard"></div>
+          <div id="planBody_overtime" class="plan-col-body"><div id="overtimeSummaryCard"></div></div>
         </div>
       </div>
 
