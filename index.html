@@ -472,7 +472,7 @@
       <div class="sec-head" style="margin-top:2px;">
         <h2 class="sec-title" data-lbl="{tasksTitle}">کارها و یادآورها</h2>
         <div style="display:flex;gap:6px;">
-          <button class="btn-ghost-add" onclick="openOvertimeSheet()">+ اضافه‌کار</button>
+          
           <button class="btn-ghost-add" onclick="openReminderModal()">+ یادآور</button>
           <button class="btn-ghost-add mf-hide" onclick="openNewWorkByModel()" data-lbl="+ ثبت {item}">+ ثبت کار</button>
         </div>
@@ -1583,12 +1583,12 @@
           <div class="set-group-title">بودجه ماهانه و درآمد ثابت (اختیاری)</div>
           <div class="set-group-box">
             <div class="set-block">
-              <div class="set-toggle-row" style="padding:2px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div class="set-row" style="padding:2px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--border);">
                 <div>
                   <div class="set-label">حقوق ثابت و اضافه‌کاری</div>
-                  <div class="set-sub" style="margin:2px 0 0;">اگر حقوق ثابت نداری خاموشش کن تا کل بخش حقوق و اضافه‌کاری از اپ پنهان شود.</div>
+                  <div class="set-sub">اگر حقوق ثابت نداری خاموشش کن تا کل بخش حقوق و اضافه‌کاری پنهان شود</div>
                 </div>
-                <button type="button" class="switch on" id="swFixedSalary" onclick="toggleFixedSalaryMode()" aria-label="فعال‌سازی حقوق ثابت و اضافه‌کاری"></button>
+                <button type="button" class="toggle-switch on" id="swFixedSalary" onclick="toggleFixedSalaryMode()" aria-label="فعال‌سازی حقوق ثابت و اضافه‌کاری"></button>
               </div>
               <div id="fixedSalaryFieldsWrap">
                 <div class="two-col" style="margin-bottom:10px;">
@@ -1601,9 +1601,15 @@
                     <select id="cfgSalaryAcc"></select>
                   </div>
                 </div>
-                <div class="field" style="margin-bottom:12px;">
-                  <label>روز واریز حقوق (۱ تا ۳۰)</label>
-                  <input type="text" inputmode="numeric" class="input" id="cfgSalaryDay" dir="ltr" placeholder="مثلاً 1 یا 5" />
+                <div class="two-col" style="margin-bottom:12px;">
+                  <div class="field" style="margin-bottom:0;">
+                    <label>نرخ هر ساعت اضافه‌کاری (تومان)</label>
+                    <input type="text" inputmode="numeric" class="input" id="cfgOvertimeRate" dir="ltr" placeholder="مثلاً 300,000" oninput="formatMoneyInput(this)" />
+                  </div>
+                  <div class="field" style="margin-bottom:0;">
+                    <label>روز واریز حقوق (۱ تا ۳۰)</label>
+                    <input type="text" inputmode="numeric" class="input" id="cfgSalaryDay" dir="ltr" placeholder="مثلاً 1 یا 5" />
+                  </div>
                 </div>
               </div>
               <div class="field" style="margin-bottom:12px;">
@@ -1756,7 +1762,7 @@
 
           <div class="set-ver-bar">
             <span>جیب ۱٫۱٫۰</span>
-            <button type="button" class="link-btn" style="font-size:11.5px;" onclick="forceCheckUpdate()">بررسی آپدیت</button>
+            <button type="button" class="mini-btn" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
       </div>
@@ -1944,6 +1950,7 @@
         </div>
         <div id="otMonthStats" class="ot-hero-total"></div>
       </div>
+      <div id="otRateBar" class="ot-rate-strip"></div>
 
       <div class="ot-toolbar" id="otToolbar">
         <span class="ot-list-heading">ثبت‌های این ماه</span>
