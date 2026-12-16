@@ -572,10 +572,10 @@
         <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('debts')" style="margin-top:14px;">
           <div class="plan-col-left">
             <svg class="plan-chev" id="planChev_debts" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>قرض و دنگ شخصی</h3>
+            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>قرض و دنگ</h3>
             <span class="plan-count-pill" id="planCnt_debts"></span>
           </div>
-          <button type="button" class="btn-ghost-add" id="planDebtsAddBtn" onclick="event.stopPropagation(); onPlanDebtsAddClick()">+ قرض / دنگ</button>
+          
         </div>
         <div id="planBody_debts" class="plan-col-body"><div id="walletDebtsInline"></div></div>
 
@@ -896,9 +896,9 @@
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
           <span class="qt-title">ثبت حقوق ماهانه</span><span class="qt-sub">واریز حقوق به کارت (مثلاً مهر)</span>
         </button>
-        <button class="quick-tile" onclick="openActionForm('transfer')">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-          <span class="qt-title">کارت‌به‌کارت</span><span class="qt-sub">انتقال موجودی بین کارت‌ها</span>
+        <button class="quick-tile" onclick="closeSheet('quickSheet'); openDebtModal()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="qt-title">قرض و دنگ</span><span class="qt-sub">قرض، طلب یا دنگ اشتراکی</span>
         </button>
       </div>
     </div>
@@ -1135,36 +1135,46 @@
         <div class="field">
           <label>نوع حساب</label>
           <div class="pills" id="debtTypePills">
-            <button type="button" class="pill active" data-val="owed_to_me" onclick="setDebtType('owed_to_me')">طلب من (قرض دادم)</button>
-            <button type="button" class="pill" data-val="owed_by_me" onclick="setDebtType('owed_by_me')">بدهی من (قرض گرفتم)</button>
+            <button type="button" class="pill active" data-val="owed_to_me" onclick="setDebtType('owed_to_me')">قرض دادم (طلب من)</button>
+            <button type="button" class="pill" data-val="owed_by_me" onclick="setDebtType('owed_by_me')">قرض گرفتم (بدهی من)</button>
+            <button type="button" class="pill" data-val="dong_split" onclick="setDebtType('dong_split')">دنگ اشتراکی</button>
           </div>
           <input type="hidden" id="debtType" value="owed_to_me" />
+          <div id="debtDongSplitWrap" class="two-col" style="display:none;margin-top:8px;">
+            <div class="field" style="margin-bottom:0;"><label>تعداد نفرات کل (با خودت)</label><input type="text" inputmode="numeric" class="input" id="debtDongPeople" dir="ltr" value="2" oninput="updateDebtDongPreview()" /></div>
+            <div class="field" style="margin-bottom:0;"><label>سهم این شخص</label><div id="debtDongSharePreview" class="input" style="display:flex;align-items:center;color:var(--primary);font-weight:800;">۰ تومان</div></div>
+          </div>
         </div>
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field" style="margin-bottom:0;"><label>نام شخص</label><input type="text" class="input" id="debtPerson" list="debtPersonSuggestions" placeholder="نام طرف حساب" required /><datalist id="debtPersonSuggestions"></datalist></div>
-          <div class="field" style="margin-bottom:0;"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="debtAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
+          <div class="field" style="margin-bottom:0;"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="debtAmount" dir="ltr" oninput="formatMoneyInput(this); updateDebtDongPreview()" required /></div>
         </div>
-        <div class="field" id="debtCardModeWrap">
-          <label>تاثیر روی موجودی کارت</label>
-          <div class="pills" id="debtCardModePills">
-            <button type="button" class="pill active" data-val="apply" onclick="setDebtCardMode('apply')">ثبت روی کارت (الان انجام شد)</button>
-            <button type="button" class="pill" data-val="existing" onclick="setDebtCardMode('existing')">قبلاً بوده (بدون تغییر کارت)</button>
-          </div>
-          <input type="hidden" id="debtCardMode" value="apply" />
-        </div>
-        <div class="field" id="debtCardWrap"><label>کارت مرتبط</label><select id="debtCard"></select></div>
-        <div class="two-col" style="margin-bottom:8px;">
-          <div class="field" style="margin-bottom:0;">
-            <label>تاریخ انجام</label>
-            <div class="date-input-wrap"><input type="text" class="input" id="debtDate" dir="ltr" placeholder="1405/09/25" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('debtDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label id="debtDueDateLbl">تاریخ سررسید (اختیاری)</label>
-            <div class="date-input-wrap"><input type="text" class="input" id="debtDueDate" dir="ltr" placeholder="اختیاری" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('debtDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
-          </div>
-        </div>
-        <label class="check-row" id="debtLockRow" style="display:none;margin-bottom:10px;"><input type="checkbox" id="debtLocked" onchange="updateDebtCardWrap()" /> مبلغ این بدهی روی کارت قفل شود (تا زمان پرداخت)</label>
         <div class="field"><label>بابت / توضیحات (اختیاری)</label><input type="text" class="input" id="debtNotes" placeholder="مثلاً: دنگ شام، کافه، اسنپ..." /></div>
+        <details id="debtMoreOptions" class="debt-more-details">
+          <summary>گزینه‌های بیشتر (کارت، تاریخ و قفل)</summary>
+          <div class="debt-more-body">
+            <div class="field" id="debtCardModeWrap">
+              <label>تأثیر روی موجودی کارت</label>
+              <div class="pills" id="debtCardModePills">
+                <button type="button" class="pill active" data-val="apply" onclick="setDebtCardMode('apply')">ثبت روی کارت (الان انجام شد)</button>
+                <button type="button" class="pill" data-val="existing" onclick="setDebtCardMode('existing')">قبلاً بوده (بدون تغییر کارت)</button>
+              </div>
+              <input type="hidden" id="debtCardMode" value="apply" />
+            </div>
+            <div class="field" id="debtCardWrap"><label>کارت مرتبط</label><select id="debtCard"></select></div>
+            <div class="two-col" style="margin-bottom:8px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>تاریخ انجام</label>
+                <div class="date-input-wrap"><input type="text" class="input" id="debtDate" dir="ltr" placeholder="1405/09/25" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('debtDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label id="debtDueDateLbl">تاریخ سررسید (اختیاری)</label>
+                <div class="date-input-wrap"><input type="text" class="input" id="debtDueDate" dir="ltr" placeholder="اختیاری" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('debtDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+              </div>
+            </div>
+            <label class="check-row" id="debtLockRow" style="display:none;margin-bottom:4px;"><input type="checkbox" id="debtLocked" onchange="updateDebtCardWrap()" /> مبلغ این بدهی روی کارت قفل شود (تا زمان پرداخت)</label>
+          </div>
+        </details>
         <button type="submit" class="btn btn-primary btn-sm" id="debtSubmitBtn">ذخیره قرض / دنگ</button>
       </form>
     </div>
@@ -1767,7 +1777,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب ۱٫۲٫۰</span>
+            <span>جیب ۱٫۲٫۳</span>
             <button type="button" class="mini-btn" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
