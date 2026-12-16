@@ -575,7 +575,7 @@
             <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>قرض و دنگ شخصی</h3>
             <span class="plan-count-pill" id="planCnt_debts"></span>
           </div>
-          <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openDebtModal()">+ قرض / دنگ</button>
+          <button type="button" class="btn-ghost-add" id="planDebtsAddBtn" onclick="event.stopPropagation(); onPlanDebtsAddClick()">+ قرض / دنگ</button>
         </div>
         <div id="planBody_debts" class="plan-col-body"><div id="walletDebtsInline"></div></div>
 
@@ -1141,7 +1141,7 @@
           <input type="hidden" id="debtType" value="owed_to_me" />
         </div>
         <div class="two-col" style="margin-bottom:8px;">
-          <div class="field" style="margin-bottom:0;"><label>نام شخص</label><input type="text" class="input" id="debtPerson" placeholder="نام طرف حساب" required /></div>
+          <div class="field" style="margin-bottom:0;"><label>نام شخص</label><input type="text" class="input" id="debtPerson" list="debtPersonSuggestions" placeholder="نام طرف حساب" required /><datalist id="debtPersonSuggestions"></datalist></div>
           <div class="field" style="margin-bottom:0;"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="debtAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
         </div>
         <div class="field" id="debtCardModeWrap">
@@ -1153,12 +1153,18 @@
           <input type="hidden" id="debtCardMode" value="apply" />
         </div>
         <div class="field" id="debtCardWrap"><label>کارت مرتبط</label><select id="debtCard"></select></div>
-        <div class="field">
-          <label id="debtDueDateLbl">تاریخ سررسید / بازپرداخت (اختیاری)</label>
-          <div class="date-input-wrap"><input type="text" class="input" id="debtDueDate" dir="ltr" placeholder="مثلاً 1405/09/25 (اختیاری)" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('debtDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>تاریخ انجام</label>
+            <div class="date-input-wrap"><input type="text" class="input" id="debtDate" dir="ltr" placeholder="1405/09/25" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('debtDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label id="debtDueDateLbl">تاریخ سررسید (اختیاری)</label>
+            <div class="date-input-wrap"><input type="text" class="input" id="debtDueDate" dir="ltr" placeholder="اختیاری" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('debtDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+          </div>
         </div>
         <label class="check-row" id="debtLockRow" style="display:none;margin-bottom:10px;"><input type="checkbox" id="debtLocked" onchange="updateDebtCardWrap()" /> مبلغ این بدهی روی کارت قفل شود (تا زمان پرداخت)</label>
-        <div class="field"><label>توضیحات (اختیاری)</label><input type="text" class="input" id="debtNotes" placeholder="مثلاً: دنگ شام یا قرض موقت..." /></div>
+        <div class="field"><label>بابت / توضیحات (اختیاری)</label><input type="text" class="input" id="debtNotes" placeholder="مثلاً: دنگ شام، کافه، اسنپ..." /></div>
         <button type="submit" class="btn btn-primary btn-sm" id="debtSubmitBtn">ذخیره قرض / دنگ</button>
       </form>
     </div>
@@ -1761,7 +1767,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب ۱٫۱٫۰</span>
+            <span>جیب ۱٫۲٫۰</span>
             <button type="button" class="mini-btn" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
@@ -1985,6 +1991,159 @@
       </form>
 
       <div id="otMonthList" class="ot-list-wrap"></div>
+    </div>
+  </div>
+
+
+  <!-- ==================== شیت دفترچه حساب شخص (قرض و دنگ شخص‌محور) ==================== -->
+  <div class="sheet-backdrop" id="debtPersonSheet" onclick="backdropClose(event, 'debtPersonSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="dpPersonTitle">حساب شخص</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="mini-btn" id="dpExportBtn" onclick="exportCurrentPersonDongPng()">خروجی عکس</button>
+          <button type="button" class="mini-btn" onclick="closeSheet('debtPersonSheet')">بستن</button>
+        </div>
+      </div>
+      <div id="dpSummaryBody"></div>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-primary btn-sm" id="dpAddItemBtn" onclick="openDebtModalForCurrentPerson()">+ مورد جدید</button>
+        <button type="button" class="btn btn-soft btn-sm" id="dpSettleBtn" onclick="openDebtSettleSheet(activeDebtPersonKey)">ثبت تسویه</button>
+      </div>
+      <div id="dpItemsList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== شیت ثبت تسویه (کامل یا جزئی + تاریخ پرداخت) ==================== -->
+  <div class="sheet-backdrop" id="debtSettleSheet" onclick="backdropClose(event, 'debtSettleSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="dsTitle">ثبت تسویه</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('debtSettleSheet')">بستن</button>
+      </div>
+      <div class="row-sub" id="dsSubtitle" style="margin-bottom:10px;"></div>
+      <form onsubmit="submitDebtSettleForm(event)">
+        <input type="hidden" id="dsMode" value="person" />
+        <input type="hidden" id="dsTargetId" value="" />
+        <input type="hidden" id="dsPersonKey" value="" />
+        <input type="hidden" id="dsTripId" value="" />
+        <input type="hidden" id="dsTripFrom" value="" />
+        <input type="hidden" id="dsTripTo" value="" />
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>مبلغ پرداختی (تومان)</label>
+            <input type="text" inputmode="numeric" class="input" id="dsAmount" dir="ltr" oninput="formatMoneyInput(this)" required />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>تاریخ پرداخت</label>
+            <div class="date-input-wrap"><input type="text" class="input" id="dsDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('dsDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+          </div>
+        </div>
+        <div class="field" id="dsCardModeWrap">
+          <label>اعمال روی موجودی کارت</label>
+          <div class="pills" id="dsCardModePills">
+            <button type="button" class="pill active" data-val="apply" onclick="setDsCardMode('apply')">روی کارت اعمال شود</button>
+            <button type="button" class="pill" data-val="none" onclick="setDsCardMode('none')">فقط ثبت تسویه (بدون تغییر کارت)</button>
+          </div>
+          <input type="hidden" id="dsCardMode" value="apply" />
+        </div>
+        <div class="field" id="dsCardWrap"><label>کارت مرتبط</label><select id="dsCard"></select></div>
+        <button type="submit" class="btn btn-primary btn-sm">تأیید و ثبت تسویه</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== شیت ساخت/ویرایش سفر و دورهمی ==================== -->
+  <div class="sheet-backdrop" id="tripSheet" onclick="backdropClose(event, 'tripSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="tripSheetTitle">سفر یا دورهمی جدید</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('tripSheet')">بستن</button>
+      </div>
+      <form onsubmit="submitTripForm(event)">
+        <input type="hidden" id="tripEditId" value="" />
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;"><label>عنوان سفر یا دورهمی</label><input type="text" class="input" id="tripTitle" placeholder="مثلاً: سفر شمال، شام تیم" required /></div>
+          <div class="field" style="margin-bottom:0;">
+            <label>تاریخ شروع</label>
+            <div class="date-input-wrap"><input type="text" class="input" id="tripDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('tripDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>اعضای گروه (با ویرگول یا خط جدید جدا کن — «من» خودکار اضافه می‌شود)</label>
+          <input type="text" class="input" id="tripMembersInput" placeholder="مثلاً: علی، رضا، سارا" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" id="tripSubmitBtn">ذخیره سفر / دورهمی</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== شیت جزئیات سفر و دورهمی ==================== -->
+  <div class="sheet-backdrop" id="tripDetailSheet" onclick="backdropClose(event, 'tripDetailSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="tdTitle">سفر</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="mini-btn" onclick="openTripModal(activeTripId)">ویرایش</button>
+          <button type="button" class="mini-btn" onclick="closeSheet('tripDetailSheet')">بستن</button>
+        </div>
+      </div>
+      <div id="tdBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== شیت ثبت/ویرایش هزینه در سفر ==================== -->
+  <div class="sheet-backdrop" id="tripExpenseSheet" onclick="backdropClose(event, 'tripExpenseSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="teSheetTitle">ثبت هزینه سفر</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('tripExpenseSheet')">بستن</button>
+      </div>
+      <form onsubmit="submitTripExpenseForm(event)">
+        <input type="hidden" id="teTripId" value="" />
+        <input type="hidden" id="teEditId" value="" />
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;"><label>شرح هزینه</label><input type="text" class="input" id="teTitle" placeholder="مثلاً: اجاره ویلا، ناهار" required /></div>
+          <div class="field" style="margin-bottom:0;"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="teAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
+        </div>
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;"><label>پرداخت‌کننده</label><select id="tePaidBy" onchange="onTripExpensePayerChange()"></select></div>
+          <div class="field" style="margin-bottom:0;">
+            <label>تاریخ انجام</label>
+            <div class="date-input-wrap"><input type="text" class="input" id="teDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('teDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>تقسیم بین اعضا</label>
+          <div id="teSplitMembers" class="pills"></div>
+        </div>
+        <label class="check-row" id="teApplyCardRow" style="margin-bottom:8px;"><input type="checkbox" id="teApplyCard" onchange="onTripExpensePayerChange()" /> از موجودی کارت من هم کم شود</label>
+        <div class="field" id="teCardWrap" style="display:none;"><label>برداشت از کارت</label><select id="teCard"></select></div>
+        <button type="submit" class="btn btn-primary btn-sm" id="teSubmitBtn">ثبت هزینه</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== شیت خروجی عکس تقسیم‌بندی و دنگ ==================== -->
+  <div class="sheet-backdrop" id="dongExportSheet" onclick="backdropClose(event, 'dongExportSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="deTitle">خروجی تصویر حساب</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('dongExportSheet')">بستن</button>
+      </div>
+      <div class="invoice-preview-wrap" style="margin-bottom:10px;">
+        <canvas id="dongExportCanvas" style="width:100%;height:auto;display:block;border-radius:14px;"></canvas>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="shareOrDownloadDongPng(true)">اشتراک عکس</button>
+        <button type="button" class="btn btn-soft" onclick="shareOrDownloadDongPng(false)">دانلود PNG</button>
+      </div>
     </div>
   </div>
 
