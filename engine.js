@@ -132,7 +132,7 @@
     if (o.count > 0) l2 += ' (' + o.countTxt + ' ' + (o.itemLabel || 'کار') + (o.oldestTxt ? '، قدیمی‌ترین از ' + o.oldestTxt : '') + ')';
     lines.push(l2 + '.');
     if (o.cardLine) lines.push(o.cardLine);
-    lines.push('ممنون از همراهیتون 🙏');
+    lines.push('ممنون از همراهیتون');
     return lines.join('\n');
   };
 

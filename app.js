@@ -474,6 +474,7 @@
         window.__lastVoiceUndoFn = null;
       }, 5200);
     }
+    function showUndo(msg, undoFn) { return showUndoToast(msg, undoFn); }
 
     function detectIranBankKey(name, cardNum) {
       const n = normFa(name || '');
@@ -1102,7 +1103,7 @@
       try { localStorage.setItem(PRIV_KEY, isPrivacyOn ? '1' : '0'); } catch (e) {}
       updatePrivacyBtn();
       renderHome();
-      renderWallet(); renderDailyAllowanceCard(); if (activeWalletSubTab === 'plan') renderWalletPlanPane(); if (activeWalletSubTab === 'subs') renderWalletSubsPane();
+      renderWallet(); renderDailyAllowanceCard(); if (activeWalletSubTab === 'plan') renderWalletPlanPane(); if (typeof renderWalletDebtsPane === 'function') renderWalletDebtsPane(); if (activeWalletSubTab === 'subs') renderWalletSubsPane();
     }
     function getCurrentTheme() {
       if (document.body.classList.contains('light')) return 'light';
@@ -4687,6 +4688,7 @@
     function saveDebts(arr) {
       const full = saveMergedSectionArray(DEBTS_KEY, arr);
       queueCloudExtrasSync('debts', full);
+      if (typeof renderWalletDebtsPane === 'function') renderWalletDebtsPane();
       if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
       if (activeDebtPersonKey && document.getElementById('debtPersonSheet') && document.getElementById('debtPersonSheet').classList.contains('open')) {
         renderDebtPersonSheet();
@@ -4696,27 +4698,75 @@
     function saveTrips(arr) {
       saveMergedSectionArray(TRIPS_KEY, arr);
       queueCloudExtrasSync('appExtras', getAppExtrasObj());
+      if (typeof renderWalletDebtsPane === 'function') renderWalletDebtsPane();
       if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
       if (activeTripId && document.getElementById('tripDetailSheet') && document.getElementById('tripDetailSheet').classList.contains('open')) {
         renderTripDetailSheet();
       }
     }
 
-    let activeDebtsPersonFilter = 'all';
-    let activeTripsFilter = 'all';
-    function setDebtsPersonFilter(f) {
-      activeDebtsPersonFilter = ['owe_me', 'i_owe', 'settled'].includes(f) ? f : 'all';
-      if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
+    const DEBTS_SUB_KEY = 'jib_debts_subtab_v1';
+    try {
+      const _savedDSub = localStorage.getItem(DEBTS_SUB_KEY);
+      if (_savedDSub === 'trips' || _savedDSub === 'persons') activeDebtsSubTab = _savedDSub;
+    } catch (e) {}
+    let showSettledPersonsArchive = false;
+    let showSettledTripsArchive = false;
+    function toggleSettledPersonsArchive() {
+      showSettledPersonsArchive = !showSettledPersonsArchive;
+      renderWalletDebtsPane();
     }
-    function setTripsFilter(f) {
-      activeTripsFilter = ['open', 'settled'].includes(f) ? f : 'all';
-      if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
+    function toggleSettledTripsArchive() {
+      showSettledTripsArchive = !showSettledTripsArchive;
+      renderWalletDebtsPane();
     }
     function setDebtsSubTab(tab) {
       activeDebtsSubTab = tab === 'trips' ? 'trips' : 'persons';
-      const addBtn = document.getElementById('planDebtsAddBtn');
-      if (addBtn) addBtn.textContent = activeDebtsSubTab === 'trips' ? '+ سفر / دورهمی' : '+ قرض / دنگ';
-      if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
+      try { localStorage.setItem(DEBTS_SUB_KEY, activeDebtsSubTab); } catch (e) {}
+      renderWalletDebtsPane();
+    }
+    function deletePersonAllDebts(personKey) {
+      const prev = JSON.parse(JSON.stringify(getDebts()));
+      const next = prev.filter(d => normPersonKey(d.person) !== personKey);
+      if (next.length === prev.length) return;
+      saveDebts(next);
+      closeSheet('debtPersonSheet');
+      renderHome();
+      renderHomeDueBanner();
+      renderWalletDebtsPane();
+      showUndo('حساب این شخص حذف شد', () => {
+        saveDebts(prev);
+        renderHome();
+        renderHomeDueBanner();
+        renderWalletDebtsPane();
+      });
+    }
+    function settlePersonAllToday(personKey) {
+      const prev = JSON.parse(JSON.stringify(getDebts()));
+      const list = getDebts();
+      const today = todayJalali();
+      let cnt = 0;
+      list.forEach(d => {
+        if (!d.settled && normPersonKey(d.person) === personKey) {
+          d.settled = true;
+          d.locked = false;
+          d.settledDate = today;
+          cnt++;
+        }
+      });
+      if (!cnt) return;
+      saveDebts(list);
+      renderHome();
+      renderHomeDueBanner();
+      renderWalletDebtsPane();
+      renderDebtPersonSheet();
+      showUndo(toFa(cnt) + ' مورد با تاریخ امروز تسویه شد', () => {
+        saveDebts(prev);
+        renderHome();
+        renderHomeDueBanner();
+        renderWalletDebtsPane();
+        renderDebtPersonSheet();
+      });
     }
     function onPlanDebtsAddClick() {
       if (activeDebtsSubTab === 'trips') openTripModal();
@@ -5016,9 +5066,7 @@
         if (!g.openItems.length) {
           html += '<div class="card empty-state" style="padding:14px;">هیچ مورد بازی با ' + escapeHtml(g.name) + ' نداری.</div>';
         } else {
-          if (g.net !== 0) {
-            html += '<button type="button" class="btn btn-soft btn-sm" style="width:100%;margin-bottom:10px;gap:6px;" onclick="shareDebtReminder(\'person\', \'' + escJsAttr(g.key) + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>ارسال پیام یادآوری تسویه</span></button>';
-          }
+          html += '<button type="button" class="btn btn-soft btn-sm" style="width:100%;margin-bottom:10px;gap:6px;" onclick="settlePersonAllToday(\'' + escJsAttr(g.key) + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>تسویه کامل امروز (' + toFa(g.openItems.length) + ' مورد)</span></button>';
           html += '<div class="tx-group-box">' + g.openItems.map(d => {
             const isLend = d.type === 'owed_to_me';
             const did = escJsAttr(d.id);
@@ -5074,6 +5122,12 @@
           }).join('') + '</div>';
         }
       }
+      const _dpPk = escJsAttr(g.key);
+      html += '<div class="sheet-tool-bar">' +
+        '<button type="button" class="sheet-tool-btn" onclick="shareDebtReminder(\'person\', \'' + _dpPk + '\')">ارسال پیام</button>' +
+        '<button type="button" class="sheet-tool-btn" onclick="exportDongPng(\'person\', \'' + _dpPk + '\')">خروجی عکس</button>' +
+        '<button type="button" class="sheet-tool-btn danger" onclick="deletePersonAllDebts(\'' + _dpPk + '\')">حذف حساب</button>' +
+      '</div>';
       if (listEl) listEl.innerHTML = html;
     }
     function setDsCardMode(val) {
@@ -5613,10 +5667,7 @@
         if (hasMyTripTransfers) {
           html += '<button type="button" class="btn btn-soft btn-sm" style="width:100%;margin-top:8px;gap:6px;" onclick="transferTripBalancesToPersons(\'' + tid + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/></svg><span>انتقال دنگ‌های من به حساب اشخاص</span></button>';
         }
-        html += '<div class="btn-row" style="margin-top:8px;">' +
-          '<button type="button" class="btn btn-soft btn-sm" onclick="shareDebtReminder(\'trip\', \'' + tid + '\')">ارسال پیام تسویه</button>' +
-          '<button type="button" class="btn btn-soft btn-sm" onclick="exportDongPng(\'trip\', \'' + tid + '\')">خروجی عکس</button>' +
-        '</div>';
+
       } else if (activeTripDetailTab === 'expenses') {
         if (!(t.expenses || []).length) {
           html += '<div class="card empty-state" style="padding:14px;">هنوز هزینه‌ای ثبت نشده است. با دکمه «+ ثبت هزینه جدید» شروع کن.</div>';
@@ -5669,6 +5720,11 @@
           }).join('') + '</div>';
         }
       }
+      html += '<div class="sheet-tool-bar">' +
+        '<button type="button" class="sheet-tool-btn" onclick="shareDebtReminder(\'trip\', \'' + tid + '\')">ارسال پیام</button>' +
+        '<button type="button" class="sheet-tool-btn" onclick="exportDongPng(\'trip\', \'' + tid + '\')">خروجی عکس</button>' +
+        '<button type="button" class="sheet-tool-btn danger" onclick="deleteTrip(\'' + tid + '\')">حذف سفر</button>' +
+      '</div>';
       bodyEl.innerHTML = html;
     }
     function onTripExpensePayerChange() {
@@ -6151,21 +6207,63 @@
       requestAnimationFrame(() => syncSegmentedGlass(document.getElementById('btnSafeToggle')));
     }
 
-    function setWalletSubTab(tab) {
-      const _validTabs = ['tx', 'plan', 'subs', 'report'];
+    const PLAN_CAP_KEY = 'jib_active_plan_cap_v1';
+    let activePlanCapsule = 'budgets';
+    try {
+      const _sc = localStorage.getItem(PLAN_CAP_KEY);
+      if (['budgets', 'bills', 'subs', 'goals', 'locked', 'overtime'].includes(_sc)) activePlanCapsule = _sc;
+    } catch (e) {}
+
+    function setPlanCapsule(cap) {
+      const valid = ['budgets', 'bills', 'subs', 'goals', 'locked', 'overtime'];
+      let next = valid.includes(cap) ? cap : 'budgets';
+      if (next === 'overtime' && document.body.classList.contains('hide-fixed-salary')) next = 'budgets';
+      activePlanCapsule = next;
+      try { localStorage.setItem(PLAN_CAP_KEY, activePlanCapsule); } catch (e) {}
+      applyPlanCapsuleUI();
+      if (activePlanCapsule === 'subs') {
+        renderWalletSubsPane();
+        const fx = getFxRates();
+        if (!fx.usd && !fx.eur && navigator.onLine && config.apiUrl) refreshFxRates(false);
+      } else if (activePlanCapsule === 'overtime' && typeof renderOvertimeSummaryCard === 'function') {
+        renderOvertimeSummaryCard();
+      }
+    }
+
+    function applyPlanCapsuleUI() {
+      if (activePlanCapsule === 'overtime' && document.body.classList.contains('hide-fixed-salary')) {
+        activePlanCapsule = 'budgets';
+      }
+      document.querySelectorAll('#planCapsulesBar .plan-cap-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cap === activePlanCapsule);
+      });
+      ['budgets', 'bills', 'subs', 'goals', 'locked', 'overtime'].forEach(k => {
+        const panel = document.getElementById('planCapPanel_' + k);
+        if (panel) panel.style.display = (k === activePlanCapsule) ? '' : 'none';
+      });
+    }
+
+    function setWalletSubTab(tab, planCap) {
+      if (tab === 'subs') {
+        tab = 'plan';
+        planCap = 'subs';
+      }
+      const _validTabs = ['tx', 'debts', 'plan', 'report'];
       activeWalletSubTab = _validTabs.includes(tab) ? tab : 'tx';
-      ['tx', 'plan', 'subs', 'report'].forEach(t => {
+      ['tx', 'debts', 'plan', 'report'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         const btn = document.getElementById('segWallet' + cap);
         const pane = document.getElementById('walletPane' + cap);
         if (btn) btn.classList.toggle('active', t === activeWalletSubTab);
         if (pane) pane.style.display = (t === activeWalletSubTab) ? '' : 'none';
       });
-      if (activeWalletSubTab === 'plan') renderWalletPlanPane();
-      if (activeWalletSubTab === 'subs') {
-        renderWalletSubsPane();
-        const fx = getFxRates();
-        if (!fx.usd && !fx.eur && navigator.onLine && config.apiUrl) refreshFxRates(false);
+      if (activeWalletSubTab === 'debts') {
+        renderWalletDebtsPane();
+      }
+      if (activeWalletSubTab === 'plan') {
+        if (planCap) activePlanCapsule = planCap;
+        renderWalletPlanPane();
+        setPlanCapsule(activePlanCapsule);
       }
       if (typeof v55PlaceReport === 'function') v55PlaceReport();
       if (activeWalletSubTab === 'report') { renderDailyAllowanceCard(); if (typeof renderMonthlyBillsReportCard === 'function') renderMonthlyBillsReportCard(); }
@@ -6185,20 +6283,14 @@
       try { const o = JSON.parse(localStorage.getItem(PLAN_COLLAPSE_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
     }
     function togglePlanSection(key, forceOpen) {
-      const m = getPlanCollapsedMap();
-      m[key] = forceOpen === true ? false : !m[key];
-      try { localStorage.setItem(PLAN_COLLAPSE_KEY, JSON.stringify(m)); } catch (e) {}
-      applyPlanCollapseUI();
+      if (key === 'debts') {
+        setWalletSubTab('debts');
+        return;
+      }
+      setPlanCapsule(key || 'budgets');
     }
     function applyPlanCollapseUI() {
-      const m = getPlanCollapsedMap();
-      ['bills', 'goals', 'locked', 'debts', 'overtime'].forEach(k => {
-        const body = document.getElementById('planBody_' + k);
-        const chev = document.getElementById('planChev_' + k);
-        const closed = !!m[k];
-        if (body) body.style.display = closed ? 'none' : '';
-        if (chev) chev.classList.toggle('collapsed', closed);
-      });
+      applyPlanCapsuleUI();
     }
     function openBillActionSheet(id) {
       const b = getLockedBills().find(x => x.id === id);
@@ -6372,161 +6464,165 @@
       if (_cntG) { const _gl = getGoals(); _cntG.textContent = _gl.length ? toFa(_gl.length) : ''; }
       const _cntL = document.getElementById('planCnt_locked');
       if (_cntL) { const _li = getLockItems(); _cntL.textContent = _li.length ? toFa(_li.length) : ''; }
-      const dBox = document.getElementById('walletDebtsInline');
-      if (dBox) {
-        const allDebts = getDebts();
-        const groups = groupDebtsByPerson(allDebts);
-        const openGroups = groups.filter(g => g.openItems.length > 0);
-        const trips = getTrips();
-        const _cntD = document.getElementById('planCnt_debts');
-        if (_cntD) _cntD.textContent = activeDebtsSubTab === 'trips'
-          ? (trips.length ? toFa(trips.length) : '')
-          : (openGroups.length ? toFa(openGroups.length) : '');
-        const addBtn = document.getElementById('planDebtsAddBtn');
-        if (addBtn) addBtn.textContent = activeDebtsSubTab === 'trips' ? '+ سفر / دورهمی' : '+ قرض / دنگ';
+      const _cntS = document.getElementById('planCnt_subs');
+      if (_cntS) { const _sl = (typeof getSubs === 'function' ? getSubs() : []).filter(s => s.active !== false); _cntS.textContent = _sl.length ? toFa(_sl.length) : ''; }
+      applyPlanCapsuleUI();
+    }
 
-        let dHtml = '<div class="segmented" style="margin-bottom:10px;">' +
-          '<button type="button" class="seg-btn' + (activeDebtsSubTab === 'persons' ? ' active' : '') + '" onclick="setDebtsSubTab(\'persons\')">اشخاص (' + toFa(openGroups.length) + ')</button>' +
-          '<button type="button" class="seg-btn' + (activeDebtsSubTab === 'trips' ? ' active' : '') + '" onclick="setDebtsSubTab(\'trips\')">سفر و دورهمی (' + toFa(trips.length) + ')</button>' +
+    function renderWalletDebtsPane() {
+      const dBox = document.getElementById('walletDebtsInline');
+      if (!dBox) return;
+      const allDebts = getDebts();
+      const groups = groupDebtsByPerson(allDebts);
+      const openGroups = groups.filter(g => g.openItems.length > 0);
+      const settledGroups = groups.filter(g => g.openItems.length === 0 && g.settledItems.length > 0);
+      const trips = getTrips();
+      const tripSummaries = trips.map(t => ({ t, sum: computeTripSummary(t) }));
+      const openTrips = tripSummaries.filter(x => x.sum.transfers.length > 0 || (x.t.expenses || []).length === 0);
+      const settledTrips = tripSummaries.filter(x => x.sum.transfers.length === 0 && (x.t.expenses || []).length > 0);
+
+      let dHtml = '';
+
+      if (activeDebtsSubTab === 'trips') {
+        const totalTripsSpent = tripSummaries.reduce((a, x) => a + (x.sum.totalSpent || 0), 0);
+        const myTripsNet = tripSummaries.reduce((a, x) => a + (x.sum.myStat.net || 0), 0);
+        const myNetCol = myTripsNet > 50 ? 'var(--success)' : (myTripsNet < -50 ? 'var(--danger)' : 'var(--text)');
+        const myNetTxt = myTripsNet > 50 ? ('+' + maskAmt(fmt(myTripsNet))) : (myTripsNet < -50 ? ('−' + maskAmt(fmt(-myTripsNet))) : '۰');
+
+        dHtml += '<div class="debts-hero-card">' +
+          '<div class="debts-hero-lbl">وضعیت من در سفرها و دورهمی‌ها</div>' +
+          '<div class="debts-hero-amt" style="color:' + myNetCol + ';"><bdi dir="ltr">' + myNetTxt + '</bdi><span>تومان</span></div>' +
+          '<div class="debts-hero-grid">' +
+            '<div class="debts-hero-col"><span class="debts-hero-sub-lbl">سفرهای باز</span><span class="debts-hero-sub-val">' + toFa(openTrips.length) + ' مورد</span></div>' +
+            '<div class="debts-hero-col"><span class="debts-hero-sub-lbl">جمع کل هزینه‌ها</span><span class="debts-hero-sub-val">' + maskAmt(fmt(totalTripsSpent)) + ' ت</span></div>' +
+          '</div>' +
         '</div>';
 
-        if (activeDebtsSubTab === 'trips') {
-          const tripSummaries = trips.map(t => ({ t, sum: computeTripSummary(t) }));
-          const totalTripsSpent = tripSummaries.reduce((a, x) => a + (x.sum.totalSpent || 0), 0);
-          const myTripsNet = tripSummaries.reduce((a, x) => a + (x.sum.myStat.net || 0), 0);
-          const openTripsCount = tripSummaries.filter(x => x.sum.transfers.length > 0).length;
-          const settledTripsCount = tripSummaries.filter(x => x.sum.transfers.length === 0).length;
-          const myNetCol = myTripsNet > 50 ? 'var(--success)' : (myTripsNet < -50 ? 'var(--danger)' : 'var(--muted)');
-          const myNetTxt = myTripsNet > 50 ? ('+' + maskAmt(fmt(myTripsNet))) : (myTripsNet < -50 ? ('-' + maskAmt(fmt(-myTripsNet))) : 'تسویه');
+        dHtml += '<div class="segmented" style="margin-bottom:12px;">' +
+          '<button type="button" class="seg-btn" onclick="setDebtsSubTab(\'persons\')">اشخاص (' + toFa(openGroups.length) + ')</button>' +
+          '<button type="button" class="seg-btn active" onclick="setDebtsSubTab(\'trips\')">سفر و گروهی (' + toFa(openTrips.length) + ')</button>' +
+        '</div>';
 
-          dHtml += '<div class="debts-kpi-strip">' +
-            '<div class="debts-kpi-cell"><span class="debts-kpi-lbl">سفرهای باز</span><span class="debts-kpi-val">' + toFa(openTripsCount) + ' مورد</span></div>' +
-            '<div class="debts-kpi-cell"><span class="debts-kpi-lbl">جمع هزینه‌ها</span><span class="debts-kpi-val">' + maskAmt(fmt(totalTripsSpent)) + ' ت</span></div>' +
-            '<div class="debts-kpi-cell"><span class="debts-kpi-lbl">وضعیت من</span><span class="debts-kpi-val" style="color:' + myNetCol + ';">' + myNetTxt + '</span></div>' +
-          '</div>';
+        dHtml += '<button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px;" onclick="openTripModal()">+ ساخت سفر یا دورهمی جدید</button>';
 
-          dHtml += '<div style="margin-bottom:10px;"><button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="openTripModal()">+ سفر یا دورهمی جدید</button></div>';
-
-          if (trips.length > 0) {
-            dHtml += '<div class="debts-filter-pills">' +
-              '<button type="button" class="pill' + (activeTripsFilter === 'all' ? ' active' : '') + '" onclick="setTripsFilter(\'all\')">همه (' + toFa(trips.length) + ')</button>' +
-              '<button type="button" class="pill' + (activeTripsFilter === 'open' ? ' active' : '') + '" onclick="setTripsFilter(\'open\')">در جریان (' + toFa(openTripsCount) + ')</button>' +
-              '<button type="button" class="pill' + (activeTripsFilter === 'settled' ? ' active' : '') + '" onclick="setTripsFilter(\'settled\')">تسویه‌شده (' + toFa(settledTripsCount) + ')</button>' +
+        if (!openTrips.length) {
+          dHtml += '<div class="card empty-state" style="padding:18px;">سفر یا دورهمی بازی نداری. با دکمه بالا هزینه گروهی بساز.</div>';
+        } else {
+          dHtml += '<div class="tx-group-box">' + openTrips.map(({ t, sum }) => {
+            const tid = escJsAttr(t.id);
+            const net = sum.myStat.net || 0;
+            const netCol = net > 50 ? 'var(--success)' : (net < -50 ? 'var(--danger)' : 'var(--muted)');
+            const netTxt = net > 50 ? ('طلب تو ' + maskAmt(fmt(net))) : (net < -50 ? ('بدهی تو ' + maskAmt(fmt(-net))) : 'بدون بدهی');
+            return '<div class="row-card debt-compact-card">' +
+              '<div class="fintech-item-body tappable-body" onclick="openTripDetail(\'' + tid + '\')" role="button" tabindex="0">' +
+                '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(t.title) + '</span></div>' +
+                '<div class="fintech-item-sub">' + toFa(sum.members.length) + ' نفر · ' + toFa((t.expenses || []).length) + ' هزینه · جمع ' + maskAmt(fmt(sum.totalSpent)) + ' ت</div>' +
+              '</div>' +
+              '<div class="debt-compact-side">' +
+                '<div class="fintech-item-amt" style="color:' + netCol + ';font-size:12px;">' + netTxt + '</div>' +
+                '<button type="button" class="debt-settle-btn" onclick="openTripDetail(\'' + tid + '\')"><span>مدیریت</span></button>' +
+              '</div>' +
             '</div>';
-          }
+          }).join('') + '</div>';
+        }
 
-          const filteredTrips = tripSummaries.filter(x => {
-            if (activeTripsFilter === 'open') return x.sum.transfers.length > 0;
-            if (activeTripsFilter === 'settled') return x.sum.transfers.length === 0;
-            return true;
-          });
-
-          if (!filteredTrips.length) {
-            dHtml += '<div class="card empty-state" style="padding:14px;">' + (trips.length ? 'سفری در این فیلتر نیست.' : 'هنوز سفر یا دورهمی نساختی. با «+ سفر یا دورهمی جدید» هزینه گروهی را حساب کن.') + '</div>';
-          } else {
-            dHtml += '<div class="tx-group-box">' + filteredTrips.map(({ t, sum }) => {
+        if (settledTrips.length) {
+          dHtml += '<div class="debts-foot-row">' +
+            '<button type="button" class="btn btn-soft btn-sm" onclick="toggleSettledTripsArchive()">' + (showSettledTripsArchive ? 'بستن آرشیو تسویه‌شده‌ها' : ('آرشیو تسویه‌شده‌ها (' + toFa(settledTrips.length) + ')')) + '</button>' +
+          '</div>';
+          if (showSettledTripsArchive) {
+            dHtml += '<div class="tx-group-box" style="margin-top:8px;opacity:0.84;">' + settledTrips.map(({ t, sum }) => {
               const tid = escJsAttr(t.id);
-              const net = sum.myStat.net || 0;
-              const isAllSettled = sum.transfers.length === 0 && (t.expenses || []).length > 0;
-              const netCol = net > 50 ? 'var(--success)' : (net < -50 ? 'var(--danger)' : 'var(--muted)');
-              const netTxt = net > 50 ? ('طلب تو ' + maskAmt(fmt(net))) : (net < -50 ? ('بدهی تو ' + maskAmt(fmt(-net))) : (isAllSettled ? 'تسویه‌شده' : 'بدون بدهی'));
               return '<div class="row-card debt-compact-card">' +
                 '<div class="fintech-item-body tappable-body" onclick="openTripDetail(\'' + tid + '\')" role="button" tabindex="0">' +
-                  '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(t.title) + '</span>' + (isAllSettled ? '<span class="plan-count-pill">تسویه</span>' : '') + '</div>' +
-                  '<div class="fintech-item-sub">' + toFa(sum.members.length) + ' نفر · ' + toFa((t.expenses || []).length) + ' هزینه · جمع ' + maskAmt(fmt(sum.totalSpent)) + ' ت</div>' +
+                  '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(t.title) + '</span><span class="plan-count-pill">تسویه</span></div>' +
+                  '<div class="fintech-item-sub">' + toFa(sum.members.length) + ' نفر · جمع ' + maskAmt(fmt(sum.totalSpent)) + ' ت</div>' +
                 '</div>' +
                 '<div class="debt-compact-side">' +
-                  '<div class="fintech-item-amt" style="color:' + netCol + ';font-size:12px;">' + netTxt + '</div>' +
-                  '<button type="button" class="debt-settle-btn" onclick="openTripDetail(\'' + tid + '\')"><span>مدیریت</span></button>' +
+                  '<button type="button" class="debt-settle-btn" onclick="openTripDetail(\'' + tid + '\')"><span>مشاهده</span></button>' +
                 '</div>' +
               '</div>';
             }).join('') + '</div>';
           }
-        } else {
-          const totalOwedToMe = openGroups.reduce((a, g) => a + g.owedToMe, 0);
-          const totalOwedByMe = openGroups.reduce((a, g) => a + g.owedByMe, 0);
-          const netAll = totalOwedToMe - totalOwedByMe;
-          const netAllCol = netAll > 0 ? 'var(--success)' : (netAll < 0 ? 'var(--danger)' : 'var(--muted)');
-          const netAllTxt = netAll > 0 ? ('+' + maskAmt(fmt(netAll))) : (netAll < 0 ? ('-' + maskAmt(fmt(-netAll))) : 'تسویه');
-
-          dHtml += '<div class="debts-kpi-strip">' +
-            '<div class="debts-kpi-cell"><span class="debts-kpi-lbl">طلب من</span><span class="debts-kpi-val" style="color:var(--success);">' + maskAmt(fmt(totalOwedToMe)) + ' ت</span></div>' +
-            '<div class="debts-kpi-cell"><span class="debts-kpi-lbl">بدهی من</span><span class="debts-kpi-val" style="color:var(--danger);">' + maskAmt(fmt(totalOwedByMe)) + ' ت</span></div>' +
-            '<div class="debts-kpi-cell"><span class="debts-kpi-lbl">تراز کل</span><span class="debts-kpi-val" style="color:' + netAllCol + ';">' + netAllTxt + '</span></div>' +
-          '</div>';
-
-          dHtml += '<div class="debts-quick-actions">' +
-            '<button type="button" class="btn btn-primary btn-sm" onclick="openDebtModal(null, null, \'owed_to_me\')">+ قرض / طلب</button>' +
-            '<button type="button" class="btn btn-soft btn-sm" onclick="openDebtModal(null, null, \'dong_split\')">+ دنگ اشتراکی</button>' +
-          '</div>';
-
-          const oweMeCnt = openGroups.filter(g => g.net > 0).length;
-          const iOweCnt = openGroups.filter(g => g.net < 0).length;
-          const settledOnlyCnt = groups.filter(g => g.openItems.length === 0 && g.settledItems.length > 0).length;
-
-          if (groups.length > 0) {
-            dHtml += '<div class="debts-filter-pills">' +
-              '<button type="button" class="pill' + (activeDebtsPersonFilter === 'all' ? ' active' : '') + '" onclick="setDebtsPersonFilter(\'all\')">همه (' + toFa(groups.length) + ')</button>' +
-              '<button type="button" class="pill' + (activeDebtsPersonFilter === 'owe_me' ? ' active' : '') + '" onclick="setDebtsPersonFilter(\'owe_me\')">به من بدهکارن (' + toFa(oweMeCnt) + ')</button>' +
-              '<button type="button" class="pill' + (activeDebtsPersonFilter === 'i_owe' ? ' active' : '') + '" onclick="setDebtsPersonFilter(\'i_owe\')">من بدهکارم (' + toFa(iOweCnt) + ')</button>' +
-              '<button type="button" class="pill' + (activeDebtsPersonFilter === 'settled' ? ' active' : '') + '" onclick="setDebtsPersonFilter(\'settled\')">تسویه‌شده (' + toFa(settledOnlyCnt) + ')</button>' +
-            '</div>';
-          }
-
-          const filteredGroups = groups.filter(g => {
-            if (activeDebtsPersonFilter === 'owe_me') return g.openItems.length > 0 && g.net > 0;
-            if (activeDebtsPersonFilter === 'i_owe') return g.openItems.length > 0 && g.net < 0;
-            if (activeDebtsPersonFilter === 'settled') return g.openItems.length === 0 && g.settledItems.length > 0;
-            return true;
-          }).sort((a, b) => (b.openItems.length > 0 ? 1 : 0) - (a.openItems.length > 0 ? 1 : 0));
-
-          if (!filteredGroups.length) {
-            dHtml += '<div class="card empty-state" style="padding:14px;">' + (groups.length ? 'حسابی در این فیلتر نیست.' : 'قرض یا دنگ ثبت‌شده‌ای نداری') + '</div>';
-          } else {
-            dHtml += '<div class="tx-group-box">' + filteredGroups.map(g => {
-              const pk = escJsAttr(g.key);
-              const isAllSettled = g.openItems.length === 0;
-              const isLend = g.net > 0;
-              const isZero = g.net === 0;
-              const amtCol = isAllSettled || isZero ? 'var(--muted)' : (isLend ? 'var(--success)' : 'var(--danger)');
-              let titleTxt = '';
-              if (isAllSettled) titleTxt = escapeHtml(g.name) + ' · تسویه‌شده';
-              else if (isZero) titleTxt = escapeHtml(g.name) + ' (تراز صفر)';
-              else if (isLend) titleTxt = escapeHtml(g.name) + ' به من بدهکاره';
-              else titleTxt = 'من به ' + escapeHtml(g.name) + ' بدهکارم';
-
-              let subTxt = '';
-              if (isAllSettled) {
-                subTxt = toFa(g.settledItems.length) + ' مورد تسویه‌شده';
-              } else if (g.owedToMe > 0 && g.owedByMe > 0) {
-                subTxt = 'طلب ' + maskAmt(fmt(g.owedToMe)) + ' · بدهی ' + maskAmt(fmt(g.owedByMe));
-              } else {
-                const latest = g.openItems[0];
-                subTxt = [latest.notes ? escapeHtml(latest.notes) : '', latest.date ? ('انجام ' + toFa(latest.date)) : '', latest.dueDate ? ('سررسید ' + toFa(latest.dueDate)) : ''].filter(Boolean).join(' · ');
-              }
-              return '<div class="row-card debt-compact-card">' +
-                '<div class="fintech-item-body tappable-body" onclick="openDebtPersonSheet(\'' + pk + '\')" role="button" tabindex="0">' +
-                  '<div class="fintech-item-title-row">' +
-                    '<span class="fintech-item-title">' + titleTxt + '</span>' +
-                    '<span class="plan-count-pill">' + toFa(isAllSettled ? g.settledItems.length : g.openItems.length) + ' مورد</span>' +
-                    (g.anyLocked ? LOCK_ICON_SVG : '') +
-                  '</div>' +
-                  (subTxt ? '<div class="fintech-item-sub">' + subTxt + '</div>' : '') +
-                '</div>' +
-                '<div class="debt-compact-side">' +
-                  '<div class="fintech-item-amt" style="color:' + amtCol + ';">' + (isAllSettled ? 'تسویه' : (maskAmt(fmt(Math.abs(g.net))) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span>')) + '</div>' +
-                  (isAllSettled
-                    ? '<button type="button" class="debt-settle-btn" onclick="openDebtPersonSheet(\'' + pk + '\')"><span>سابقه</span></button>'
-                    : '<button type="button" class="debt-settle-btn" onclick="openDebtSettleSheet(\'' + pk + '\')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>تسویه</span></button>') +
-                '</div>' +
-              '</div>';
-            }).join('') + '</div>' +
-            (openGroups.length ? '<button type="button" class="btn btn-soft btn-sm debts-foot-export" onclick="exportDongPng(\'all_debts\', \'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>خروجی عکس خلاصه حساب‌ها</span></button>' : '');
-          }
         }
-        dBox.innerHTML = dHtml;
+      } else {
+        const totalOwedToMe = openGroups.reduce((a, g) => a + g.owedToMe, 0);
+        const totalOwedByMe = openGroups.reduce((a, g) => a + g.owedByMe, 0);
+        const netAll = totalOwedToMe - totalOwedByMe;
+        const netAllCol = netAll > 0 ? 'var(--success)' : (netAll < 0 ? 'var(--danger)' : 'var(--text)');
+        const netAllTxt = netAll > 0 ? ('+' + maskAmt(fmt(netAll))) : (netAll < 0 ? ('−' + maskAmt(fmt(-netAll))) : '۰');
+
+        dHtml += '<div class="debts-hero-card">' +
+          '<div class="debts-hero-lbl">تراز کل قرض و دنگ</div>' +
+          '<div class="debts-hero-amt" style="color:' + netAllCol + ';"><bdi dir="ltr">' + netAllTxt + '</bdi><span>تومان</span></div>' +
+          '<div class="debts-hero-grid">' +
+            '<div class="debts-hero-col"><span class="debts-hero-sub-lbl">طلب من از دیگران</span><span class="debts-hero-sub-val" style="color:var(--success);">' + maskAmt(fmt(totalOwedToMe)) + ' ت</span></div>' +
+            '<div class="debts-hero-col"><span class="debts-hero-sub-lbl">بدهی من به دیگران</span><span class="debts-hero-sub-val" style="color:var(--danger);">' + maskAmt(fmt(totalOwedByMe)) + ' ت</span></div>' +
+          '</div>' +
+        '</div>';
+
+        dHtml += '<div class="segmented" style="margin-bottom:12px;">' +
+          '<button type="button" class="seg-btn active" onclick="setDebtsSubTab(\'persons\')">اشخاص (' + toFa(openGroups.length) + ')</button>' +
+          '<button type="button" class="seg-btn" onclick="setDebtsSubTab(\'trips\')">سفر و گروهی (' + toFa(openTrips.length) + ')</button>' +
+        '</div>';
+
+        dHtml += '<button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px;" onclick="openDebtModal()">+ ثبت قرض یا دنگ جدید</button>';
+
+        if (!openGroups.length) {
+          dHtml += '<div class="card empty-state" style="padding:18px;">حساب بازی با کسی نداری. با دکمه بالا قرض یا دنگ ثبت کن.</div>';
+        } else {
+          dHtml += '<div class="tx-group-box">' + openGroups.map(g => {
+            const pk = escJsAttr(g.key);
+            const isLend = g.net > 0;
+            const isZero = g.net === 0;
+            const amtCol = isZero ? 'var(--muted)' : (isLend ? 'var(--success)' : 'var(--danger)');
+            const titleTxt = isZero ? (escapeHtml(g.name) + ' (تراز صفر)') : (isLend ? (escapeHtml(g.name) + ' به من بدهکاره') : ('من به ' + escapeHtml(g.name) + ' بدهکارم'));
+            let subTxt = '';
+            if (g.owedToMe > 0 && g.owedByMe > 0) {
+              subTxt = 'طلب ' + maskAmt(fmt(g.owedToMe)) + ' · بدهی ' + maskAmt(fmt(g.owedByMe));
+            } else {
+              const latest = g.openItems[0];
+              subTxt = [latest.notes ? escapeHtml(latest.notes) : '', latest.date ? ('انجام ' + toFa(latest.date)) : '', latest.dueDate ? ('سررسید ' + toFa(latest.dueDate)) : ''].filter(Boolean).join(' · ');
+            }
+            return '<div class="row-card debt-compact-card">' +
+              '<div class="fintech-item-body tappable-body" onclick="openDebtPersonSheet(\'' + pk + '\')" role="button" tabindex="0">' +
+                '<div class="fintech-item-title-row">' +
+                  '<span class="fintech-item-title">' + titleTxt + '</span>' +
+                  '<span class="plan-count-pill">' + toFa(g.openItems.length) + ' مورد</span>' +
+                  (g.anyLocked ? LOCK_ICON_SVG : '') +
+                '</div>' +
+                (subTxt ? '<div class="fintech-item-sub">' + subTxt + '</div>' : '') +
+              '</div>' +
+              '<div class="debt-compact-side">' +
+                '<div class="fintech-item-amt" style="color:' + amtCol + ';">' + maskAmt(fmt(Math.abs(g.net))) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
+                '<button type="button" class="debt-settle-btn" onclick="openDebtSettleSheet(\'' + pk + '\')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>تسویه</span></button>' +
+              '</div>' +
+            '</div>';
+          }).join('') + '</div>';
+        }
+
+        if (settledGroups.length || openGroups.length) {
+          dHtml += '<div class="debts-foot-row">' +
+            (settledGroups.length ? '<button type="button" class="btn btn-soft btn-sm" onclick="toggleSettledPersonsArchive()">' + (showSettledPersonsArchive ? 'بستن آرشیو' : ('آرشیو تسویه‌شده‌ها (' + toFa(settledGroups.length) + ')')) + '</button>' : '') +
+            (openGroups.length ? '<button type="button" class="btn btn-soft btn-sm" onclick="exportDongPng(\'all_debts\', \'\')">خروجی عکس</button>' : '') +
+          '</div>';
+        }
+        if (showSettledPersonsArchive && settledGroups.length) {
+          dHtml += '<div class="tx-group-box" style="margin-top:8px;opacity:0.84;">' + settledGroups.map(g => {
+            const pk = escJsAttr(g.key);
+            return '<div class="row-card debt-compact-card">' +
+              '<div class="fintech-item-body tappable-body" onclick="openDebtPersonSheet(\'' + pk + '\')" role="button" tabindex="0">' +
+                '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(g.name) + '</span><span class="plan-count-pill">تسویه</span></div>' +
+                '<div class="fintech-item-sub">' + toFa(g.settledItems.length) + ' مورد تسویه‌شده</div>' +
+              '</div>' +
+              '<div class="debt-compact-side">' +
+                '<button type="button" class="debt-settle-btn" onclick="openDebtPersonSheet(\'' + pk + '\')"><span>سابقه</span></button>' +
+              '</div>' +
+            '</div>';
+          }).join('') + '</div>';
+        }
       }
-            applyPlanCollapseUI();
+      dBox.innerHTML = dHtml;
     }
     function renderTasksTodayFocus() {
       const box = document.getElementById('tasksTodayFocus');
@@ -8977,14 +9073,14 @@
       });
       getSubs().filter(s => s.active !== false && !subMonthEntry(s, curM)).forEach(s => {
         const d = daysUntilRenewDay(s.renewDay);
-        if (d <= 2) alerts.push({ d: d, title: (s.companyCovered ? 'تمدید اشتراک شرکتی ' : 'تمدید اشتراک ') + s.title + (s.currency !== 'IRT' ? (' (' + formatSubOrigPrice(s) + ')') : ''), amount: s.companyCovered ? 0 : subAmountToToman(s), act: "switchView('wallet'); setWalletSubTab('subs');" });
+        if (d <= 2) alerts.push({ d: d, title: (s.companyCovered ? 'تمدید اشتراک شرکتی ' : 'تمدید اشتراک ') + s.title + (s.currency !== 'IRT' ? (' (' + formatSubOrigPrice(s) + ')') : ''), amount: s.companyCovered ? 0 : subAmountToToman(s), act: "switchView('wallet'); setWalletSubTab('plan', 'subs');" });
       });
       getLockedBills().forEach(b => {
         const inf = billDueInfo(b);
         if (!inf.paid && inf.daysLeft <= 2) { const _remCur = typeof billRemainingForMonth === 'function' ? billRemainingForMonth(b, curM) : (b.amount || 0); const _dueA = inf.overdueMonths > 1 ? ((b.amount || 0) * (inf.overdueMonths - 1) + _remCur) : _remCur; alerts.push({ d: inf.daysLeft, title: b.title, amount: _dueA, act: "switchView('wallet'); setWalletSubTab('plan');" }); }
       });
       getDebts().filter(d => !d.settled && d.dueDate && daysUntilJalali(d.dueDate) <= 2).forEach(d => {
-        alerts.push({ d: daysUntilJalali(d.dueDate), title: (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + d.person, amount: d.amount || 0, act: "switchView('wallet'); setWalletSubTab('plan');" });
+        alerts.push({ d: daysUntilJalali(d.dueDate), title: (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + d.person, amount: d.amount || 0, act: "switchView('wallet'); setWalletSubTab('debts');" });
       });
       if (!alerts.length) { el.innerHTML = ''; return; }
       alerts.sort((a, b) => a.d - b.d);

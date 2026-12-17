@@ -512,8 +512,8 @@
 
       <div class="segmented four" style="margin-bottom:12px;">
         <button type="button" class="seg-btn active" id="segWalletTx" onclick="setWalletSubTab('tx')">تراکنش‌ها</button>
-        <button type="button" class="seg-btn" id="segWalletPlan" onclick="setWalletSubTab('plan')">برنامه‌ریز مالی</button>
-        <button type="button" class="seg-btn" id="segWalletSubs" onclick="setWalletSubTab('subs')">اشتراک‌ها</button>
+        <button type="button" class="seg-btn" id="segWalletDebts" onclick="setWalletSubTab('debts')">قرض و دنگ</button>
+        <button type="button" class="seg-btn" id="segWalletPlan" onclick="setWalletSubTab('plan')">برنامه‌ریز</button>
         <button type="button" class="seg-btn" id="segWalletReport" onclick="setWalletSubTab('report')">گزارش</button>
       </div>
 
@@ -533,80 +533,76 @@
         <button class="btn btn-soft btn-sm" id="txMoreBtn" style="display:none;margin-top:4px;" onclick="loadMoreTx()">نمایش تراکنش‌های بیشتر</button>
       </div>
 
-      <div id="walletPanePlan" style="display:none;">
-        <div class="plan-section-head">
-          <h3 class="sec-title" style="margin:0;">بودجه ماهانه دسته‌ها</h3>
-          <button type="button" class="btn-ghost-add" onclick="openBudgetSheet()">تنظیم بودجه</button>
-        </div>
-        <div id="walletBudgetsInline"></div>
-        <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('bills')" style="margin-top:14px;">
-          <div class="plan-col-left">
-            <svg class="plan-chev" id="planChev_bills" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>اقساط ماهانه</h3>
-            <span class="plan-count-pill" id="planCnt_bills"></span>
-          </div>
-          <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openLockedBillsSheet()">+ قسط جدید</button>
-        </div>
-        <div id="planBody_bills" class="plan-col-body"><div id="walletBillsInline"></div></div>
-
-        <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('goals')" style="margin-top:14px;">
-          <div class="plan-col-left">
-            <svg class="plan-chev" id="planChev_goals" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>اهداف پس‌انداز</h3>
-            <span class="plan-count-pill" id="planCnt_goals"></span>
-          </div>
-          <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openGoalsSheet()">+ هدف جدید</button>
-        </div>
-        <div id="planBody_goals" class="plan-col-body"><div id="walletGoalsInline"></div></div>
-
-        <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('locked')" style="margin-top:14px;">
-          <div class="plan-col-left">
-            <svg class="plan-chev" id="planChev_locked" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>قفل‌شده‌ها</h3>
-            <span class="plan-count-pill" id="planCnt_locked"></span>
-          </div>
-          <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openLockSheet()">+ قفل جدید</button>
-        </div>
-        <div id="planBody_locked" class="plan-col-body"><div id="walletLockedInline"></div></div>
-
-        <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('debts')" style="margin-top:14px;">
-          <div class="plan-col-left">
-            <svg class="plan-chev" id="planChev_debts" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>قرض و دنگ</h3>
-            <span class="plan-count-pill" id="planCnt_debts"></span>
-          </div>
-          
-        </div>
-        <div id="planBody_debts" class="plan-col-body"><div id="walletDebtsInline"></div></div>
-
-        <div id="planOvertimeWrap" class="fixed-salary-only">
-          <div class="plan-section-head plan-collapsible-head" onclick="togglePlanSection('overtime')" style="margin-top:14px;">
-            <div class="plan-col-left">
-              <svg class="plan-chev" id="planChev_overtime" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-              <h3 class="sec-title" style="margin:0;"><svg class="sec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>اضافه‌کاری</h3>
-              <span class="plan-count-pill" id="planCnt_overtime" style="white-space:nowrap;"></span>
-            </div>
-            <button type="button" class="btn-ghost-add" onclick="event.stopPropagation(); openOvertimeSheet(null, true)">+ اضافه‌کاری</button>
-          </div>
-          <div id="planBody_overtime" class="plan-col-body"><div id="overtimeSummaryCard"></div></div>
-        </div>
+      <div id="walletPaneDebts" style="display:none;">
+        <div id="walletDebtsInline"></div>
       </div>
 
-      <div id="walletPaneSubs" style="display:none;">
-        <div class="segmented" style="margin-bottom:10px;">
-          <button type="button" class="seg-btn active" id="subPer1" onclick="setSubsCalcPeriod(1)">ماهانه</button>
-          <button type="button" class="seg-btn" id="subPer12" onclick="setSubsCalcPeriod(12)">سالانه</button>
+      <div id="walletPanePlan" style="display:none;">
+        <div class="plan-capsules" id="planCapsulesBar">
+          <button type="button" class="plan-cap-btn active" data-cap="budgets" onclick="setPlanCapsule('budgets')">بودجه</button>
+          <button type="button" class="plan-cap-btn" data-cap="bills" onclick="setPlanCapsule('bills')">اقساط <span class="plan-cap-cnt" id="planCnt_bills"></span></button>
+          <button type="button" class="plan-cap-btn" data-cap="subs" onclick="setPlanCapsule('subs')">اشتراک‌ها <span class="plan-cap-cnt" id="planCnt_subs"></span></button>
+          <button type="button" class="plan-cap-btn" data-cap="goals" onclick="setPlanCapsule('goals')">اهداف <span class="plan-cap-cnt" id="planCnt_goals"></span></button>
+          <button type="button" class="plan-cap-btn" data-cap="locked" onclick="setPlanCapsule('locked')">قفل‌شده‌ها <span class="plan-cap-cnt" id="planCnt_locked"></span></button>
+          <button type="button" class="plan-cap-btn fixed-salary-only" data-cap="overtime" onclick="setPlanCapsule('overtime')">اضافه‌کاری <span class="plan-cap-cnt" id="planCnt_overtime"></span></button>
         </div>
-        <div class="kpi-row" style="margin-bottom:10px;" id="subsSummaryKpis"></div>
-        <div class="fx-bar" id="fxRateBar"></div>
-        <div class="plan-section-head">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <h3 class="sec-title" style="margin:0;">اشتراک‌ها</h3>
-            <button type="button" class="mini-btn" id="btnToggleAllSubs" onclick="toggleSelectAllSubs()" style="font-size:10.5px;">انتخاب همه</button>
+
+        <div id="planCapPanel_budgets" class="plan-cap-panel">
+          <div class="plan-section-head">
+            <h3 class="sec-title" style="margin:0;">بودجه ماهانه دسته‌ها</h3>
+            <button type="button" class="btn-ghost-add" onclick="openBudgetSheet()">تنظیم بودجه</button>
           </div>
-          <button type="button" class="btn-ghost-add" onclick="openSubModal()">+ اشتراک جدید</button>
+          <div id="walletBudgetsInline"></div>
         </div>
-        <div id="walletSubsInline"></div>
+
+        <div id="planCapPanel_bills" class="plan-cap-panel" style="display:none;">
+          <div class="plan-section-head">
+            <h3 class="sec-title" style="margin:0;">اقساط ماهانه</h3>
+            <button type="button" class="btn-ghost-add" onclick="openLockedBillsSheet()">+ قسط جدید</button>
+          </div>
+          <div id="walletBillsInline"></div>
+        </div>
+
+        <div id="planCapPanel_subs" class="plan-cap-panel" style="display:none;">
+          <div class="segmented" style="margin-bottom:10px;">
+            <button type="button" class="seg-btn active" id="subPer1" onclick="setSubsCalcPeriod(1)">ماهانه</button>
+            <button type="button" class="seg-btn" id="subPer12" onclick="setSubsCalcPeriod(12)">سالانه</button>
+          </div>
+          <div class="kpi-row" style="margin-bottom:10px;" id="subsSummaryKpis"></div>
+          <div class="fx-bar" id="fxRateBar"></div>
+          <div class="plan-section-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <h3 class="sec-title" style="margin:0;">اشتراک‌ها</h3>
+              <button type="button" class="mini-btn" id="btnToggleAllSubs" onclick="toggleSelectAllSubs()" style="font-size:10.5px;">انتخاب همه</button>
+            </div>
+            <button type="button" class="btn-ghost-add" onclick="openSubModal()">+ اشتراک جدید</button>
+          </div>
+          <div id="walletSubsInline"></div>
+        </div>
+
+        <div id="planCapPanel_goals" class="plan-cap-panel" style="display:none;">
+          <div class="plan-section-head">
+            <h3 class="sec-title" style="margin:0;">اهداف پس‌انداز</h3>
+            <button type="button" class="btn-ghost-add" onclick="openGoalsSheet()">+ هدف جدید</button>
+          </div>
+          <div id="walletGoalsInline"></div>
+        </div>
+
+        <div id="planCapPanel_locked" class="plan-cap-panel" style="display:none;">
+          <div class="plan-section-head">
+            <h3 class="sec-title" style="margin:0;">قفل‌شده‌ها</h3>
+            <button type="button" class="btn-ghost-add" onclick="openLockSheet()">+ قفل جدید</button>
+          </div>
+          <div id="walletLockedInline"></div>
+        </div>
+
+        <div id="planCapPanel_overtime" class="plan-cap-panel fixed-salary-only" style="display:none;">
+          <div class="plan-section-head">
+            <h3 class="sec-title" style="margin:0;">اضافه‌کاری</h3>
+            <button type="button" class="btn-ghost-add" onclick="openOvertimeSheet(null, true)">+ اضافه‌کاری</button>
+          </div>
+          <div id="overtimeSummaryCard"></div>
+        </div>
       </div>
 
       <div id="walletPaneReport" style="display:none;">
@@ -1777,7 +1773,7 @@
           </div>
 
           <div class="set-ver-bar">
-            <span>جیب ۱٫۲٫۳</span>
+            <span>جیب ۱٫۲٫۴</span>
             <button type="button" class="mini-btn" onclick="forceCheckUpdate()">بررسی آپدیت</button>
           </div>
         </form>
@@ -2011,10 +2007,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <h3 class="sheet-title" id="dpPersonTitle">حساب شخص</h3>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="mini-btn" id="dpExportBtn" onclick="exportCurrentPersonDongPng()">خروجی عکس</button>
-          <button type="button" class="mini-btn" onclick="closeSheet('debtPersonSheet')">بستن</button>
-        </div>
+        <button type="button" class="mini-btn" onclick="closeSheet('debtPersonSheet')">بستن</button>
       </div>
       <div id="dpSummaryBody"></div>
       <div class="btn-row" style="margin-bottom:12px;">
