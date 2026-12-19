@@ -475,6 +475,39 @@
       }, 5200);
     }
     function showUndo(msg, undoFn) { return showUndoToast(msg, undoFn); }
+    function toggleInfoTip(btn, text) {
+      const existing = document.getElementById('jibInfoTipPop');
+      if (existing) {
+        const same = existing._anchor === btn;
+        existing.remove();
+        if (same) return;
+      }
+      if (!btn || !text) return;
+      const pop = document.createElement('div');
+      pop.id = 'jibInfoTipPop';
+      pop.className = 'info-tip-pop';
+      pop._anchor = btn;
+      pop.textContent = text;
+      document.body.appendChild(pop);
+      const r = btn.getBoundingClientRect();
+      const pw = Math.min(270, window.innerWidth - 28);
+      pop.style.width = pw + 'px';
+      let left = r.left + r.width / 2 - pw / 2;
+      left = Math.max(14, Math.min(window.innerWidth - pw - 14, left));
+      const top = Math.min(window.innerHeight - 90, r.bottom + 8);
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(top) + 'px';
+      setTimeout(() => {
+        const onDoc = (ev) => {
+          if (!pop.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) {
+            pop.remove();
+            document.removeEventListener('pointerdown', onDoc, true);
+          }
+        };
+        document.addEventListener('pointerdown', onDoc, true);
+      }, 10);
+    }
+
 
     function detectIranBankKey(name, cardNum) {
       const n = normFa(name || '');
@@ -3540,19 +3573,6 @@
           '<div style="font-size:11px;color:var(--muted);margin-bottom:4px;">یادداشت</div>' +
           (cleanNote ? '<div>' + escapeHtml(cleanNote) + '</div>' : '<div style="color:var(--muted);">یادداشتی ثبت نشده — از دکمه ویرایش می‌توانی اضافه کنی.</div>') +
         '</div>' +
-        (!isInc && !isNonInc && !isTr ? (
-          '<div class="dong-box">' +
-            '<div class="dong-row">' +
-              '<span style="font-size:12px;font-weight:700;">تقسیم دنگ سریع</span>' +
-              '<div style="display:flex;align-items:center;gap:6px;">' +
-                '<input type="text" inputmode="numeric" value="2" id="dongPeopleInput" class="input" dir="ltr" style="width:58px;padding:5px 8px;font-size:12px;" oninput="updateDongPreview(' + t.amount + ')" />' +
-                '<span style="font-size:11.5px;color:var(--muted);">نفر</span>' +
-                '<button type="button" class="mini-btn" style="color:var(--primary);" onclick="copyDongMsg(\'' + safeId + '\')">کپی متن دنگ</button>' +
-              '</div>' +
-            '</div>' +
-            '<div id="dongSharePreview" style="font-size:11.5px;color:var(--success);margin-top:6px;">سهم هر نفر: ' + fmt(Math.round(t.amount / 2)) + ' تومان</div>' +
-          '</div>'
-        ) : '') +
         '<div class="tx-det-actions">' +
           '<button type="button" class="btn btn-primary btn-sm" onclick="closeSheet(\'txDetailSheet\'); openEditTx(\'' + safeId + '\')">ویرایش</button>' +
           (!isInc && !isTr
@@ -4392,7 +4412,7 @@
       if (fxBox) {
         const fxMeta = fx.usd > 0
           ? ('بروزرسانی: ' + escapeHtml(formatFxTimestampFa(fx.updatedAt)) + (fx.source ? ' • ' + escapeHtml(fx.source) : ''))
-          : 'برای محاسبه اشتراک‌های ارزی، نرخ روز را دریافت یا دستی وارد کن';
+          : 'نرخ ارز تنظیم نشده — برای محاسبه خودکار وارد کن';
         fxBox.innerHTML =
           '<div class="fx-inline-row">' +
             '<div class="fx-info-col">' +
@@ -5056,17 +5076,13 @@
             '<div style="font-size:16px;font-weight:800;color:' + netColor + ';white-space:nowrap;">' + maskAmt(fmt(Math.abs(g.net))) + ' <span style="font-size:11px;font-weight:500;color:var(--muted);">ت</span></div>' +
           '</div>';
       }
-      let html =
-        '<div class="segmented" style="margin-bottom:10px;">' +
-          '<button type="button" class="seg-btn' + (activePersonSheetTab === 'open' ? ' active' : '') + '" onclick="setPersonSheetTab(\'open\')">موارد باز (' + toFa(g.openItems.length) + ')</button>' +
-          '<button type="button" class="seg-btn' + (activePersonSheetTab === 'settled' ? ' active' : '') + '" onclick="setPersonSheetTab(\'settled\')">تسویه‌شده‌ها (' + toFa(g.settledItems.length) + ')</button>' +
-        '</div>';
+      let html = '';
 
       if (activePersonSheetTab === 'open') {
         if (!g.openItems.length) {
           html += '<div class="card empty-state" style="padding:14px;">هیچ مورد بازی با ' + escapeHtml(g.name) + ' نداری.</div>';
         } else {
-          html += '<button type="button" class="btn btn-soft btn-sm" style="width:100%;margin-bottom:10px;gap:6px;" onclick="settlePersonAllToday(\'' + escJsAttr(g.key) + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>تسویه کامل امروز (' + toFa(g.openItems.length) + ' مورد)</span></button>';
+          html += '<button type="button" class="btn btn-soft btn-sm" style="width:100%;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="settlePersonAllToday(\'' + escJsAttr(g.key) + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>تسویه کامل امروز (' + toFa(g.openItems.length) + ' مورد)</span></button>';
           html += '<div class="tx-group-box">' + g.openItems.map(d => {
             const isLend = d.type === 'owed_to_me';
             const did = escJsAttr(d.id);
@@ -5128,7 +5144,29 @@
         '<button type="button" class="sheet-tool-btn" onclick="exportDongPng(\'person\', \'' + _dpPk + '\')">خروجی عکس</button>' +
         '<button type="button" class="sheet-tool-btn danger" onclick="deletePersonAllDebts(\'' + _dpPk + '\')">حذف حساب</button>' +
       '</div>';
-      if (listEl) listEl.innerHTML = html;
+      if (listEl) {
+        let seg = document.getElementById('dpTabSeg');
+        let contentWrap = document.getElementById('dpTabContent');
+        const isNewSeg = !seg || !listEl.contains(seg) || !contentWrap;
+        if (isNewSeg) {
+          listEl.innerHTML =
+            '<div class="segmented" id="dpTabSeg" style="margin-bottom:10px;">' +
+              '<button type="button" class="seg-btn" id="dpTabOpenBtn" onclick="setPersonSheetTab(\'open\')"></button>' +
+              '<button type="button" class="seg-btn" id="dpTabSettledBtn" onclick="setPersonSheetTab(\'settled\')"></button>' +
+            '</div><div id="dpTabContent"></div>';
+          seg = document.getElementById('dpTabSeg');
+          contentWrap = document.getElementById('dpTabContent');
+        }
+        const bOpen = document.getElementById('dpTabOpenBtn');
+        const bSet = document.getElementById('dpTabSettledBtn');
+        if (bOpen) { bOpen.textContent = 'موارد باز (' + toFa(g.openItems.length) + ')'; bOpen.classList.toggle('active', activePersonSheetTab === 'open'); }
+        if (bSet) { bSet.textContent = 'تسویه‌شده‌ها (' + toFa(g.settledItems.length) + ')'; bSet.classList.toggle('active', activePersonSheetTab === 'settled'); }
+        if (contentWrap) contentWrap.innerHTML = html;
+        if (seg && typeof syncSegmentedGlass === 'function') {
+          requestAnimationFrame(() => syncSegmentedGlass(seg, !isNewSeg));
+          if (isNewSeg) setTimeout(() => syncSegmentedGlass(seg, false), 90);
+        }
+      }
     }
     function setDsCardMode(val) {
       const inp = document.getElementById('dsCardMode');
@@ -5639,17 +5677,14 @@
       const myNetColor = myNet > 50 ? 'var(--success)' : (myNet < -50 ? 'var(--danger)' : 'var(--muted)');
             const myBalStr = myNet > 50 ? ('طلب تو: ' + maskAmt(fmt(myNet)) + ' ت') : (myNet < -50 ? ('بدهی تو: ' + maskAmt(fmt(-myNet)) + ' ت') : 'تراز صفر');
 
-      let html =
+      const topHtml =
         '<div class="trip-top-strip">' +
           '<div class="trip-top-col"><span class="trip-top-lbl">جمع کل سفر (' + toFa(sum.members.length) + ' نفر)</span><span class="trip-top-val">' + maskAmt(fmt(sum.totalSpent)) + ' تومان</span></div>' +
           '<div class="trip-top-col" style="text-align:left;"><span class="trip-top-lbl">وضعیت من</span><span class="trip-top-val" style="color:' + myNetColor + ';">' + myBalStr + '</span></div>' +
         '</div>' +
         '<button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:10px;" onclick="openTripExpenseModal(\'' + tid + '\')">+ ثبت هزینه جدید</button>' +
-        '<div class="segmented three" style="margin-bottom:12px;">' +
-          '<button type="button" class="seg-btn' + (activeTripDetailTab === 'settle' ? ' active' : '') + '" onclick="setTripDetailTab(\'settle\')">کی به کی؟</button>' +
-          '<button type="button" class="seg-btn' + (activeTripDetailTab === 'expenses' ? ' active' : '') + '" onclick="setTripDetailTab(\'expenses\')">هزینه‌ها (' + toFa((t.expenses || []).length) + ')</button>' +
-          '<button type="button" class="seg-btn' + (activeTripDetailTab === 'members' ? ' active' : '') + '" onclick="setTripDetailTab(\'members\')">اعضا و پرداخت</button>' +
-        '</div>';
+        '';
+      let html = '';
 
       if (activeTripDetailTab === 'settle') {
         if (!sum.transfers.length) {
@@ -5725,7 +5760,34 @@
         '<button type="button" class="sheet-tool-btn" onclick="exportDongPng(\'trip\', \'' + tid + '\')">خروجی عکس</button>' +
         '<button type="button" class="sheet-tool-btn danger" onclick="deleteTrip(\'' + tid + '\')">حذف سفر</button>' +
       '</div>';
-      bodyEl.innerHTML = html;
+      let tdTop = document.getElementById('tdTopWrap');
+      let tdSeg = document.getElementById('tdTabSeg');
+      let tdBodyWrap = document.getElementById('tdTabContent');
+      const isNewTd = !tdSeg || !bodyEl.contains(tdSeg) || !tdBodyWrap;
+      if (isNewTd) {
+        bodyEl.innerHTML =
+          '<div id="tdTopWrap"></div>' +
+          '<div class="segmented three" id="tdTabSeg" style="margin-bottom:12px;">' +
+            '<button type="button" class="seg-btn" id="tdTabSettleBtn" onclick="setTripDetailTab(\'settle\')">کی به کی؟</button>' +
+            '<button type="button" class="seg-btn" id="tdTabExpBtn" onclick="setTripDetailTab(\'expenses\')"></button>' +
+            '<button type="button" class="seg-btn" id="tdTabMemBtn" onclick="setTripDetailTab(\'members\')">اعضا و پرداخت</button>' +
+          '</div><div id="tdTabContent"></div>';
+        tdTop = document.getElementById('tdTopWrap');
+        tdSeg = document.getElementById('tdTabSeg');
+        tdBodyWrap = document.getElementById('tdTabContent');
+      }
+      if (tdTop) tdTop.innerHTML = topHtml;
+      const b1 = document.getElementById('tdTabSettleBtn');
+      const b2 = document.getElementById('tdTabExpBtn');
+      const b3 = document.getElementById('tdTabMemBtn');
+      if (b1) b1.classList.toggle('active', activeTripDetailTab === 'settle');
+      if (b2) { b2.textContent = 'هزینه‌ها (' + toFa((t.expenses || []).length) + ')'; b2.classList.toggle('active', activeTripDetailTab === 'expenses'); }
+      if (b3) b3.classList.toggle('active', activeTripDetailTab === 'members');
+      if (tdBodyWrap) tdBodyWrap.innerHTML = html;
+      if (tdSeg && typeof syncSegmentedGlass === 'function') {
+        requestAnimationFrame(() => syncSegmentedGlass(tdSeg, !isNewTd));
+        if (isNewTd) setTimeout(() => syncSegmentedGlass(tdSeg, false), 90);
+      }
     }
     function onTripExpensePayerChange() {
       const payer = (document.getElementById('tePaidBy') || {}).value || 'من';
@@ -6241,6 +6303,10 @@
         const panel = document.getElementById('planCapPanel_' + k);
         if (panel) panel.style.display = (k === activePlanCapsule) ? '' : 'none';
       });
+      const _pp = document.getElementById('walletPanePlan');
+      if (_pp && typeof syncAllSegmentedGlass === 'function') {
+        requestAnimationFrame(() => syncAllSegmentedGlass(_pp, false));
+      }
     }
 
     function setWalletSubTab(tab, planCap) {
@@ -6623,6 +6689,9 @@
         }
       }
       dBox.innerHTML = dHtml;
+      if (typeof syncAllSegmentedGlass === 'function') {
+        requestAnimationFrame(() => syncAllSegmentedGlass(dBox, false));
+      }
     }
     function renderTasksTodayFocus() {
       const box = document.getElementById('tasksTodayFocus');
@@ -11378,11 +11447,17 @@
               : ['همه حساب‌های این سفر تسویه است.'];
             return { kind: 'qa', answer: '«' + matchedTrip.title + '» (جمع ' + fmt(sum.totalSpent) + ' ت): ' + lines.join(' | '), actions: [{ label: 'باز کردن سفر', code: 'openTrip:' + matchedTrip.id }] };
           }
-          // حذف خرج سفر: «خرج شام سفر شمال رو حذف کن»
-          if (/(?:حذف|پاک)/.test(txt)) {
-            const exps = matchedTrip.expenses || [];
-            const hitExp = exps.find(ex => txt.includes(normFa(ex.title))) || exps[0];
-            if (hitExp) return { kind: 'deleteTripExpense', tripId: matchedTrip.id, tripTitle: matchedTrip.title, expId: hitExp.id, expTitle: hitExp.title, amount: hitExp.amount };
+          // انتقال دنگ سفر به اشخاص یا حذف سفر/خرج سفر
+          if (/(?:منتقل|انتقال)/.test(txt) && /اشخاص/.test(txt)) {
+            return { kind: 'transferTrip', tripId: matchedTrip.id, tripTitle: matchedTrip.title };
+          }
+          if (/(?:حذف\s*کن|پاک\s*کن|حذفش|پاکش)/.test(txt)) {
+            const hitE = Array.isArray(matchedTrip.expenses) ? matchedTrip.expenses.find(e => e.title && txt.includes(normFa(e.title))) : null;
+            if (hitE || /(?:خرج|هزینه)/.test(txt)) {
+              const pickE = hitE || (matchedTrip.expenses && matchedTrip.expenses[0]);
+              if (pickE) return { kind: 'deleteTripExpense', tripId: matchedTrip.id, tripTitle: matchedTrip.title, expId: pickE.id, expTitle: pickE.title, amount: pickE.amount };
+            }
+            return { kind: 'deleteTrip', tripId: matchedTrip.id, tripTitle: matchedTrip.title };
           }
           // تسویه در سفر: «توی سفر شمال رضا تسویه کرد»
           if (/(?:تسویه)/.test(txt)) {
@@ -11410,16 +11485,111 @@
         }
       }
 
-      // -۳.۶) دستورات صوتی قرض و دنگ (تکی، چندموردی، دنگ گروهی و حذف)
-      if (/(?:قرض|دنگ|بدهی|طلب|بدهکارم|طلبکارم)/.test(txt)) {
-        // حذف قرض/بدهی: «بدهی قهوه علی رو حذف کن»
+      // -۳.۶۴) ناوبری صوتی مستقیم به تمام بخش‌های برنامه («قرض و دنگ رو باز کن» / «برو به اشتراک‌ها»)
+      if (amt <= 0 && /(?:باز\s*کن|نشون\s*بده|نشان\s*بده|برو\s*به|ببرم\s*به|بیار\s*بالا)/.test(txt)) {
+        if (/(?:سفرها|سفر\s*و\s*گروهی|دورهمی)/.test(txt)) { switchView('wallet'); setWalletSubTab('debts'); setDebtsSubTab('trips'); return { kind: 'qa', answer: 'بخش سفر و گروهی باز شد.' }; }
+        if (/(?:قرض|دنگ|بدهی)/.test(txt)) { switchView('wallet'); setWalletSubTab('debts'); setDebtsSubTab('persons'); return { kind: 'qa', answer: 'تب قرض و دنگ باز شد.' }; }
+        if (/بودجه/.test(txt)) { switchView('wallet'); setWalletSubTab('plan', 'budgets'); return { kind: 'qa', answer: 'بخش بودجه ماهانه باز شد.' }; }
+        if (/(?:قسط|اقساط)/.test(txt)) { switchView('wallet'); setWalletSubTab('plan', 'bills'); return { kind: 'qa', answer: 'بخش اقساط باز شد.' }; }
+        if (/اشتراک/.test(txt)) { switchView('wallet'); setWalletSubTab('plan', 'subs'); return { kind: 'qa', answer: 'بخش اشتراک‌ها باز شد.' }; }
+        if (/(?:هدف|اهداف|باکس)/.test(txt)) { switchView('wallet'); setWalletSubTab('plan', 'goals'); return { kind: 'qa', answer: 'بخش اهداف پس‌انداز باز شد.' }; }
+        if (/قفل/.test(txt)) { switchView('wallet'); setWalletSubTab('plan', 'locked'); return { kind: 'qa', answer: 'بخش قفل‌شده‌ها باز شد.' }; }
+        if (/اضافه[\s\u200c]*کار/.test(txt)) { switchView('wallet'); setWalletSubTab('plan', 'overtime'); return { kind: 'qa', answer: 'بخش اضافه‌کاری باز شد.' }; }
+        if (/برنامه[\s\u200c]*ریز/.test(txt)) { switchView('wallet'); setWalletSubTab('plan'); return { kind: 'qa', answer: 'بخش برنامه‌ریز مالی باز شد.' }; }
+        if (/گزارش/.test(txt)) { switchView('wallet'); setWalletSubTab('report'); return { kind: 'qa', answer: 'گزارش کیف پول باز شد.' }; }
+        if (/تراکنش/.test(txt)) { switchView('wallet'); setWalletSubTab('tx'); return { kind: 'qa', answer: 'لیست تراکنش‌ها باز شد.' }; }
+        if (/کارفرما/.test(txt)) { switchView('clients'); return { kind: 'qa', answer: 'صفحه کارفرماها باز شد.' }; }
+        if (/(?:کارها|پروژه)/.test(txt)) { switchView('work'); return { kind: 'qa', answer: 'صفحه کارها باز شد.' }; }
+        if (/تنظیمات/.test(txt)) { if (typeof openSettingsModal === 'function') openSettingsModal(); return { kind: 'qa', answer: 'تنظیمات باز شد.' }; }
+      }
+
+      // -۳.۶۳) دستورات صوتی بودجه ماهانه (ثبت سقف یا پرسش وضعیت)
+      if (/بودجه/.test(txt)) {
+        const allCats = (typeof getExpenseCategories === 'function' ? getExpenseCategories() : ['خوراک','رفت‌وآمد','خرید','تفریح','قبض','سلامت','مسکن','سایر']);
+        const hitCat = allCats.find(c => txt.includes(normFa(c))) || '';
+        if (amt > 0 && hitCat && !/(?:چقدر|چند|مونده|وضعیت)/.test(txt)) {
+          return { kind: 'setBudget', category: hitCat, amount: amt };
+        }
+        if (/(?:چقدر|چند|مونده|وضعیت|گزارش|چطوره)/.test(txt)) {
+          const bMap = (typeof getBudgets === 'function') ? getBudgets() : {};
+          const keys = Object.keys(bMap).filter(k => Number(bMap[k]) > 0);
+          if (!keys.length) return { kind: 'qa', answer: 'هنوز هیچ بودجه ماهانه‌ای تنظیم نکردی. می‌تونی بگی: «بودجه خوراک رو بکن ۶ میلیون».' };
+          const curYm = todayJalali().slice(0, 7);
+          const spendByCat = {};
+          (state.transactions || []).forEach(tx => {
+            if (tx && tx.type === 'هزینه' && String(tx.date || '').slice(0, 7) === curYm) {
+              const c = tx.category || 'سایر';
+              spendByCat[c] = (spendByCat[c] || 0) + (Number(tx.amount) || 0);
+            }
+          });
+          if (hitCat && bMap[hitCat]) {
+            const lim = Number(bMap[hitCat]) || 0;
+            const sp = spendByCat[hitCat] || 0;
+            const rem = lim - sp;
+            return { kind: 'qa', answer: 'بودجه «' + hitCat + '»: ' + fmt(sp) + ' از ' + fmt(lim) + ' تومان خرج شده (' + (rem >= 0 ? (fmt(rem) + ' تومان باقی‌مونده') : (fmt(-rem) + ' تومان اضافه خرج')) + ').' };
+          }
+          const lines = keys.slice(0, 5).map(k => k + ': ' + fmt(spendByCat[k] || 0) + ' از ' + fmt(bMap[k]) + ' ت');
+          return { kind: 'qa', answer: 'وضعیت بودجه این ماه — ' + lines.join(' · ') };
+        }
+      }
+
+      // -۳.۶۲) دستورات صوتی اضافه‌کاری (ثبت ساعت یا پرسش جمع ماه)
+      if (/اضافه[\s\u200c]*کار/.test(txt)) {
+        const hrsM = toEnDigits(txt).match(/(\d+(?:[.,/]\d+)?)\s*ساعت/);
+        if (hrsM && !/(?:چقدر|چند|جمع|وضعیت)/.test(txt)) {
+          const hrs = parseFloat(hrsM[1].replace(',', '.')) || 0;
+          if (hrs > 0) {
+            const noteM = txt.match(/(?:بابت|برای)\s+(.+?)(?=\s*(?:$|ثبت|اضافه))/);
+            return { kind: 'addOvertime', hours: hrs, amount: amt > 0 ? amt : 0, title: noteM ? noteM[1].trim() : 'اضافه‌کاری', date: d };
+          }
+        }
+        if (/(?:چقدر|چند|جمع|وضعیت)/.test(txt)) {
+          const curYm = todayJalali().slice(0, 7);
+          const ovList = (typeof getOvertimeLogs === 'function' ? getOvertimeLogs() : []).filter(x => String(x.date || '').slice(0, 7) === curYm);
+          const totH = ovList.reduce((s, x) => s + (Number(x.hours) || 0), 0);
+          const totA = ovList.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          if (!ovList.length) return { kind: 'qa', answer: 'این ماه هنوز اضافه‌کاری ثبت نشده.' };
+          return { kind: 'qa', answer: 'اضافه‌کاری این ماه: ' + toFa(totH) + ' ساعت' + (totA > 0 ? (' (مجموع ' + fmt(totA) + ' تومان)') : '') + '.' };
+        }
+      }
+
+      // -۳.۶۱) حذف سفر یا انتقال دنگ سفر به اشخاص با صدا
+      if (/سفر/.test(txt) && /(?:حذف\s*کن|پاک\s*کن|منتقل\s*کن|انتقال\s*بده)/.test(txt)) {
+        const tripsAll = getTrips();
+        const hitT = tripsAll.find(t => txt.includes(normFa(t.title))) || (tripsAll.length === 1 ? tripsAll[0] : null);
+        if (hitT) {
+          if (/(?:منتقل|انتقال)/.test(txt) && /اشخاص/.test(txt)) {
+            return { kind: 'transferTrip', tripId: hitT.id, tripTitle: hitT.title };
+          }
+          if (/(?:حذف\s*کن|پاک\s*کن)/.test(txt) && !/(?:خرج|هزینه)/.test(txt)) {
+            return { kind: 'deleteTrip', tripId: hitT.id, tripTitle: hitT.title };
+          }
+        }
+      }
+
+      // -۳.۶) دستورات صوتی قرض و دنگ (تطبیق هوشمند با حساب‌های موجود چندکلمه‌ای، جهت طلب/بدهی، چندموردی، دنگ گروهی و حذف)
+      const _allDebtGroups = groupDebtsByPerson(getDebts()).sort((a, b) => b.key.length - a.key.length);
+      const _txtNoSp = txt.replace(/\s+/g, '');
+      const _existingDebtGroup = _allDebtGroups.find(g => {
+        if (!g.key || g.key.length < 2) return false;
+        return txt.includes(g.key) || _txtNoSp.includes(g.key.replace(/\s+/g, ''));
+      }) || null;
+      const _isDebtAddToExisting = !!_existingDebtGroup && amt > 0 && /(?:اضافه|بذار|بگذار|ثبت|بنداز|بنویس|حساب|قرض|دنگ|بدهی|طلب|دادم|گرفتم|بدهکار|طلبکار)/.test(txt);
+
+      const _isDebtDelPerson = !!_existingDebtGroup && amt <= 0 && /(?:کل\s+حساب|حذف\s+حساب|حساب\s+.*(?:حذف|پاک))/.test(txt);
+      if (/(?:قرض|دنگ|بدهی|طلب|بدهکارم|طلبکارم|بدهکاره)/.test(txt) || _isDebtAddToExisting || _isDebtDelPerson) {
+        // حذف کل حساب یک شخص: «کل حساب علی رو حذف کن» / «حساب امیر حسین رو پاک کن»
+        if (_existingDebtGroup && /(?:کل\s+حساب|حذف\s+حساب|حساب\s+.*(?:حذف|پاک))/.test(txt) && amt <= 0) {
+          return { kind: 'deletePersonDebt', personKey: _existingDebtGroup.key, person: _existingDebtGroup.name };
+        }
+        // حذف یک مورد قرض/بدهی: «بدهی قهوه علی رو حذف کن»
         if (/(?:حذف\s*کن|پاک\s*کن|حذفش|پاکش)/.test(txt)) {
           const openD = getDebts().filter(d => !d.settled);
           const hitD = openD.map(d => {
             let sc = 0;
             const pn = normFa(d.person || '');
             const nn = normFa(d.notes || '');
-            if (pn && txt.includes(pn)) sc += 3;
+            if (pn && (txt.includes(pn) || _txtNoSp.includes(pn.replace(/\s+/g, '')))) sc += 3;
             else if (pn && pn.split(/\s+/).some(w => w.length >= 2 && txt.includes(w))) sc += 1;
             if (nn && nn.split(/\s+/).some(w => w.length >= 2 && txt.includes(w))) sc += 4;
             if (txt.includes('بدهی') && d.type === 'owed_by_me') sc += 2;
@@ -11428,10 +11598,10 @@
           }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.d)[0] || _findPhoneticEntity(orig, openD, d => (d.person || '') + ' ' + (d.notes || ''));
           if (hitD) return { kind: 'deleteDebt', debtId: hitD.id, person: hitD.person, amount: hitD.amount, notes: hitD.notes || '' };
         }
-        // تسویه کامل: «حساب رضا تسویه شد» یا «علی قرضشو پس داد»
+        // تسویه کامل: «حساب رضا تسویه شد» یا «امیر حسین قرضشو پس داد»
         if (/(?:پس داد|تسویه کرد|تسویه شد|برگردوند)/.test(txt) && amt <= 0) {
-          const openGroups = groupDebtsByPerson(getDebts()).filter(g => g.openItems.length > 0);
-          const hitG = openGroups.find(g => txt.includes(normPersonKey(g.name)));
+          const openGroups = _allDebtGroups.filter(g => g.openItems.length > 0);
+          const hitG = (_existingDebtGroup && _existingDebtGroup.openItems.length > 0) ? _existingDebtGroup : openGroups.find(g => txt.includes(g.key));
           if (hitG) return { kind: 'settlePersonDebt', personKey: hitG.key, person: hitG.name, amount: Math.abs(hitG.net), date: d, card: matchedAcc || '' };
         }
         // دنگ گروهی: «دنگ شام ۱ میلیون با علی و رضا و سارا، من حساب کردم»
@@ -11447,16 +11617,28 @@
             }
           }
         }
-        // ثبت یک یا چند قرض/بدهی: «۵۰۰ به علی قرض دادم» / «۲۰۰ به علی بابت شام و ۱۵۰ به رضا بابت اسنپ بدهکارم»
-        if (amt > 0 && /(?:دادم|گرفتم|بدهکارم|طلبکارم)/.test(txt)) {
-          const isLend = /(?:قرض\s*دادم|طلبکارم|طلب\s*دارم)/.test(txt) || (txt.includes('دادم') && !txt.includes('بدهکارم'));
-          const pm = txt.match(/(?:به|از)\s+([^\s]+)(?=\s+(?:قرض|دنگ|بابت|بدهکارم|طلبکارم))/) ||
-                     txt.match(/(?:قرض|دنگ)\s+(?:دادم|گرفتم)\s+(?:به|از)\s+([^\s]+)/);
-          const cand = pm ? pm[1] : '';
-          const person = (cand && !accList.some(a => normFa(a) === normFa(cand))) ? cand : 'شخص';
-          const nm = txt.match(/بابت\s+(.+?)(?=\s*(?:$|[،,]|بدهکارم|طلبکارم|قرض\s*دادم|قرض\s*گرفتم|از\s+کارت|به\s+کارت))/);
+        // ثبت قرض/بدهی (جدید یا اضافه کردن دقیق به حساب موجود با تشخیص جهت طلب/بدهی)
+        if (amt > 0 && (/(?:دادم|گرفتم|بدهکارم|طلبکارم|بدهکاره|اضافه|بذار|بگذار|بنداز|بنویس|ثبت)/.test(txt) || _isDebtAddToExisting)) {
+          const explicitLend = /(?:قرض\s*دادم|طلبکارم|طلب\s*دارم|طلب(?:ش|م)?(?:\s|$)|بهم\s*بدهکار|بدهکاره|بهش\s*دادم|دادم\s*بهش)/.test(txt) || (txt.includes('دادم') && !/(?:بدهکارم|بدهی|قرض\s*گرفتم)/.test(txt));
+          const explicitBorrow = /(?:قرض\s*گرفتم|بدهکارم|بدهی(?:م)?(?:\s|$)|باید\s*بدم|ازش\s*گرفتم|بهم\s*داد)/.test(txt) || (txt.includes('گرفتم') && !/(?:طلبکارم|طلب)/.test(txt));
+          let debtType = 'owed_to_me';
+          if (explicitBorrow && !explicitLend) debtType = 'owed_by_me';
+          else if (explicitLend && !explicitBorrow) debtType = 'owed_to_me';
+          else if (_existingDebtGroup) {
+            debtType = (_existingDebtGroup.net < 0 || _existingDebtGroup.owedByMe > _existingDebtGroup.owedToMe) ? 'owed_by_me' : 'owed_to_me';
+          }
+
+          let person = _existingDebtGroup ? _existingDebtGroup.name : '';
+          if (!person) {
+            const pm = txt.match(/(?:به|از)\s+(?:حساب\s+)?([^\s]+(?:\s+[^\s]+){0,2}?)(?=\s+(?:قرض|دنگ|بابت|برای|بدهکارم|طلبکارم|بدهکاره|اضافه|بذار|ثبت))/) ||
+                       txt.match(/(?:قرض|دنگ)\s+(?:دادم|گرفتم)\s+(?:به|از)\s+([^\s]+(?:\s+[^\s]+){0,1})/) ||
+                       txt.match(/حساب\s+([^\s]+(?:\s+[^\s]+){0,1}?)(?=\s+(?:اضافه|بذار|بگذار|ثبت|قرض|بدهی|طلب|$))/);
+            const cand = pm ? pm[1].replace(/\s+(?:رو|را|هم|دیگه)$/, '').trim() : '';
+            person = (cand && !accList.some(a => normFa(a) === normFa(cand))) ? cand : 'شخص';
+          }
+          const nm = txt.match(/(?:بابت|برای)\s+(.+?)(?=\s*(?:$|[،,]|بدهکارم|طلبکارم|بدهکاره|قرض\s*دادم|قرض\s*گرفتم|اضافه\s*کن|بذار|بگذار|ثبت\s*کن|از\s+کارت|به\s+کارت|تو\s+حساب|توی\s+حساب|به\s+حساب))/);
           const notes = nm ? nm[1].trim() : '';
-          return { kind: 'addDebt', debtType: isLend ? 'owed_to_me' : 'owed_by_me', person, amount: amt, card: matchedAcc || '', date: d, notes };
+          return { kind: 'addDebt', debtType, person, amount: amt, card: matchedAcc || '', date: d, notes, existingAccount: !!_existingDebtGroup };
         }
       }
 
@@ -12301,7 +12483,12 @@
         else if (it.kind === 'clientNote') desc = 'یادداشت برای ' + (it.client || '') + ': ' + (it.note || '');
         else if (it.kind === 'undoLastTx') desc = 'حذف آخرین تراکنش: ' + (it.title || '');
         else if (it.kind === 'editLastTx') desc = 'اصلاح آخرین تراکنش' + (it.newAccount ? (' به کارت ' + it.newAccount) : '') + (it.newAmount > 0 ? (' به مبلغ ' + fmt(it.newAmount) + ' ت') : '');
-        else if (it.kind === 'addDebt') desc = (it.debtType === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + (it.person || '') + ' (' + fmt(it.amount) + ' ت' + (it.notes ? (' · ' + it.notes) : '') + (it.card ? (' · کارت ' + it.card) : '') + ')';
+        else if (it.kind === 'addDebt') desc = (it.existingAccount ? 'اضافه به حساب ' : '') + (it.person || '') + ' · ' + (it.debtType === 'owed_to_me' ? 'طلب من' : 'بدهی من') + ' (' + fmt(it.amount) + ' ت' + (it.notes ? (' · ' + it.notes) : '') + (it.card ? (' · کارت ' + it.card) : '') + ')';
+        else if (it.kind === 'deletePersonDebt') desc = 'حذف کل حساب قرض «' + (it.person || '') + '»';
+        else if (it.kind === 'deleteTrip') desc = 'حذف سفر «' + (it.tripTitle || '') + '»';
+        else if (it.kind === 'transferTrip') desc = 'انتقال دنگ سفر «' + (it.tripTitle || '') + '» به حساب اشخاص';
+        else if (it.kind === 'setBudget') desc = 'تنظیم بودجه ماهانه «' + (it.category || '') + '» روی ' + fmt(it.amount) + ' تومان';
+        else if (it.kind === 'addOvertime') desc = 'ثبت ' + toFa(it.hours || 0) + ' ساعت اضافه‌کاری' + (it.title ? (' (' + it.title + ')') : '');
         else if (it.kind === 'settleDebt' || it.kind === 'settlePersonDebt') desc = 'تسویه حساب ' + (it.person || '') + ' (' + fmt(it.amount) + ' ت' + (it.date ? (' · ' + toFa(it.date)) : '') + ')';
         else if (it.kind === 'deleteDebt') desc = 'حذف: ' + (it.person || '') + ' (' + fmt(it.amount) + ' ت' + (it.notes ? (' · ' + it.notes) : '') + ')';
         else if (it.kind === 'createTrip') desc = 'سفر «' + (it.title || '') + '» با ' + (it.members || []).join('، ');
@@ -12403,7 +12590,7 @@
     function sanitizeVoiceItem(raw) {
       if (!raw || typeof raw !== 'object') return null;
       const it = Object.assign({}, raw);
-      if (!['work', 'payment', 'tx', 'transfer', 'reminder', 'setBalance', 'lockedBill', 'customLock', 'goal', 'sub', 'deliverClient', 'deliverWork', 'completeReminder', 'paySub', 'subCompany', 'payLocked', 'clientNote', 'undoLastTx', 'editLastTx', 'editItem', 'addDebt', 'settleDebt', 'settlePersonDebt', 'deleteDebt', 'createTrip', 'addTripExpense', 'deleteTripExpense', 'settleTripTransfer', 'boxAdjust'].includes(it.kind)) return null;
+      if (!['work', 'payment', 'tx', 'transfer', 'reminder', 'setBalance', 'lockedBill', 'customLock', 'goal', 'sub', 'deliverClient', 'deliverWork', 'completeReminder', 'paySub', 'subCompany', 'payLocked', 'clientNote', 'undoLastTx', 'editLastTx', 'editItem', 'addDebt', 'settleDebt', 'settlePersonDebt', 'deleteDebt', 'createTrip', 'addTripExpense', 'deleteTripExpense', 'settleTripTransfer', 'boxAdjust', 'deletePersonDebt', 'deleteTrip', 'transferTrip', 'setBudget', 'addOvertime'].includes(it.kind)) return null;
       it.date = normalizeDateStr(it.date) || todayJalali();
       it.dueDate = normalizeDateStr(it.dueDate) || (it.kind === 'reminder' ? todayJalali() : '');
       it.amount = it.kind === 'sub' ? Math.max(0, Number(it.amount) || 0) : Math.max(0, Math.round(Number(it.amount) || 0));
@@ -12535,6 +12722,26 @@
           count++;
         } else if (it.kind === 'deleteDebt' && it.debtId) {
           deleteDebt(it.debtId);
+          count++;
+        } else if (it.kind === 'deletePersonDebt' && it.personKey) {
+          deletePersonAllDebts(it.personKey);
+          count++;
+        } else if (it.kind === 'deleteTrip' && it.tripId) {
+          deleteTrip(it.tripId);
+          count++;
+        } else if (it.kind === 'transferTrip' && it.tripId) {
+          transferTripBalancesToPersons(it.tripId);
+          count++;
+        } else if (it.kind === 'setBudget' && it.category && it.amount > 0) {
+          const bAll = (typeof getBudgets === 'function') ? Object.assign({}, getBudgets()) : {};
+          bAll[it.category] = it.amount;
+          if (typeof v55SetObj === 'function' && typeof BUDGETS_KEY !== 'undefined') v55SetObj(BUDGETS_KEY, bAll);
+          if (typeof renderBudgetsInline === 'function') renderBudgetsInline();
+          count++;
+        } else if (it.kind === 'addOvertime' && Number(it.hours) > 0) {
+          const ov = (typeof getOvertimeLogs === 'function') ? getOvertimeLogs() : [];
+          ov.unshift({ id: genId('ov'), title: it.title || 'اضافه‌کاری', hours: Number(it.hours), amount: Number(it.amount) || 0, date: it.date || d });
+          if (typeof saveOvertimeLogs === 'function') saveOvertimeLogs(ov);
           count++;
         } else if (it.kind === 'createTrip' && it.title) {
           const trs = getTrips();

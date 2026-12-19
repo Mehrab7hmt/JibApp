@@ -620,7 +620,7 @@ function renderBudgetsInline() {
   if (!box) return;
   const rows = v55BudgetRows();
   if (!rows.length) {
-    box.innerHTML = '<div class="card empty-state" style="padding:16px;">برای دسته‌های مهم (مثلاً خوراک یا خرید) سقف ماهانه بگذار تا جیب سرعت خرجت را با گذر ماه مقایسه کند و قبل از عبور هشدار بدهد.</div>';
+    box.innerHTML = '<div class="card empty-state" style="padding:16px;">هنوز بودجه‌ای ثبت نشده است.</div>';
     return;
   }
   box.innerHTML = rows.map(r => {
@@ -974,10 +974,7 @@ function renderHomeInsights() {
     });
   });
   const kind = v55Kind();
-  if (kind !== 'finance') {
-    const od = v55OverdueClients(30);
-    if (od.length) items.push({ tone: 'warn', text: toFa(od.length) + ' طلب بیش از ۳۰ روز: ' + maskAmt(fmtCompact(od.reduce((s, x) => s + x.c.balance, 0))) + ' ت', js: "switchView('clients');" });
-  }
+  // یادآور طلب بیش از ۳۰ روز از صفحه خانه حذف شده (در تب کارفرماها قابل مشاهده است)
   if (kind === 'session') {
     const owe = state.clients.filter(c => c.balance < 0).reduce((s, c) => s - c.balance, 0);
     if (owe > 0) items.push({ tone: 'info', text: 'سهم ' + L('orgs') + ' نزد تو: ' + maskAmt(fmtCompact(owe)) + ' ت (جزو موجودی‌ات است، خرج نکن)', js: "switchView('clients');" });
