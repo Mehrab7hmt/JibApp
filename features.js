@@ -608,10 +608,17 @@ function renderReceivablesCard() {
 function v55BudgetRows() {
   const budgets = getBudgets();
   const t = v55Today();
-  const byCat = computeNetExpensesByCat(state.transactions.filter(x => monthKeyFromDate(x.date) === t.ym)).byCat;
+  const useCycle = typeof getActiveFinanceCycleRange === 'function' && typeof isDateInActiveFinanceCycle === 'function';
+  const rng = useCycle ? getActiveFinanceCycleRange() : null;
+  const txs = useCycle
+    ? state.transactions.filter(x => isDateInActiveFinanceCycle(x.date))
+    : state.transactions.filter(x => monthKeyFromDate(x.date) === t.ym);
+  const byCat = computeNetExpensesByCat(txs).byCat;
+  const dPassed = rng ? rng.daysPassed : t.d;
+  const dTotal = rng ? rng.daysTotal : t.md;
   return Object.keys(budgets).filter(k => Number(budgets[k]) > 0).map(cat => {
     const spent = Math.round(byCat[cat] || 0);
-    return { cat: cat, budget: Number(budgets[cat]), spent: spent, pace: JibEngine.budgetPace(spent, budgets[cat], t.d, t.md) };
+    return { cat: cat, budget: Number(budgets[cat]), spent: spent, pace: JibEngine.budgetPace(spent, budgets[cat], dPassed, dTotal) };
   }).sort((a, b) => b.pace.ratio - a.pace.ratio);
 }
 function v55CatColor(cat) { return V54_CAT_COLORS[catKeyFor(cat, 'exp')] || V54_CAT_COLORS.other; }
