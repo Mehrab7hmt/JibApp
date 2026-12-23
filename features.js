@@ -881,10 +881,16 @@ function renderNetWorthCard() {
       '<span class="v55-nw-m">' + (JALALI_MONTHS[mm - 1] || '') + '</span></div>';
   }).join('');
   const change = series[series.length - 1] - series[0];
+  const _fxUsd = (typeof getFxRates === 'function') ? (getFxRates().usd || 0) : 0;
+  const _curBal = getActiveTotalBalance();
+  const _usdEqHtml = (_fxUsd > 0 && _curBal > 0)
+    ? ('<button type="button" class="nw-usd-strip" onclick="openFxConverterSheet()"><span>معادل دلاری کل موجودی</span><strong><bdi dir="ltr">≈ $' + toFa(Math.round(_curBal / _fxUsd).toLocaleString('en-US')) + '</bdi></strong></button>')
+    : '';
   box.innerHTML = '<div class="card v55-card">' +
     '<div class="v55-card-head"><h3 class="sec-title" style="margin:0;">روند دارایی نقد</h3><span class="v55-tag">تقریبی</span></div>' +
     '<div class="v55-nw">' + bars + '</div>' +
-    '<div class="v55-foot">' + toFa(months.length) + ' ماه اخیر: <strong class="' + (change >= 0 ? 'v55-pos' : 'v55-neg') + '">' + maskAmt(fmtSigned(change)) + ' ت</strong>، موجودی پایان هر ماه از روی تراکنش‌های کارت‌های فعال</div>' +
+    '<div class="v55-foot">' + toFa(months.length) + ' ماه اخیر: <strong class="' + (change >= 0 ? 'v55-pos' : 'v55-neg') + '"><bdi dir="ltr">' + maskAmt(fmtSigned(change)) + '</bdi> ت</strong>، موجودی پایان هر ماه از روی تراکنش‌های کارت‌های فعال</div>' +
+    _usdEqHtml +
   '</div>';
 }
 

@@ -323,6 +323,7 @@
       </div>
       <div id="bcdSummary"></div>
       <div id="bcdActions" class="bcd-actions"></div>
+      <div id="bcdLocksBox"></div>
       <div class="row-sub" style="font-weight:700;margin:10px 0 6px;">تراکنش‌های این کارت</div>
       <div id="bcdTxList"></div>
     </div>
@@ -350,6 +351,51 @@
       </div>
       <input type="text" class="input" id="globalSearchInput" placeholder="نام کارفرما، عنوان تراکنش، قسط، کار یا اشتراک..." oninput="scheduleGlobalSearch()" style="margin-bottom:10px;" />
       <div id="globalSearchResults"></div>
+    </div>
+  </div>
+
+
+  <!-- ==================== شیت ریز محاسبه خلاصه تعهدات (v1.7) ==================== -->
+  <div class="sheet-backdrop" id="cycleSummaryDetailSheet" onclick="backdropClose(event, 'cycleSummaryDetailSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="csdTitle">ریز تعهدات ماه</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('cycleSummaryDetailSheet')">بستن</button>
+      </div>
+      <div id="csdBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== شیت مبدل سریع ارز (v1.7) ==================== -->
+  <div class="sheet-backdrop" id="fxConverterSheet" onclick="backdropClose(event, 'fxConverterSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title">مبدل سریع ارز</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('fxConverterSheet')">بستن</button>
+      </div>
+      <div class="fx-conv-wrap">
+        <div class="segmented" style="margin-bottom:10px;">
+          <button type="button" class="seg-btn active" id="fxConvUSD" onclick="setFxConvCur('USD')">دلار آمریکا</button>
+          <button type="button" class="seg-btn" id="fxConvEUR" onclick="setFxConvCur('EUR')">یورو</button>
+        </div>
+        <div class="fx-conv-grid">
+          <div class="field" style="margin:0;">
+            <label id="fxConvCurLbl">مبلغ به دلار</label>
+            <input type="text" inputmode="decimal" class="input" id="fxConvForeign" dir="ltr" placeholder="مثلاً 20" oninput="updateFxConvCalc('foreign')" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>معادل به تومان</label>
+            <input type="text" inputmode="numeric" class="input" id="fxConvToman" dir="ltr" placeholder="مثلاً 5,000,000" oninput="updateFxConvCalc('toman')" />
+          </div>
+        </div>
+        <div class="fx-conv-rate-row" id="fxConvRateInfo"></div>
+        <div class="bas-foot" style="margin-top:10px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="refreshFxRates(true)">به‌روزرسانی نرخ</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="closeSheet('fxConverterSheet'); openManualFxPrompt();">ویرایش دستی نرخ</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -427,7 +473,6 @@
         <div class="sec-head" style="margin-bottom:8px;">
           <h2 class="sec-title">کارت‌ها</h2>
           <div style="display:flex;align-items:center;gap:10px;">
-            <button class="link-btn" id="btnCardOrderToggle" onclick="toggleCardReorderMode()" style="font-size:11.5px;opacity:0.75;">چیدمان</button>
             <button class="btn-ghost-add" onclick="openAccountModal('کارت بانکی')">+ کارت</button>
           </div>
         </div>
@@ -455,7 +500,6 @@
         <h2 class="sec-title" data-lbl="{orgsTitle}">کارفرماها و پروژه‌ها</h2>
         <div style="display:flex;align-items:center;gap:10px;">
           <button class="link-btn" id="btnClientDebtReset" onclick="resetClientOrderToDebt()" style="font-size:11px;opacity:0.8;display:none;">مرتب‌سازی بدهی ↺</button>
-          <button class="link-btn" id="btnClientOrderToggle" onclick="toggleClientReorderMode()" style="font-size:11.5px;opacity:0.8;">چیدمان</button>
           <button class="btn-ghost-add" onclick="openClientModal()" data-lbl="+ {org} جدید">+ کارفرمای جدید</button>
         </div>
       </div>
@@ -465,28 +509,29 @@
     <!-- ==================== ۲.۵ کارها و تحویل‌ها (Tasks) ==================== -->
     <section id="view-tasks" class="view">
       <div class="sec-head" style="margin-top:2px;">
-        <h2 class="sec-title" data-lbl="{tasksTitle}">کارها و یادآورها</h2>
-        <div style="display:flex;gap:6px;">
-          
-          <button class="btn-ghost-add" onclick="openReminderModal()">+ یادآور</button>
-          <button class="btn-ghost-add mf-hide" onclick="openNewWorkByModel()" data-lbl="+ ثبت {item}">+ ثبت کار</button>
+        <h2 class="sec-title" data-lbl="{tasksTitle}">کارها و یادآوری‌ها</h2>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="search-ico-btn" id="btnWorksSearchToggle" onclick="toggleInlineSearch('works')" aria-label="جستجو در کارها" title="جستجو">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+          <button type="button" class="filter-btn compact-filter-btn" id="workFilterBtn" onclick="openSheet('workFilterSheet')" aria-label="فیلتر کارها">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            <span class="filter-count" id="workFilterCount"></span>
+          </button>
+          <button type="button" class="btn-ghost-add" id="btnTaskCtxAdd" onclick="onTasksCtxAddClick()" data-lbl="+ ثبت {item}">+ ثبت کار</button>
         </div>
       </div>
 
-      <div id="tasksTodayFocus"></div>
+      <div id="tasksTodayFocus" style="display:none;"></div>
       <div class="segmented mf-hide" style="margin-bottom:10px;">
-        <button type="button" class="seg-btn active" id="segTaskWorks" onclick="setTasksSubTab('works')" data-lbl="{itemsTitle}">ویدیوها و کارها</button>
-        <button type="button" class="seg-btn" id="segTaskReminders" onclick="setTasksSubTab('reminders')">اقساط و یادآورها <span id="remCountBadge"></span></button>
+        <button type="button" class="seg-btn active" id="segTaskWorks" onclick="setTasksSubTab('works')" data-lbl="{itemsTitle}">کارها</button>
+        <button type="button" class="seg-btn" id="segTaskReminders" onclick="setTasksSubTab('reminders')">یادآوری‌ها <span id="remCountBadge"></span></button>
       </div>
 
       <div id="tasksWorksPane">
-        <div id="sessionTodayCard"></div>
-        <div class="search-filter-row">
-          <input type="text" class="input" id="searchWorks" placeholder="جستجو در عنوان، کارفرما یا توضیحات..." oninput="resetWorkPage(); renderWorks()" />
-          <button type="button" class="filter-btn" id="workFilterBtn" onclick="openSheet('workFilterSheet')" aria-label="فیلتر کارها">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-            <span>فیلتر</span><span class="filter-count" id="workFilterCount"></span>
-          </button>
+        <div class="search-expand-wrap" id="worksSearchWrap" style="display:none;">
+          <input type="text" class="input" id="searchWorks" placeholder="جستجو در کارها..." oninput="resetWorkPage(); renderWorks()" />
+          <button type="button" class="search-clear-btn" onclick="toggleInlineSearch('works', false)" aria-label="بستن جستجو">×</button>
         </div>
         <div class="active-chips" id="workActiveChips"></div>
         <div id="worksList"></div>
@@ -502,7 +547,15 @@
     <section id="view-wallet" class="view">
       <div class="sec-head" style="margin-top:2px;margin-bottom:10px;">
         <h2 class="sec-title">کیف پول</h2>
-        <button class="link-btn" onclick="openMonthlySummary()">گزارش ماهانه</button>
+        <div class="wallet-head-acts" id="walletTxHeaderActs" style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="search-ico-btn" id="btnTxSearchToggle" onclick="toggleInlineSearch('tx')" aria-label="جستجو در تراکنش‌ها" title="جستجو">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+          <button type="button" class="filter-btn compact-filter-btn" id="txFilterBtn" onclick="openSheet('txFilterSheet')" aria-label="فیلتر تراکنش‌ها">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            <span class="filter-count" id="txFilterCount"></span>
+          </button>
+        </div>
       </div>
 
       <div class="segmented four" style="margin-bottom:12px;">
@@ -514,12 +567,9 @@
 
       <div id="walletPaneTx">
         <div id="walletCardFilterBanner" style="display:none;"></div>
-        <div class="search-filter-row">
+        <div class="search-expand-wrap" id="txSearchWrap" style="display:none;">
           <input type="text" class="input" id="searchTx" placeholder="جستجو در یادداشت، دسته یا کارت..." oninput="resetTxPage(); renderWallet()" />
-          <button type="button" class="filter-btn" id="txFilterBtn" onclick="openSheet('txFilterSheet')" aria-label="فیلتر تراکنش‌ها">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-            <span>فیلتر</span><span class="filter-count" id="txFilterCount"></span>
-          </button>
+          <button type="button" class="search-clear-btn" onclick="toggleInlineSearch('tx', false)" aria-label="بستن جستجو">×</button>
         </div>
         <div class="active-chips" id="txActiveChips"></div>
         <div id="activeCatFilterBar" style="display:none;"></div>
@@ -534,62 +584,47 @@
 
       <div id="walletPanePlan" style="display:none;">
         <div id="planCycleSummaryCard" style="margin-bottom:10px;"></div>
-        <div class="plan-capsules" id="planCapsulesBar">
-          <button type="button" class="plan-cap-btn active" data-cap="budgets" onclick="setPlanCapsule('budgets')"><svg class="plan-cap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>بودجه</span></button>
-          <button type="button" class="plan-cap-btn" data-cap="bills" onclick="setPlanCapsule('bills')"><svg class="plan-cap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>اقساط</span><span class="plan-cap-cnt" id="planCnt_bills"></span></button>
-          <button type="button" class="plan-cap-btn" data-cap="subs" onclick="setPlanCapsule('subs')"><svg class="plan-cap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>اشتراک‌ها</span><span class="plan-cap-cnt" id="planCnt_subs"></span></button>
-          <button type="button" class="plan-cap-btn" data-cap="goals" onclick="setPlanCapsule('goals')"><svg class="plan-cap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>اهداف</span><span class="plan-cap-cnt" id="planCnt_goals"></span></button>
-          <button type="button" class="plan-cap-btn" data-cap="locked" onclick="setPlanCapsule('locked')"><svg class="plan-cap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>قفل‌شده‌ها</span><span class="plan-cap-cnt" id="planCnt_locked"></span></button>
+        <div class="plan-capsules plan-capsules-3" id="planCapsulesBar">
+          <button type="button" class="plan-cap-btn active" data-cap="commitments" onclick="setPlanCapsule('commitments')"><svg class="plan-cap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>تعهدات</span><span class="plan-cap-cnt" id="planCnt_bills"></span></button>
+          <button type="button" class="plan-cap-btn" data-cap="budgets" onclick="setPlanCapsule('budgets')"><svg class="plan-cap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>بودجه و اهداف</span><span class="plan-cap-cnt" id="planCnt_goals"></span></button>
           <button type="button" class="plan-cap-btn fixed-salary-only" data-cap="overtime" onclick="setPlanCapsule('overtime')"><svg class="plan-cap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>اضافه‌کاری</span><span class="plan-cap-cnt" id="planCnt_overtime"></span></button>
         </div>
 
-        <div id="planCapPanel_budgets" class="plan-cap-panel">
+        <div id="planCapPanel_commitments" class="plan-cap-panel">
           <div class="plan-section-head">
-            <h3 class="sec-title" style="margin:0;">بودجه ماهانه دسته‌ها <button type="button" class="info-tip-btn" aria-label="راهنما" onclick="toggleInfoTip(this, 'برای هر دسته سقف خرج ماهانه بگذار تا جیب قبل از عبور از سقف هشدار بدهد.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></h3>
-            <button type="button" class="btn-ghost-add" onclick="openBudgetSheet()">تنظیم بودجه</button>
-          </div>
-          <div id="walletBudgetsInline"></div>
-        </div>
-
-        <div id="planCapPanel_bills" class="plan-cap-panel" style="display:none;">
-          <div class="plan-section-head">
-            <h3 class="sec-title" style="margin:0;">اقساط ماهانه <button type="button" class="info-tip-btn" aria-label="راهنما" onclick="event.stopPropagation(); toggleInfoTip(this, 'اقساط ثابت هر ماه را ثبت کنید تا مبلغش به‌صورت خودکار از موجودی قابل خرج کنار گذاشته شود.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></h3>
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <h3 class="sec-title" style="margin:0;">اقساط ماهانه <button type="button" class="info-tip-btn" aria-label="راهنما" onclick="event.stopPropagation(); toggleInfoTip(this, 'اقساط ثابت هر ماه را ثبت کنید تا مبلغش به‌صورت خودکار از موجودی قابل خرج کنار گذاشته شود.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></h3>
+              <button type="button" class="lock-filter-pill" id="btnLockOnlyFilter" onclick="toggleCommitmentsLockFilter()">فقط قفل‌شده‌ها</button>
+            </div>
             <button type="button" class="btn-ghost-add" onclick="openLockedBillsSheet()">+ قسط جدید</button>
           </div>
           <div id="walletBillsInline"></div>
-        </div>
 
-        <div id="planCapPanel_subs" class="plan-cap-panel" style="display:none;">
-          <div class="segmented" style="margin-bottom:10px;">
-            <button type="button" class="seg-btn active" id="subPer1" onclick="setSubsCalcPeriod(1)">ماهانه</button>
-            <button type="button" class="seg-btn" id="subPer12" onclick="setSubsCalcPeriod(12)">سالانه</button>
-          </div>
-          <div class="kpi-row" style="margin-bottom:10px;" id="subsSummaryKpis"></div>
+          <div class="plan-sub-divider"></div>
           <div class="fx-bar" id="fxRateBar"></div>
-          <div class="plan-section-head">
-            <div style="display:flex;align-items:center;gap:8px;">
+          <div class="plan-section-head" style="margin-top:8px;">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
               <h3 class="sec-title" style="margin:0;">اشتراک‌ها <button type="button" class="info-tip-btn" aria-label="راهنما" onclick="event.stopPropagation(); toggleInfoTip(this, 'اشتراک‌های ماهانه و ارزی (دلار/یورو) با تبدیل خودکار به تومان و یادآوری روز تمدید.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></h3>
-              <button type="button" class="mini-btn" id="btnToggleAllSubs" onclick="toggleSelectAllSubs()" style="font-size:10.5px;">انتخاب همه</button>
+              <span class="subs-quiet-sum" id="subsQuietSum"></span>
             </div>
             <button type="button" class="btn-ghost-add" onclick="openSubModal()">+ اشتراک جدید</button>
           </div>
           <div id="walletSubsInline"></div>
         </div>
 
-        <div id="planCapPanel_goals" class="plan-cap-panel" style="display:none;">
+        <div id="planCapPanel_budgets" class="plan-cap-panel" style="display:none;">
+          <div class="plan-section-head">
+            <h3 class="sec-title" style="margin:0;">بودجه ماهانه دسته‌ها <button type="button" class="info-tip-btn" aria-label="راهنما" onclick="toggleInfoTip(this, 'برای هر دسته سقف خرج ماهانه بگذار تا جیب قبل از عبور از سقف هشدار بدهد.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></h3>
+            <button type="button" class="btn-ghost-add" onclick="openBudgetSheet()">تنظیم بودجه</button>
+          </div>
+          <div id="walletBudgetsInline"></div>
+
+          <div class="plan-sub-divider"></div>
           <div class="plan-section-head">
             <h3 class="sec-title" style="margin:0;">اهداف پس‌انداز <button type="button" class="info-tip-btn" aria-label="راهنما" onclick="event.stopPropagation(); toggleInfoTip(this, 'برای خریدهای بزرگ هدف بگذارید؛ می‌توانید آن را به یک کارت یا باکس جدا وصل کنید.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></h3>
             <button type="button" class="btn-ghost-add" onclick="openGoalsSheet()">+ هدف جدید</button>
           </div>
           <div id="walletGoalsInline"></div>
-        </div>
-
-        <div id="planCapPanel_locked" class="plan-cap-panel" style="display:none;">
-          <div class="plan-section-head">
-            <h3 class="sec-title" style="margin:0;">قفل‌شده‌ها <button type="button" class="info-tip-btn" aria-label="راهنما" onclick="event.stopPropagation(); toggleInfoTip(this, 'مبلغی را روی کارت کنار بگذارید تا از «قابل خرج» کم شود و تصادفی خرج نشود.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></h3>
-            <button type="button" class="btn-ghost-add" onclick="openLockSheet()">+ قفل جدید</button>
-          </div>
-          <div id="walletLockedInline"></div>
         </div>
 
         <div id="planCapPanel_overtime" class="plan-cap-panel fixed-salary-only" style="display:none;">
