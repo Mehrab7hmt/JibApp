@@ -566,10 +566,22 @@ function copyPaymentReminder(clientId) {
     itemLabel: L('item'), oldestTxt: u.oldest ? toFa(u.oldest) : '',
     cardLine: card ? ('شماره کارت (' + card.name + '): ' + card.cardNumber) : ''
   });
+  const fallbackCopy = () => {
+    try {
+      if (typeof copyText === 'function') { copyText(msg, 'متن یادآوری کپی شد'); return; }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = msg; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('متن یادآوری کپی شد');
+    } catch (e) { showToast('کپی انجام نشد'); }
+  };
   if (navigator.share) {
-    navigator.share({ text: msg }).catch(err => { if (!err || err.name !== 'AbortError') copyText(msg, 'متن یادآوری کپی شد'); });
+    navigator.share({ text: msg }).catch(err => { if (!err || err.name !== 'AbortError') fallbackCopy(); });
   } else {
-    copyText(msg, 'متن یادآوری کپی شد');
+    fallbackCopy();
   }
 }
 function v55OverdueClients(minDays) {
@@ -580,28 +592,18 @@ function v55OverdueClients(minDays) {
     .sort((a, b) => b.days - a.days);
 }
 function renderReceivablesCard() {
-  let box = document.getElementById('receivablesCard');
-  const list = document.getElementById('clientsSubCards');
-  if (!box && list) {
-    box = document.createElement('div');
-    box.id = 'receivablesCard';
-    list.parentNode.insertBefore(box, list);
-  }
-  if (!box) return;
-  const od = v55OverdueClients(15);
-  if (!od.length || v55Kind() === 'finance') { box.innerHTML = ''; return; }
-  const total = od.reduce((s, x) => s + x.c.balance, 0);
-  box.innerHTML = '<div class="card v55-card v55-recv">' +
-    '<div class="v55-card-head"><h3 class="sec-title" style="margin:0;">پیگیری طلب‌ها</h3><span class="v55-tag v55-tag-warn">' + maskAmt(fmt(total)) + ' ت</span></div>' +
-    od.slice(0, 5).map(x => {
-      const u = v55UnpaidInfo(x.c);
-      return '<div class="v55-recv-row">' +
-        '<div class="v55-recv-info"><strong>' + escapeHtml(x.c.name) + '</strong><span>' + maskAmt(fmt(x.c.balance)) + ' ت، ' + toFa(x.days) + ' روز' + (u.count ? '، ' + toFa(u.count) + ' ' + escapeHtml(L('item')) : '') + '</span></div>' +
-        '<button type="button" class="mini-btn" onclick="copyPaymentReminder(\'' + v55JsArg(x.c.id) + '\')">یادآوری</button>' +
-      '</div>';
-    }).join('') +
-    '<div class="v55-foot">طلب‌هایی که بیش از ۱۵ روز از قدیمی‌ترین کار تسویه‌نشده‌شان گذشته</div>' +
-  '</div>';
+  const oldBox = document.getElementById('receivablesCard');
+  if (oldBox) oldBox.innerHTML = '';
+  const line = document.getElementById('clientsTotalRecvLine');
+  if (!line) return;
+  if (v55Kind() === 'finance') { line.style.display = 'none'; line.innerHTML = ''; return; }
+  const withBal = (state.clients || []).filter(c => Number(c.balance) > 0);
+  const total = withBal.reduce((s, c) => s + (Number(c.balance) || 0), 0);
+  if (total <= 0) { line.style.display = 'none'; line.innerHTML = ''; return; }
+  line.style.display = 'flex';
+  line.innerHTML =
+    '<span>جمع طلب: <strong style="color:var(--success);">' + maskAmt(fmt(total)) + ' ت</strong> · ' + toFa(withBal.length) + ' ' + escapeHtml(L('org')) + '</span>' +
+    '';
 }
 
 // ==================== بودجه دسته‌ها ====================
